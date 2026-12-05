@@ -5,26 +5,13 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Building2,
-  Clock,
   Compass,
   ExternalLink,
   LocateFixed,
   MapPin,
   Phone,
   Search,
-  ShoppingBag,
 } from "lucide-react";
-
-interface MarcheItem {
-  nom: string;
-  horaires: string;
-  lieu: string;
-}
-
-interface DisplayMarcheItem extends MarcheItem {
-  communeNom: string;
-  distance: number;
-}
 
 interface ServiceItem {
   categorie: string;
@@ -43,7 +30,6 @@ interface CommuneTerritoire {
   secteur: string;
   lat: number;
   lon: number;
-  marches: MarcheItem[];
   services: ServiceItem[];
 }
 
@@ -69,62 +55,6 @@ const VILLES_REPERES = [
   "Rue",
   "Saint-Valery-sur-Somme",
 ];
-
-const DAYS_FR: Record<string, string> = {
-  mo: "Lundi",
-  tu: "Mardi",
-  we: "Mercredi",
-  th: "Jeudi",
-  fr: "Vendredi",
-  sa: "Samedi",
-  su: "Dimanche",
-};
-
-function formatOpeningHoursFr(raw?: string): string {
-  if (!raw) return "Horaires à consulter sur place";
-
-  const trimmed = raw.trim();
-  if (trimmed === "24/7") return "Ouvert 24h/24 et 7j/7";
-  if (
-    /lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/i.test(trimmed) &&
-    !/\b(mo|tu|we|th|fr|sa|su)\b/i.test(trimmed)
-  ) {
-    return trimmed;
-  }
-
-  const parts = trimmed
-    .split(";")
-    .map((p) => p.trim())
-    .filter(Boolean);
-
-  const formattedParts = parts.map((part) => {
-    let out = part;
-
-    out = out.replace(
-      /\b(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)\b/gi,
-      (_, start, end) => {
-        const d1 = DAYS_FR[start.toLowerCase()] || start;
-        const d2 = DAYS_FR[end.toLowerCase()] || end;
-        return `${d1} au ${d2}`;
-      }
-    );
-
-    out = out.replace(/\b(mo|tu|we|th|fr|sa|su)\b/gi, (match) => {
-      return DAYS_FR[match.toLowerCase()] || match;
-    });
-
-    out = out
-      .replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g, "$1 – $2")
-      .replace(/\boff\b/gi, "fermé")
-      .replace(/\bclosed\b/gi, "fermé")
-      .replace(/\bsunrise\b/gi, "lever du soleil")
-      .replace(/\bsunset\b/gi, "coucher du soleil");
-
-    return out.trim();
-  });
-
-  return formattedParts.join(" • ");
-}
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
@@ -163,8 +93,6 @@ export default function TerritoireSommePage() {
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
   const [geoInfo, setGeoInfo] = useState<string | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
-  const [liveMarches, setLiveMarches] = useState<DisplayMarcheItem[]>([]);
-  const [marchesLoading, setMarchesLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -205,99 +133,6 @@ export default function TerritoireSommePage() {
     if (!data) return null;
     return data.communes.find((c) => c.id === selectedId) ?? data.communes[0] ?? null;
   }, [data, selectedId]);
-
-  const staticNearbyMarches = useMemo<DisplayMarcheItem[]>(() => {
-    if (!data || !commune) return [];
-    if (commune.marches.length > 0) {
-      return commune.marches.map((m) => ({
-        ...m,
-        communeNom: commune.nom,
-        distance: 0,
-      }));
-    }
-    const list: DisplayMarcheItem[] = [];
-    for (const c of data.communes) {
-      if (c.marches.length === 0) continue;
-      const d = distanceKm(commune.lat, commune.lon, c.lat, c.lon);
-      if (d <= 20) {
-        for (const m of c.marches) {
-          list.push({ ...m, communeNom: c.nom, distance: Math.round(d) });
-        }
-      }
-    }
-    return list.sort((a, b) => a.distance - b.distance).slice(0, 6);
-  }, [data, commune]);
-
-  useEffect(() => {
-    if (!commune || staticNearbyMarches.length > 0) {
-      setLiveMarches([]);
-      setMarchesLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setMarchesLoading(true);
-
-    const overpassQuery = `
-      [out:json][timeout:15];
-      (
-        node["amenity"="marketplace"](around:20000,${commune.lat},${commune.lon});
-        way["amenity"="marketplace"](around:20000,${commune.lat},${commune.lon});
-      );
-      out center tags;
-    `;
-
-    fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `data=${encodeURIComponent(overpassQuery)}`,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (cancelled || !json?.elements) return;
-        const parsed: DisplayMarcheItem[] = (json.elements as Array<{
-          lat?: number;
-          lon?: number;
-          center?: { lat: number; lon: number };
-          tags?: Record<string, string>;
-        }>)
-          .map((el) => {
-            const lat = el.lat ?? el.center?.lat;
-            const lon = el.lon ?? el.center?.lon;
-            if (!lat || !lon) return null;
-            const d = Math.round(distanceKm(commune.lat, commune.lon, lat, lon));
-            return {
-              nom: el.tags?.name || "Marché local",
-              horaires: el.tags?.opening_hours || "Horaires à consulter sur place",
-              lieu:
-                el.tags?.["addr:street"] ||
-                el.tags?.["addr:place"] ||
-                el.tags?.["addr:city"] ||
-                "Centre-bourg",
-              communeNom: el.tags?.["addr:city"] || commune.nom,
-              distance: d,
-            };
-          })
-          .filter((x): x is DisplayMarcheItem => Boolean(x))
-          .sort((a, b) => a.distance - b.distance)
-          .slice(0, 6);
-
-        setLiveMarches(parsed);
-      })
-      .catch(() => {
-        if (!cancelled) setLiveMarches([]);
-      })
-      .finally(() => {
-        if (!cancelled) setMarchesLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [commune, staticNearbyMarches]);
-
-  const displayedMarches =
-    staticNearbyMarches.length > 0 ? staticNearbyMarches : liveMarches;
 
   function selectNearestCommune(lat: number, lon: number, sourceLabel?: string) {
     if (!data) return;
@@ -409,7 +244,7 @@ export default function TerritoireSommePage() {
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
               Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes du 80
-              ou activez votre position pour afficher les services et marchés de proximité.
+              ou activez votre position pour afficher les services publics et démarches de proximité.
             </p>
           </div>
         </div>
@@ -519,11 +354,10 @@ export default function TerritoireSommePage() {
               )}
             </section>
 
-            {/* Grille principale : Services & Marchés */}
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Services publics */}
-              <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-6 shadow-xl space-y-4">
-                <div className="flex items-center gap-2">
+            {/* Vie quotidienne & démarches : Services utiles */}
+            <section>
+              <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-6 shadow-xl space-y-5">
+                <div className="flex items-center gap-2.5">
                   <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
                     <Building2 className="w-5 h-5" />
                   </div>
@@ -538,7 +372,7 @@ export default function TerritoireSommePage() {
                 </div>
 
                 {commune.services.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {commune.services.map((srv, idx) => {
                       const cleanUrl = normalizeExternalUrl(srv.siteWeb);
                       return (
@@ -580,61 +414,6 @@ export default function TerritoireSommePage() {
                 ) : (
                   <p className="text-xs text-slate-200/90">
                     Aucun point d&apos;accueil répertorié directement sur cette commune.
-                  </p>
-                )}
-              </article>
-
-              {/* Marchés */}
-              <article className="rounded-3xl bg-gradient-to-br from-[#1C987D] to-[#167D67] border border-emerald-200/35 ring-1 ring-white/15 p-6 shadow-xl space-y-4">
-                <div className="flex items-center gap-2">
-                  <div className="p-2.5 rounded-2xl bg-[#092B23]/55 border border-white/15 text-emerald-200">
-                    <ShoppingBag className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
-                      Approvisionnement local
-                    </p>
-                    <h2 className="text-xl font-black text-white">
-                      {commune.marches.length > 0
-                        ? `Marchés — ${commune.nom}`
-                        : `Marchés à proximité de ${commune.nom}`}
-                    </h2>
-                  </div>
-                </div>
-
-                {marchesLoading ? (
-                  <p className="text-xs text-emerald-50/90">
-                    Recherche des marchés à proximité...
-                  </p>
-                ) : displayedMarches.length > 0 ? (
-                  <div className="space-y-3">
-                    {displayedMarches.map((m, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-2xl bg-[#092B23]/55 border border-white/15 p-4 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-black text-white">{m.nom}</p>
-                          {m.distance > 0 && (
-                            <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-950/70 text-emerald-100 border border-emerald-200/30">
-                              {m.communeNom} • {m.distance} km
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs font-bold text-emerald-100 flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                          <span>{formatOpeningHoursFr(m.horaires)}</span>
-                        </p>
-                        <p className="text-xs text-emerald-50/90 flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                          <span>{m.lieu}</span>
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-emerald-50/90">
-                    Aucun marché hebdomadaire recensé dans un rayon de 20 km.
                   </p>
                 )}
               </article>
