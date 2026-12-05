@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T00:35:40.338Z",
+  "updatedAt": "2026-12-05T00:36:53.625Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -15,13 +15,7 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.1101,
       "lon": 1.8319,
-      "marches": [
-        {
-          "nom": "Halle Jean-Pierre Pernault",
-          "horaires": "Th, Sa 08:00-13:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -442,13 +436,7 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 50.0035,
       "lon": 2.6515,
-      "marches": [
-        {
-          "nom": "Marché couvert",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -625,43 +613,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8987,
       "lon": 2.2847,
-      "marches": [
-        {
-          "nom": "La Halle au Frais",
-          "horaires": "Mo-Su 08:30-20:30; Sa 08:30-12:30",
-          "lieu": "Centre-bourg"
-        },
-        {
-          "nom": "Marché Hebdomadaire",
-          "horaires": "We 08:00-13:00",
-          "lieu": "Centre-bourg"
-        },
-        {
-          "nom": "Marché Bio",
-          "horaires": "Fr 16:00-19:00",
-          "lieu": "Impasse Marcel"
-        },
-        {
-          "nom": "Marché Hebdomadaire",
-          "horaires": "Sa 08:00-13:00",
-          "lieu": "Centre-bourg"
-        },
-        {
-          "nom": "Marché Hebdomadaire",
-          "horaires": "Sa 08:00-13:00",
-          "lieu": "Centre-bourg"
-        },
-        {
-          "nom": "l'île aux fruits",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        },
-        {
-          "nom": "Marché de producteurs",
-          "horaires": "Sa 09:00-12:30",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -1849,13 +1801,7 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 49.9965,
       "lon": 2.6867,
-      "marches": [
-        {
-          "nom": "Marché couvert",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -2102,13 +2048,7 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1347,
       "lon": 2.171,
-      "marches": [
-        {
-          "nom": "Marché de l’Abreuvoir",
-          "horaires": "Fr 15:00-19:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -3696,13 +3636,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8504,
       "lon": 2.3386,
-      "marches": [
-        {
-          "nom": "Place Gorlitz",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -3782,13 +3716,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9032,
       "lon": 2.3607,
-      "marches": [
-        {
-          "nom": "Marché Bio",
-          "horaires": "Fr 16:00-19:00",
-          "lieu": "Impasse Marcel"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -4143,18 +4071,7 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.1772,
       "lon": 1.5201,
-      "marches": [
-        {
-          "nom": "Le Marché couvert",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Cayeux-sur-Mer"
-        },
-        {
-          "nom": "Halle Marchande",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -4743,13 +4660,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9216,
       "lon": 2.4975,
-      "marches": [
-        {
-          "nom": "Marché local",
-          "horaires": "Fr 06:00-14:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -5454,13 +5365,7 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1201,
       "lon": 2.1434,
-      "marches": [
-        {
-          "nom": "Marché de l’Abreuvoir",
-          "horaires": "Fr 15:00-19:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -6053,13 +5958,7 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1107,
       "lon": 2.1537,
-      "marches": [
-        {
-          "nom": "Marché de l’Abreuvoir",
-          "horaires": "Fr 15:00-19:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -7373,13 +7272,7 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.3476,
       "lon": 1.5801,
-      "marches": [
-        {
-          "nom": "Marché local",
-          "horaires": "Tu,Fr 09:00-13:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -7493,13 +7386,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8884,
       "lon": 2.507,
-      "marches": [
-        {
-          "nom": "Marché local",
-          "horaires": "Fr 06:00-14:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -9084,13 +8971,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8947,
       "lon": 2.5333,
-      "marches": [
-        {
-          "nom": "Marché local",
-          "horaires": "Fr 06:00-14:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -11038,13 +10919,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8727,
       "lon": 2.3588,
-      "marches": [
-        {
-          "nom": "Place Gorlitz",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -14725,23 +14600,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9098,
       "lon": 2.3395,
-      "marches": [
-        {
-          "nom": "Marché Bio",
-          "horaires": "Fr 16:00-19:00",
-          "lieu": "Impasse Marcel"
-        },
-        {
-          "nom": "Marché Hebdomadaire",
-          "horaires": "Sa 08:00-13:00",
-          "lieu": "Centre-bourg"
-        },
-        {
-          "nom": "l'île aux fruits",
-          "horaires": "Horaires à consulter sur place",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Service public",
@@ -15825,13 +15684,7 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.1743,
       "lon": 1.6283,
-      "marches": [
-        {
-          "nom": "Marché local",
-          "horaires": "Su 08:00-13:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Sécurité & proximité",
@@ -16829,13 +16682,7 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8971,
       "lon": 2.5465,
-      "marches": [
-        {
-          "nom": "Marché local",
-          "horaires": "Fr 06:00-14:00",
-          "lieu": "Centre-bourg"
-        }
-      ],
+      "marches": [],
       "services": [
         {
           "categorie": "Mairie & démarches",
