@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T11:59:37.039Z",
+  "updatedAt": "2026-12-05T12:32:11.751Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -640,11 +640,6 @@
           "nom": "Marché Bio",
           "horaires": "Vendredi 16:00 – 19:00",
           "lieu": "Impasse Marcel"
-        },
-        {
-          "nom": "Marché Hebdomadaire",
-          "horaires": "Samedi 08:00 – 13:00",
-          "lieu": "Centre-bourg"
         },
         {
           "nom": "Marché Hebdomadaire",
@@ -14925,11 +14920,6 @@
           "nom": "Marché Bio",
           "horaires": "Vendredi 16:00 – 19:00",
           "lieu": "Impasse Marcel"
-        },
-        {
-          "nom": "Marché Hebdomadaire",
-          "horaires": "Samedi 08:00 – 13:00",
-          "lieu": "Centre-bourg"
         },
         {
           "nom": "Marché Hebdomadaire",
