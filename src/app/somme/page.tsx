@@ -64,12 +64,54 @@ const VILLES_REPERES = [
   "Saint-Valery-sur-Somme",
 ];
 
+const SYNONYM_GROUPS: string[][] = [
+  ["decheterie", "dechetter", "dechets", "environnement", "tri"],
+  ["gendarmerie", "commissariat", "police", "securite"],
+  ["mairie", "demarches", "etat civil", "hotel de ville"],
+  ["bibliotheque", "mediatheque", "culture", "livres"],
+  ["poste", "courrier", "postal", "colis"],
+  ["tourisme", "syndicat d'initiative", "accueil"],
+  ["france services", "msap", "aide aux demarches"],
+];
+
 function normalizeSearch(str: string): string {
   return String(str || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/dechetterr+/g, "decheter")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
+}
+
+function expandTokenWithSynonyms(token: string): string[] {
+  const clean = normalizeSearch(token);
+  if (!clean) return [];
+  const expanded = new Set<string>([clean]);
+
+  for (const group of SYNONYM_GROUPS) {
+    const normalizedGroup = group.map((g) => normalizeSearch(g));
+    if (normalizedGroup.some((g) => g.includes(clean) || clean.includes(g))) {
+      for (const g of normalizedGroup) {
+        expanded.add(g);
+      }
+    }
+  }
+
+  return Array.from(expanded);
+}
+
+function matchesQueryTokens(haystack: string, rawQuery: string): boolean {
+  const normQuery = normalizeSearch(rawQuery);
+  if (!normQuery) return false;
+  if (haystack.includes(normQuery)) return true;
+
+  const tokens = normQuery.split(" ").filter(Boolean);
+  return tokens.every((tok) => {
+    const variants = expandTokenWithSynonyms(tok);
+    return variants.some((v) => haystack.includes(v));
+  });
 }
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -144,39 +186,35 @@ export default function TerritoireSommePage() {
   const filteredCommunes = useMemo(() => {
     if (!data || normalizedQuery.length < 2) return [];
     return data.communes
-      .filter(
-        (c) =>
-          normalizeSearch(c.nom).includes(normalizedQuery) ||
-          c.codePostal.startsWith(normalizedQuery) ||
-          normalizeSearch(c.secteur).includes(normalizedQuery)
-      )
+      .filter((c) => {
+        const communeHaystack = normalizeSearch(`${c.nom} ${c.codePostal} ${c.secteur}`);
+        return matchesQueryTokens(communeHaystack, query);
+      })
       .slice(0, 10);
-  }, [data, normalizedQuery]);
+  }, [data, normalizedQuery, query]);
 
   const filteredServices = useMemo<MatchedServiceItem[]>(() => {
     if (!data || normalizedQuery.length < 2) return [];
     const results: MatchedServiceItem[] = [];
 
     for (const c of data.communes) {
-      const communeMatch =
-        normalizeSearch(c.nom).includes(normalizedQuery) ||
-        c.codePostal.startsWith(normalizedQuery);
+      const communeOnlyHaystack = normalizeSearch(`${c.nom} ${c.codePostal}`);
+      const isPureCommuneQuery =
+        communeOnlyHaystack.includes(normalizedQuery) &&
+        !["dechet", "gendarmer", "mairie", "poste", "bibli", "mediath", "france", "touris"].some(
+          (k) => normalizedQuery.includes(k)
+        );
 
       for (const srv of c.services) {
-        const serviceMatch =
-          normalizeSearch(srv.nom).includes(normalizedQuery) ||
-          normalizeSearch(srv.categorie).includes(normalizedQuery) ||
-          normalizeSearch(srv.adresse).includes(normalizedQuery);
-
-        // Si l'utilisateur tape un service (ex: "gendarmerie"), on affiche tous les services correspondants
-        // Si l'utilisateur tape un nom de commune + service (ex: "gendarmerie abbeville"), on filtre aussi
-        const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+        const serviceHaystack = normalizeSearch(`${srv.categorie} ${srv.nom} ${srv.adresse}`);
         const fullHaystack = normalizeSearch(
           `${srv.categorie} ${srv.nom} ${srv.adresse} ${c.nom} ${c.codePostal}`
         );
-        const allTokensMatch = tokens.every((tok) => fullHaystack.includes(tok));
 
-        if (serviceMatch || (tokens.length > 1 && allTokensMatch && !communeMatch)) {
+        const serviceDirectMatch = matchesQueryTokens(serviceHaystack, query);
+        const combinedMatch = !isPureCommuneQuery && matchesQueryTokens(fullHaystack, query);
+
+        if (serviceDirectMatch || combinedMatch) {
           results.push({
             ...srv,
             communeId: c.id,
@@ -188,7 +226,7 @@ export default function TerritoireSommePage() {
     }
 
     return results.slice(0, 16);
-  }, [data, normalizedQuery]);
+  }, [data, normalizedQuery, query]);
 
   const commune = useMemo(() => {
     if (!data) return null;
@@ -305,7 +343,7 @@ export default function TerritoireSommePage() {
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
               Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes ou
-              trouvez directement un service (mairie, gendarmerie, France Services, poste…).
+              trouvez directement un service (mairie, gendarmerie, déchèterie, France Services…).
             </p>
           </div>
         </div>
@@ -335,7 +373,7 @@ export default function TerritoireSommePage() {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Rechercher une commune, un code postal ou un service (ex : gendarmerie, mairie, 80134...)"
+                    placeholder="Rechercher une commune, un code postal ou un service (ex : déchèterie, gendarmerie, 80134...)"
                     className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-[#091524]/75 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#31C6FF]"
                   />
                   {query && (
