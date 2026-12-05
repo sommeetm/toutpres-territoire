@@ -240,10 +240,10 @@ export default function TerritoireSommePage() {
               <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique • Somme (80)
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Communes &amp; repères dans la Somme
+              Services utiles & démarches par commune dans la Somme
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes du 80
+              Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes
               ou activez votre position pour afficher les services publics et démarches de proximité.
             </p>
           </div>
