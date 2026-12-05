@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T00:50:23.817Z",
+  "updatedAt": "2026-12-05T04:57:11.457Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -15,7 +15,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.1101,
       "lon": 1.8319,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Halle Jean-Pierre Pernault",
+          "horaires": "Jeudi, Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -23,6 +29,13 @@
           "adresse": "44 rue du Soleil-Levant 80100 Abbeville",
           "telephone": "0 809 401 401",
           "siteWeb": "https://www.impots.gouv.fr/accueil"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Point information jeunesse - Abbeville",
+          "adresse": "1 place Saint-Jacques Maison pour tous 80100 Abbeville",
+          "telephone": "03 22 24 25 18",
+          "siteWeb": "http://www.mpt-abbeville.asso.fr"
         },
         {
           "categorie": "Service public",
@@ -37,13 +50,6 @@
           "adresse": "36 rue Boucher-de-Perthes 80100 Abbeville",
           "telephone": "03 22 25 28 20",
           "siteWeb": "https://www.masecurite.interieur.gouv.fr/fr"
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Point information jeunesse - Abbeville",
-          "adresse": "1 place Saint-Jacques Maison pour tous 80100 Abbeville",
-          "telephone": "03 22 24 25 18",
-          "siteWeb": "http://www.mpt-abbeville.asso.fr"
         },
         {
           "categorie": "Service public",
@@ -436,7 +442,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 50.0035,
       "lon": 2.6515,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -496,13 +508,6 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Point information jeunesse - Albert",
-          "adresse": "20 B place du Général-de-Gaulle Maison de la jeunesse et des sports 80300 Albert",
-          "telephone": "03 64 62 01 53",
-          "siteWeb": "http://www.ville-albert.fr"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Centre d'information et d'orientation (CIO) - Albert (point d'accueil)",
           "adresse": "59 rue de Birmingham 80300 Albert",
           "telephone": "03 22 64 11 44",
@@ -521,6 +526,13 @@
           "adresse": "Place Emile Leturcq 80300 Albert",
           "telephone": "+33322743838",
           "siteWeb": ""
+        },
+        {
+          "categorie": "Mairie & démarches",
+          "nom": "Mairie - Albert",
+          "adresse": "Place Émile-Leturcq 80301 Albert Cedex",
+          "telephone": "03 22 74 38 38",
+          "siteWeb": "http://www.ville-albert.fr"
         }
       ]
     },
@@ -613,7 +625,48 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8987,
       "lon": 2.2847,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "La Halle au Frais",
+          "horaires": "Lundi au Dimanche 08:30 – 20:30 • Samedi 08:30 – 12:30",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Mercredi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché Bio",
+          "horaires": "Vendredi 16:00 – 19:00",
+          "lieu": "Impasse Marcel"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "l'île aux fruits",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché de producteurs",
+          "horaires": "Samedi 09:00 – 12:30",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Place Gorlitz",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -652,27 +705,6 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Centre d'information sur les droits des femmes et des familles (CIDFF) - Somme",
-          "adresse": "50 rue Riolan 80000 Amiens",
-          "telephone": "03 22 22 01 94",
-          "siteWeb": "http://www.cidff-somme.fr"
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Délégation régionale académique à la jeunesse, à l'engagement et aux sports (Drajes) - Hauts-de-France",
-          "adresse": "75 rue de la Vallée Cité administrative d'Amiens 80000 Amiens",
-          "telephone": "03 60 01 94 45",
-          "siteWeb": "https://www1.ac-lille.fr/jeunesse-engagement-sports-education-populaire-et-vie-associative-122701"
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Point-justice Maison des Adolescents d'Amiens",
-          "adresse": "",
-          "telephone": "03 22 45 03 51",
-          "siteWeb": "https://www.cdad-somme.fr"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Service départemental d'incendie et de secours (SDIS) - Somme",
           "adresse": "7 allée du Bicêtre 80000 Amiens",
           "telephone": "18",
@@ -691,6 +723,27 @@
           "adresse": "51 rue de la République 80000 Amiens",
           "telephone": "03 22 97 80 80",
           "siteWeb": "https://www.somme.gouv.fr/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Centre d'information sur les droits des femmes et des familles (CIDFF) - Somme",
+          "adresse": "50 rue Riolan 80000 Amiens",
+          "telephone": "03 22 22 01 94",
+          "siteWeb": "http://www.cidff-somme.fr"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Délégation régionale académique à la jeunesse, à l'engagement et aux sports (Drajes) - Hauts-de-France",
+          "adresse": "75 rue de la Vallée Cité administrative d'Amiens 80000 Amiens",
+          "telephone": "03 60 01 94 45",
+          "siteWeb": "https://www1.ac-lille.fr/jeunesse-engagement-sports-education-populaire-et-vie-associative-122701"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Point-justice Maison des Adolescents d'Amiens",
+          "adresse": "",
+          "telephone": "03 22 45 03 51",
+          "siteWeb": "https://www.cdad-somme.fr"
         },
         {
           "categorie": "Sécurité & proximité",
@@ -1018,7 +1071,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8893,
       "lon": 2.472,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -1245,7 +1304,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 50.0334,
       "lon": 2.6647,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -1707,7 +1772,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1338,
       "lon": 2.1122,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -1801,7 +1872,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 49.9965,
       "lon": 2.6867,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -1844,17 +1921,17 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Mairie & démarches",
-          "nom": "Mairie - Béhen",
-          "adresse": "1 rue des Buttes 80870 Béhen",
-          "telephone": "03 22 31 61 72",
-          "siteWeb": ""
-        },
-        {
           "categorie": "Service public",
           "nom": "Centre communal d'action sociale (CCAS) - Behen",
           "adresse": "1 Rue des Buttes 80870 Béhen",
           "telephone": "+33322316172",
+          "siteWeb": ""
+        },
+        {
+          "categorie": "Mairie & démarches",
+          "nom": "Mairie - Béhen",
+          "adresse": "1 rue des Buttes 80870 Béhen",
+          "telephone": "03 22 31 61 72",
           "siteWeb": ""
         }
       ]
@@ -2048,7 +2125,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1347,
       "lon": 2.171,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -2516,7 +2599,13 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.1588,
       "lon": 1.6742,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Dimanche 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -2536,7 +2625,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9433,
       "lon": 2.5078,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -2911,7 +3006,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 50.0238,
       "lon": 2.6115,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -3636,7 +3737,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8504,
       "lon": 2.3386,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Place Gorlitz",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -3716,7 +3823,23 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9032,
       "lon": 2.3607,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché Bio",
+          "horaires": "Vendredi 16:00 – 19:00",
+          "lieu": "Impasse Marcel"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "l'île aux fruits",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -3891,7 +4014,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.1306,
       "lon": 1.8812,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Halle Jean-Pierre Pernault",
+          "horaires": "Jeudi, Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -4071,7 +4200,18 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.1772,
       "lon": 1.5201,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Le Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Cayeux-sur-Mer"
+        },
+        {
+          "nom": "Halle Marchande",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -4660,7 +4800,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9216,
       "lon": 2.4975,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -4684,18 +4830,18 @@
           "siteWeb": "https://www.mairie-corbie.fr/ccas/"
         },
         {
-          "categorie": "Service public",
-          "nom": "Communauté de communes - Val de Somme",
-          "adresse": "84 rue des herboristes 80800 Corbie",
-          "telephone": "03 22 96 05 96",
-          "siteWeb": "https://valdesomme.com/"
-        },
-        {
           "categorie": "Sécurité & proximité",
           "nom": "Brigade de gendarmerie - Corbie",
           "adresse": "86 rue Gambetta 80800 Corbie",
           "telephone": "03 22 96 31 17",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Communauté de communes - Val de Somme",
+          "adresse": "84 rue des herboristes 80800 Corbie",
+          "telephone": "03 22 96 05 96",
+          "siteWeb": "https://valdesomme.com/"
         },
         {
           "categorie": "France Services",
@@ -4909,7 +5055,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.2407,
       "lon": 1.8401,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché",
+          "horaires": "Lundi 08:15 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -5237,7 +5389,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 49.9795,
       "lon": 2.6241,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -5365,7 +5523,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1201,
       "lon": 2.1434,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -5770,7 +5934,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8515,
       "lon": 2.2788,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Place Gorlitz",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -5918,7 +6088,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.0777,
       "lon": 1.8654,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Halle Jean-Pierre Pernault",
+          "horaires": "Jeudi, Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -5958,7 +6134,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1107,
       "lon": 2.1537,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -6286,7 +6468,13 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.156,
       "lon": 1.6236,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Dimanche 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -6333,7 +6521,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.2612,
       "lon": 1.9308,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché",
+          "horaires": "Lundi 08:15 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -7145,7 +7339,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.2355,
       "lon": 1.927,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché",
+          "horaires": "Lundi 08:15 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -7272,7 +7472,13 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.3476,
       "lon": 1.5801,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Mardi,Vendredi 09:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -7386,7 +7592,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8884,
       "lon": 2.507,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -7864,18 +8076,18 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Mairie & démarches",
-          "nom": "Mairie - Fressenneville",
-          "adresse": "25 rue Jean-Jaurès 80390 Fressenneville",
-          "telephone": "03 22 60 39 60",
-          "siteWeb": "https://www.fressenneville.fr/"
-        },
-        {
           "categorie": "Service public",
           "nom": "Centre communal d'action sociale (CCAS) - Fressenneville",
           "adresse": "Rue Jean Jaurès 80390 Fressenneville",
           "telephone": "+33322603960",
           "siteWeb": ""
+        },
+        {
+          "categorie": "Mairie & démarches",
+          "nom": "Mairie - Fressenneville",
+          "adresse": "25 rue Jean-Jaurès 80390 Fressenneville",
+          "telephone": "03 22 60 39 60",
+          "siteWeb": "https://www.fressenneville.fr/"
         }
       ]
     },
@@ -8068,17 +8280,17 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Service de gestion comptable (SGC) - Baie de Somme",
-          "adresse": "24 rue du Maréchal-Foch 80130 Friville-Escarbotin",
-          "telephone": "03 22 30 20 69",
-          "siteWeb": "https://www.impots.gouv.fr/accueil"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Friville-Escarbotin",
           "adresse": "71 rue Voltaire 80130 Friville-Escarbotin",
           "telephone": "36 46",
           "siteWeb": "https://www.ameli.fr"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Service de gestion comptable (SGC) - Baie de Somme",
+          "adresse": "24 rue du Maréchal-Foch 80130 Friville-Escarbotin",
+          "telephone": "03 22 30 20 69",
+          "siteWeb": "https://www.impots.gouv.fr/accueil"
         },
         {
           "categorie": "Service public",
@@ -8118,7 +8330,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.2245,
       "lon": 1.9258,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché",
+          "horaires": "Lundi 08:15 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -8367,7 +8585,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1056,
       "lon": 2.1821,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -8971,7 +9195,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8947,
       "lon": 2.5333,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -9519,7 +9749,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1669,
       "lon": 2.1711,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -10176,7 +10412,18 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.1687,
       "lon": 1.5532,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Le Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Cayeux-sur-Mer"
+        },
+        {
+          "nom": "Halle Marchande",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -10203,7 +10450,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1006,
       "lon": 2.148,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -10698,7 +10951,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.2914,
       "lon": 1.8744,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché",
+          "horaires": "Lundi 08:15 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -10919,7 +11178,23 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8727,
       "lon": 2.3588,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché Bio",
+          "horaires": "Vendredi 16:00 – 19:00",
+          "lieu": "Impasse Marcel"
+        },
+        {
+          "nom": "l'île aux fruits",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Place Gorlitz",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -10934,13 +11209,6 @@
           "adresse": "10 rue de l’Ile Mystérieuse Boves 80330 Longueau",
           "telephone": "03 22 33 86 86",
           "siteWeb": "https://www.saferhautsdefrance.fr/"
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Point information jeunesse - Longueau",
-          "adresse": "Avenue Henri-Barbusse 80330 Longueau",
-          "telephone": "03 22 46 11 03",
-          "siteWeb": "https://www.ville-longueau.fr"
         },
         {
           "categorie": "Mairie & démarches",
@@ -11074,7 +11342,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.2741,
       "lon": 1.836,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché",
+          "horaires": "Lundi 08:15 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -11334,7 +11608,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.0724,
       "lon": 1.8315,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Halle Jean-Pierre Pernault",
+          "horaires": "Jeudi, Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -11541,7 +11821,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 49.9772,
       "lon": 2.6681,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -11963,7 +12249,13 @@
       "secteur": "Pays du Coquelicot (Albert)",
       "lat": 50.002,
       "lon": 2.5983,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché couvert",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -12298,13 +12590,6 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Point-justice en France services de Montdidier",
-          "adresse": "",
-          "telephone": "03 64 27 81 02",
-          "siteWeb": "https://www.cdad-somme.fr"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Police municipale - Montdidier",
           "adresse": "Rue Jean Dupuy 80500 Montdidier",
           "telephone": "03 22 78 75 80",
@@ -12316,6 +12601,13 @@
           "adresse": "Place du Général-de-Gaulle 80500 Montdidier",
           "telephone": "03 22 78 75 75",
           "siteWeb": "https://www.ville-montdidier.fr/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Point-justice en France services de Montdidier",
+          "adresse": "",
+          "telephone": "03 64 27 81 02",
+          "siteWeb": "https://www.cdad-somme.fr"
         },
         {
           "categorie": "Service public",
@@ -12452,18 +12744,18 @@
           "siteWeb": ""
         },
         {
-          "categorie": "France Services",
-          "nom": "France services - Moreuil",
-          "adresse": "13 rue Maurice Garin Avre Luce Noye 80110 Moreuil",
-          "telephone": "03 60 12 28 10",
-          "siteWeb": "https://www.france-services.gouv.fr"
-        },
-        {
           "categorie": "Mairie & démarches",
           "nom": "Mairie - Moreuil",
           "adresse": "Place Norbert-Malterre 80110 Moreuil",
           "telephone": "03 22 35 33 33",
           "siteWeb": "http://www.moreuil.com"
+        },
+        {
+          "categorie": "France Services",
+          "nom": "France services - Moreuil",
+          "adresse": "13 rue Maurice Garin Avre Luce Noye 80110 Moreuil",
+          "telephone": "03 60 12 28 10",
+          "siteWeb": "https://www.france-services.gouv.fr"
         },
         {
           "categorie": "Service public",
@@ -13529,17 +13821,17 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Communauté de communes - La Haute Somme Combles Péronne Roisel",
-          "adresse": "23 avenue de l'Europe 8020 Péronne",
-          "telephone": "03 22 84 27 51",
-          "siteWeb": "https://www.coeurhautesomme.fr/"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Point justice en Maison des adolescents Est Somme - Péronne",
           "adresse": "",
           "telephone": "03 60 03 90 90",
           "siteWeb": "https://www.cdad-somme.fr"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Communauté de communes - La Haute Somme Combles Péronne Roisel",
+          "adresse": "23 avenue de l'Europe 8020 Péronne",
+          "telephone": "03 22 84 27 51",
+          "siteWeb": "https://www.coeurhautesomme.fr/"
         },
         {
           "categorie": "Service public",
@@ -13718,16 +14010,16 @@
       "services": [
         {
           "categorie": "Service public",
-          "nom": "Point -justice en france services de Poix de Picardie",
-          "adresse": "",
-          "telephone": "03 22 90 19 65",
+          "nom": "Centre communal d'action sociale (CCAS) - Poix-De-Picardie",
+          "adresse": "16bis Route d'Aumale 80290 Poix-de-Picardie",
+          "telephone": "+33322903290",
           "siteWeb": ""
         },
         {
           "categorie": "Service public",
-          "nom": "Centre communal d'action sociale (CCAS) - Poix-De-Picardie",
-          "adresse": "16bis Route d'Aumale 80290 Poix-de-Picardie",
-          "telephone": "+33322903290",
+          "nom": "Point -justice en france services de Poix de Picardie",
+          "adresse": "",
+          "telephone": "03 22 90 19 65",
           "siteWeb": ""
         },
         {
@@ -14026,7 +14318,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.158,
       "lon": 2.1288,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -14166,7 +14464,13 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.324,
       "lon": 1.6105,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Mardi,Vendredi 09:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -14540,7 +14844,13 @@
       "secteur": "Doullennais & Val de Nièvre",
       "lat": 50.1193,
       "lon": 2.1173,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché de l’Abreuvoir",
+          "horaires": "Vendredi 15:00 – 19:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -14600,7 +14910,48 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9098,
       "lon": 2.3395,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "La Halle au Frais",
+          "horaires": "Lundi au Dimanche 08:30 – 20:30 • Samedi 08:30 – 12:30",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Mercredi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché Bio",
+          "horaires": "Vendredi 16:00 – 19:00",
+          "lieu": "Impasse Marcel"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché Hebdomadaire",
+          "horaires": "Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "l'île aux fruits",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Marché de producteurs",
+          "horaires": "Samedi 09:00 – 12:30",
+          "lieu": "Centre-bourg"
+        },
+        {
+          "nom": "Place Gorlitz",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
@@ -14908,24 +15259,17 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Point information jeunesse - Roye",
-          "adresse": "rue de Verdun 80700 Roye",
-          "telephone": "06 67 76 44 70",
-          "siteWeb": "https://www.roye.eu/mon-quotidien/enfance-jeunesse/point-information-jeunesse-pij/"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Roye",
           "adresse": "12 boulevard des Glycines 80700 Roye",
           "telephone": "03 22 87 23 82",
           "siteWeb": "https://www.mlcp.org/"
         },
         {
-          "categorie": "Sécurité & proximité",
-          "nom": "Brigade de gendarmerie - Roye",
-          "adresse": "Rue de Moncey Résidence Choiseul 80700 Roye",
-          "telephone": "03 22 87 73 17",
-          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
+          "categorie": "Service public",
+          "nom": "Point information jeunesse - Roye",
+          "adresse": "rue de Verdun 80700 Roye",
+          "telephone": "06 67 76 44 70",
+          "siteWeb": "https://www.roye.eu/mon-quotidien/enfance-jeunesse/point-information-jeunesse-pij/"
         },
         {
           "categorie": "Mairie & démarches",
@@ -14933,6 +15277,13 @@
           "adresse": "Place Jacques-Fleury 80700 Roye",
           "telephone": "03 22 87 00 52",
           "siteWeb": ""
+        },
+        {
+          "categorie": "Sécurité & proximité",
+          "nom": "Brigade de gendarmerie - Roye",
+          "adresse": "Rue de Moncey Résidence Choiseul 80700 Roye",
+          "telephone": "03 22 87 73 17",
+          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         }
       ]
     },
@@ -15308,7 +15659,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8415,
       "lon": 2.3061,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Place Gorlitz",
+          "horaires": "Horaires à consulter sur place",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -15684,7 +16041,13 @@
       "secteur": "Baie de Somme & Marquenterre",
       "lat": 50.1743,
       "lon": 1.6283,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Dimanche 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Sécurité & proximité",
@@ -16682,7 +17045,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.8971,
       "lon": 2.5465,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -16789,7 +17158,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.1019,
       "lon": 1.8879,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Halle Jean-Pierre Pernault",
+          "horaires": "Jeudi, Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -16896,7 +17271,13 @@
       "secteur": "Amiénois & Vallée de la Somme",
       "lat": 49.9284,
       "lon": 2.5532,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Marché local",
+          "horaires": "Vendredi 06:00 – 14:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Mairie & démarches",
@@ -17834,7 +18215,13 @@
       "secteur": "Ponthieu – Abbevillois",
       "lat": 50.0902,
       "lon": 1.7855,
-      "marches": [],
+      "marches": [
+        {
+          "nom": "Halle Jean-Pierre Pernault",
+          "horaires": "Jeudi, Samedi 08:00 – 13:00",
+          "lieu": "Centre-bourg"
+        }
+      ],
       "services": [
         {
           "categorie": "Service public",
