@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T17:42:11.695Z",
+  "updatedAt": "2026-12-05T17:48:50.916Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -17,6 +17,13 @@
       "lon": 1.8319,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Abbeville",
+          "adresse": "80100 Abbeville",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Service public",
           "nom": "Service des impôts des particuliers (SIP) - Abbeville",
@@ -147,17 +154,6 @@
           "siteWeb": "https://cio.ac-amiens.fr/abbeville-24.html",
           "horaires": [
             "08:30:00 - 12:00:00 / 13:30:00 - 17:00:00"
-          ]
-        },
-        {
-          "categorie": "Mairie & démarches",
-          "nom": "Mairie - Abbeville",
-          "adresse": "1 place Max-Lejeune 80100 Abbeville",
-          "telephone": "03 22 25 43 43",
-          "siteWeb": "https://www.abbeville.fr/",
-          "horaires": [
-            "08:30:00 - 12:00:00 / 13:30:00 - 18:00:00",
-            "08:30:00 - 12:00:00 / 13:30:00 - 17:30:00"
           ]
         }
       ]
@@ -559,6 +555,13 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Albert",
+          "adresse": "80300 Albert",
+          "telephone": "",
+          "siteWeb": ""
+        },
+        {
           "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Albert",
           "adresse": "Place Émile-Leturcq 80300 Albert",
@@ -781,6 +784,27 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Amiens Nord",
+          "adresse": "Rue de l'Île Mystérieuse, 80000 Amiens",
+          "telephone": "",
+          "siteWeb": "https://www.amiens.fr"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Amiens Sud",
+          "adresse": "Chemin des Glaisières, 80090 Amiens",
+          "telephone": "",
+          "siteWeb": "https://www.amiens.fr"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Amiens Ouest",
+          "adresse": "Route de Rouen, 80000 Amiens",
+          "telephone": "",
+          "siteWeb": "https://www.amiens.fr"
+        },
+        {
           "categorie": "Service public",
           "nom": "Conseil départemental de l'ordre des médecins - Somme",
           "adresse": "34 avenue d'Allemagne 80090 Amiens",
@@ -882,30 +906,6 @@
           "adresse": "107 rue d'Elbeuf 80000 Amiens",
           "telephone": "03 22 53 68 00",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Ouest",
-          "adresse": "30 avenue de Picardie 80000 Amiens",
-          "telephone": "03 22 69 26 00",
-          "siteWeb": "http://www.mlifega.fr/"
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Mission d'accueil et d'information des associations (MAIA) - Somme",
-          "adresse": "3, boulevard Guyencourt Direction départementale de la cohésion sociale 80027 Amiens Cedex 1",
-          "telephone": "03 22 50 23 17",
-          "siteWeb": "https://www.associations.gouv.fr/",
-          "horaires": [
-            "08:45:00 - 11:45:00 / 13:30:00 - 16:30:00"
-          ]
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Nord",
-          "adresse": "39 avenue de la Paix 80000 Amiens",
-          "telephone": "03 60 12 35 60",
-          "siteWeb": "http://www.mlifega.fr/"
         }
       ]
     },
@@ -4509,6 +4509,13 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Amiens Est (Camon)",
+          "adresse": "80450 Camon",
+          "telephone": "",
+          "siteWeb": ""
+        },
+        {
           "categorie": "Service public",
           "nom": "Centre communal d'action sociale (CCAS) - Camps-En-Amienois",
           "adresse": "3 Rue de Molliens 80540 Camps-en-Amiénois",
@@ -5536,6 +5543,13 @@
       "lon": 2.1476,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Corbie",
+          "adresse": "80800 Corbie",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Mairie & démarches",
           "nom": "Mairie - Conty",
@@ -6629,6 +6643,13 @@
       "lon": 2.3516,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Doullens",
+          "adresse": "80600 Doullens",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Service public",
           "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Doullens",
@@ -8032,6 +8053,13 @@
       "lon": 2.5877,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Feuquières-en-Vimeu",
+          "adresse": "80210 Feuquières-en-Vimeu",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Mairie & démarches",
           "nom": "Mairie - Fignières",
@@ -10533,6 +10561,13 @@
       "lon": 3.0699,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Ham",
+          "adresse": "Rue Rimbaud – ZI Saint-Sulpice, 80400 Ham",
+          "telephone": "",
+          "siteWeb": "https://estdelasomme.fr/les-decheteries/"
+        },
         {
           "categorie": "Service public",
           "nom": "Communauté de communes - Est de la Somme",
@@ -14475,6 +14510,13 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Montdidier",
+          "adresse": "80500 Montdidier",
+          "telephone": "",
+          "siteWeb": ""
+        },
+        {
           "categorie": "Service public",
           "nom": "Communauté de communes - Grand Roye",
           "adresse": "1136 rue Pasteur-Prolongée 80500 Montdidier",
@@ -14607,13 +14649,6 @@
           "horaires": [
             "09:00:00 - 12:00:00 / 14:00:00 - 16:00:00"
           ]
-        },
-        {
-          "categorie": "Gendarmerie & police",
-          "nom": "Brigade de gendarmerie - Montdidier",
-          "adresse": "635 rue Pasteur prolongée 80500 Montdidier",
-          "telephone": "03 22 37 53 17",
-          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         }
       ]
     },
@@ -15292,6 +15327,13 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Nesle",
+          "adresse": "ZAC du Pays Neslois, Route de Rouy-le-Petit, 80190 Nesle",
+          "telephone": "",
+          "siteWeb": "https://estdelasomme.fr/les-decheteries/"
+        },
+        {
           "categorie": "Mairie & démarches",
           "nom": "Mairie - Neuilly-le-Dien",
           "adresse": "8 rue du Cahet 80150 Neuilly-le-Dien",
@@ -15960,6 +16002,13 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Péronne",
+          "adresse": "80200 Péronne",
+          "telephone": "",
+          "siteWeb": ""
+        },
+        {
           "categorie": "Service public",
           "nom": "Point-justice du Tribunal Proximité de Péronne",
           "adresse": "",
@@ -16102,13 +16151,6 @@
           "horaires": [
             "09:00:00 - 12:30:00"
           ]
-        },
-        {
-          "categorie": "Service public",
-          "nom": "Tribunal de proximité de Péronne",
-          "adresse": "",
-          "telephone": "03 22 84 72 80",
-          "siteWeb": ""
         }
       ]
     },
@@ -17693,6 +17735,13 @@
       "marches": [],
       "services": [
         {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Roye",
+          "adresse": "80700 Roye",
+          "telephone": "",
+          "siteWeb": ""
+        },
+        {
           "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Roye",
           "adresse": "Place Jacques-Fleury 80700 Roye",
@@ -17813,6 +17862,13 @@
       "lon": 1.6697,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Rue",
+          "adresse": "80120 Rue",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Service public",
           "nom": "Centre communal d'action sociale (CCAS) - Rue",
@@ -18624,6 +18680,13 @@
       "lon": 1.6283,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Saint-Valery-sur-Somme",
+          "adresse": "80230 Saint-Valery-sur-Somme",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Saint-Valery-sur-Somme",
@@ -20867,6 +20930,13 @@
       "lon": 2.5321,
       "marches": [],
       "services": [
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Villers-Bretonneux",
+          "adresse": "80800 Villers-Bretonneux",
+          "telephone": "",
+          "siteWeb": ""
+        },
         {
           "categorie": "Mairie & démarches",
           "nom": "Mairie - Warloy-Baillon",
