@@ -9,6 +9,7 @@ import {
   ExternalLink,
   LocateFixed,
   MapPin,
+  Navigation,
   Phone,
   Search,
 } from "lucide-react";
@@ -84,6 +85,13 @@ function normalizeExternalUrl(raw?: string): string | null {
     // ignore
   }
   return null;
+}
+
+function buildDirectionsUrl(serviceName: string, address?: string): string | null {
+  const cleanAddress = (address || "").trim();
+  const query = cleanAddress ? `${serviceName}, ${cleanAddress}` : (serviceName || "").trim();
+  if (!query) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 export default function TerritoireSommePage() {
@@ -240,7 +248,7 @@ export default function TerritoireSommePage() {
               <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique • Somme (80)
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Services utiles & démarches par commune dans la Somme
+              Services utiles &amp; démarches par commune dans la Somme
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
               Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes
@@ -375,6 +383,7 @@ export default function TerritoireSommePage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {commune.services.map((srv, idx) => {
                       const cleanUrl = normalizeExternalUrl(srv.siteWeb);
+                      const directionsUrl = buildDirectionsUrl(srv.nom, srv.adresse);
                       return (
                         <div
                           key={idx}
@@ -404,6 +413,17 @@ export default function TerritoireSommePage() {
                                 className="inline-flex items-center gap-1 text-[#31C6FF] hover:text-white"
                               >
                                 Site officiel <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
+                            {directionsUrl && (
+                              <a
+                                href={directionsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-emerald-200 hover:text-white"
+                              >
+                                <Navigation className="w-3.5 h-3.5" /> Itinéraire{" "}
+                                <ExternalLink className="w-3 h-3" />
                               </a>
                             )}
                           </div>
