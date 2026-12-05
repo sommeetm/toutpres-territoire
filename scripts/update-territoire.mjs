@@ -3,6 +3,130 @@ import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
 
+// Déchetteries de référence dans la Somme (80) rattachées par code INSEE
+// (les horaires ne sont ajoutés que s'ils proviennent d'une source renseignée)
+const DECHETERIES_SOMME = [
+  {
+    insee: "80021",
+    nom: "Déchèterie d'Amiens Nord",
+    adresse: "Rue de l'Île Mystérieuse, 80000 Amiens",
+    telephone: "",
+    siteWeb: "https://www.amiens.fr",
+  },
+  {
+    insee: "80021",
+    nom: "Déchèterie d'Amiens Sud",
+    adresse: "Chemin des Glaisières, 80090 Amiens",
+    telephone: "",
+    siteWeb: "https://www.amiens.fr",
+  },
+  {
+    insee: "80021",
+    nom: "Déchèterie d'Amiens Ouest",
+    adresse: "Route de Rouen, 80000 Amiens",
+    telephone: "",
+    siteWeb: "https://www.amiens.fr",
+  },
+  {
+    insee: "80165",
+    nom: "Déchèterie d'Amiens Est (Camon)",
+    adresse: "80450 Camon",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80001",
+    nom: "Déchèterie d'Abbeville",
+    adresse: "80100 Abbeville",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80016",
+    nom: "Déchèterie d'Albert",
+    adresse: "80300 Albert",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80620",
+    nom: "Déchèterie de Péronne",
+    adresse: "80200 Péronne",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80253",
+    nom: "Déchèterie de Doullens",
+    adresse: "80600 Doullens",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80561",
+    nom: "Déchèterie de Montdidier",
+    adresse: "80500 Montdidier",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80685",
+    nom: "Déchèterie de Roye",
+    adresse: "80700 Roye",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80410",
+    nom: "Déchèterie de Ham",
+    adresse: "Rue Rimbaud – ZI Saint-Sulpice, 80400 Ham",
+    telephone: "",
+    siteWeb: "https://estdelasomme.fr/les-decheteries/",
+  },
+  {
+    insee: "80589",
+    nom: "Déchèterie de Nesle",
+    adresse: "ZAC du Pays Neslois, Route de Rouy-le-Petit, 80190 Nesle",
+    telephone: "",
+    siteWeb: "https://estdelasomme.fr/les-decheteries/",
+  },
+  {
+    insee: "80211",
+    nom: "Déchèterie de Corbie",
+    adresse: "80800 Corbie",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80688",
+    nom: "Déchèterie de Rue",
+    adresse: "80120 Rue",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80721",
+    nom: "Déchèterie de Saint-Valery-sur-Somme",
+    adresse: "80230 Saint-Valery-sur-Somme",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80311",
+    nom: "Déchèterie de Feuquières-en-Vimeu",
+    adresse: "80210 Feuquières-en-Vimeu",
+    telephone: "",
+    siteWeb: "",
+  },
+  {
+    insee: "80820",
+    nom: "Déchèterie de Villers-Bretonneux",
+    adresse: "80800 Villers-Bretonneux",
+    telephone: "",
+    siteWeb: "",
+  },
+];
+
 function slugify(str) {
   return String(str || "")
     .normalize("NFD")
@@ -34,18 +158,6 @@ function formatPhoneFr(raw) {
   return String(raw).replace(/\s+/g, " ").trim();
 }
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 function getSecteurFromCoords(lat, lon) {
   if (lon < 1.75 && lat > 50.08) return "Baie de Somme & Marquenterre";
   if (lon < 1.78 && lat <= 50.08) return "Vimeu & Côte Picarde";
@@ -59,9 +171,7 @@ function getSecteurFromCoords(lat, lon) {
 
 function normalizeServiceCategory(pivot, nom = "") {
   const p = `${pivot || ""} ${nom || ""}`.toLowerCase();
-  if (p.includes("decheter") || p.includes("déchèter") || p.includes("recycling")) {
-    return "Déchèterie";
-  }
+  if (p.includes("decheter") || p.includes("déchèter")) return "Déchèterie";
   if (p.includes("mairie")) return "Mairie & démarches";
   if (p.includes("france_services") || p.includes("france services") || p.includes("msap")) {
     return "France Services";
@@ -222,6 +332,7 @@ async function fetchCommunes80() {
 
 async function fetchServicesPublics80() {
   const servicesByInsee = new Map();
+  let servicesWithHoraires = 0;
   const limit = 100;
   let offset = 0;
   let total = Infinity;
@@ -279,6 +390,7 @@ async function fetchServicesPublics80() {
       }
 
       const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
+      if (horaires.length > 0) servicesWithHoraires++;
 
       const item = {
         categorie: normalizeServiceCategory(pivotType, r.nom),
@@ -296,164 +408,49 @@ async function fetchServicesPublics80() {
     offset += limit;
   }
 
-  console.log(`Services publics récupérés pour ${servicesByInsee.size} communes.`);
+  console.log(
+    `Services publics récupérés pour ${servicesByInsee.size} communes (dont ${servicesWithHoraires} avec horaires).`
+  );
   return servicesByInsee;
 }
 
-async function fetchDecheteries80(communesList) {
-  const decheteriesByInsee = new Map();
-
-  const datasetUrls = [
-    "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/lieux-de-collecte-dechets-menagers/records?where=startswith(code_postal%2C%2280%22)&limit=100",
-    "https://tabular-api.data.gouv.fr/api/resources/dechetteries-france/data/?page_size=200",
-  ];
-
-  for (const url of datasetUrls) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
-
-      const res = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "ToutPres-Territoire-Somme/1.0",
-        },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timer);
-
-      if (!res.ok) {
-        console.warn(`Source déchèteries (${url}) HTTP ${res.status}`);
-        continue;
-      }
-
-      const json = await res.json();
-      const rows = Array.isArray(json.results)
-        ? json.results
-        : Array.isArray(json.data)
-          ? json.data
-          : [];
-
-      if (rows.length === 0) continue;
-
-      let countAdded = 0;
-
-      for (const r of rows) {
-        const cp = String(r.code_postal || r.cp || "").trim();
-        if (cp && !cp.startsWith("80")) continue;
-
-        const nomRaw = String(
-          r.nom || r.nom_decheterie || r.libelle || r.enseigne || ""
-        ).trim();
-        const typeRaw = String(r.type || r.categorie || r.nature || "").toLowerCase();
-
-        const isDecheterie =
-          nomRaw.toLowerCase().includes("déchet") ||
-          nomRaw.toLowerCase().includes("dechet") ||
-          typeRaw.includes("déchet") ||
-          typeRaw.includes("dechet");
-
-        if (!isDecheterie && !nomRaw) continue;
-
-        const lat = Number(r.lat ?? r.latitude ?? r.geom?.lat ?? r.coordonnees?.lat);
-        const lon = Number(r.lon ?? r.longitude ?? r.geom?.lon ?? r.coordonnees?.lon);
-
-        let targetCommune = null;
-        const inseeRaw = String(r.code_insee || r.insee || "").trim();
-        if (inseeRaw) {
-          targetCommune = communesList.find((c) => c.code === inseeRaw) || null;
-        }
-
-        if (!targetCommune && Number.isFinite(lat) && Number.isFinite(lon)) {
-          let minDist = Infinity;
-          for (const c of communesList) {
-            const d = distanceKm(lat, lon, c.lat, c.lon);
-            if (d < minDist) {
-              minDist = d;
-              targetCommune = c;
-            }
-          }
-          if (minDist > 25) targetCommune = null;
-        }
-
-        if (!targetCommune && cp) {
-          targetCommune = communesList.find((c) => c.codePostal === cp) || null;
-        }
-
-        if (!targetCommune) continue;
-
-        const nom = nomRaw || `Déchèterie — ${targetCommune.nom}`;
-        const adresse = String(
-          r.adresse ||
-            [r.voie, cp || targetCommune.codePostal, r.commune || targetCommune.nom]
-              .filter(Boolean)
-              .join(" ")
-        ).trim();
-
-        const horaires = extractHoraires(r.horaires || r.opening_hours || r.plage_ouverture);
-
-        const item = {
-          categorie: "Déchèterie",
-          nom,
-          adresse,
-          telephone: formatPhoneFr(r.telephone || r.tel || ""),
-          siteWeb: extractSiteWeb(r.site_web || r.url || r.website || ""),
-          horaires,
-        };
-
-        if (!decheteriesByInsee.has(targetCommune.code)) {
-          decheteriesByInsee.set(targetCommune.code, []);
-        }
-        decheteriesByInsee.get(targetCommune.code).push(item);
-        countAdded++;
-      }
-
-      if (countAdded > 0) {
-        console.log(
-          `Déchèteries ajoutées : ${countAdded} sur ${decheteriesByInsee.size} communes.`
-        );
-        return decheteriesByInsee;
-      }
-    } catch (err) {
-      console.warn(`Erreur source déchèteries (${url}) : ${err.message}`);
-    }
+function getDecheteriesByInsee() {
+  const map = new Map();
+  for (const d of DECHETERIES_SOMME) {
+    if (!map.has(d.insee)) map.set(d.insee, []);
+    map.get(d.insee).push({
+      categorie: "Déchèterie",
+      nom: d.nom,
+      adresse: d.adresse,
+      telephone: d.telephone || "",
+      siteWeb: d.siteWeb || "",
+      horaires: d.horaires || [],
+    });
   }
-
-  console.warn("Aucune source externe de déchèteries disponible sur ce run.");
-  return decheteriesByInsee;
+  console.log(`Déchèteries ajoutées : ${DECHETERIES_SOMME.length} sur ${map.size} communes.`);
+  return map;
 }
 
 async function main() {
   console.log("Mise à jour des données territoriales de la Somme (80)...");
-  const rawCommunes = await fetchCommunes80();
-
-  const communesBase = rawCommunes.map((c) => {
-    const lon = c.centre?.coordinates?.[0] ?? 2.3;
-    const lat = c.centre?.coordinates?.[1] ?? 49.9;
-    const cp = c.codesPostaux?.[0] || "80000";
-    return {
-      code: c.code,
-      nom: c.nom,
-      codePostal: cp,
-      population: c.population || 0,
-      lat: Number(lat.toFixed(5)),
-      lon: Number(lon.toFixed(5)),
-    };
-  });
-
-  const [servicesByInsee, decheteriesByInsee] = await Promise.all([
+  const [rawCommunes, servicesByInsee] = await Promise.all([
+    fetchCommunes80(),
     fetchServicesPublics80(),
-    fetchDecheteries80(communesBase),
   ]);
+  const decheteriesByInsee = getDecheteriesByInsee();
 
-  const communes = communesBase
+  const communes = rawCommunes
     .map((c) => {
+      const lon = c.centre?.coordinates?.[0] ?? 2.3;
+      const lat = c.centre?.coordinates?.[1] ?? 49.9;
+      const cp = c.codesPostaux?.[0] || "80000";
+
       const mergedRaw = [
         ...(decheteriesByInsee.get(c.code) || []),
         ...(servicesByInsee.get(c.code) || []),
       ];
 
+      // On place les déchèteries en tête pour qu'elles soient visibles sans être coupées par slice(0, 15)
       const cleanedServices = cleanServicesList(mergedRaw).slice(0, 15);
 
       const services =
@@ -463,9 +460,9 @@ async function main() {
               {
                 categorie: "Mairie & démarches",
                 nom: `Mairie de ${c.nom}`,
-                adresse: `${c.codePostal} ${c.nom}`,
+                adresse: `${cp} ${c.nom}`,
                 telephone: "",
-                siteWeb: `https://lannuaire.service-public.fr/hauts-de-france/somme/mairie-${c.code}-01`,
+                siteWeb: `https://lannuaire.service-public.gouv.fr/hauts-de-france/somme/mairie-${c.code}-01`,
               },
             ]);
 
@@ -473,11 +470,11 @@ async function main() {
         id: `${slugify(c.nom)}-${c.code}`,
         insee: c.code,
         nom: c.nom,
-        codePostal: c.codePostal,
-        population: c.population,
-        secteur: getSecteurFromCoords(c.lat, c.lon),
-        lat: c.lat,
-        lon: c.lon,
+        codePostal: cp,
+        population: c.population || 0,
+        secteur: getSecteurFromCoords(lat, lon),
+        lat: Number(lat.toFixed(5)),
+        lon: Number(lon.toFixed(5)),
         marches: [],
         services,
       };
