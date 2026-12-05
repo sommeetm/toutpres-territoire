@@ -65,7 +65,7 @@ const VILLES_REPERES = [
 ];
 
 const SYNONYM_GROUPS: string[][] = [
-  ["decheterie", "dechetter", "dechets", "environnement", "tri"],
+  ["decheterie", "dechetter", "dechets", "dechet", "environnement", "ordures"],
   ["gendarmerie", "commissariat", "police", "securite"],
   ["mairie", "demarches", "etat civil", "hotel de ville"],
   ["bibliotheque", "mediatheque", "culture", "livres"],
@@ -92,7 +92,7 @@ function expandTokenWithSynonyms(token: string): string[] {
 
   for (const group of SYNONYM_GROUPS) {
     const normalizedGroup = group.map((g) => normalizeSearch(g));
-    if (normalizedGroup.some((g) => g.includes(clean) || clean.includes(g))) {
+    if (normalizedGroup.some((g) => g.startsWith(clean) || clean.startsWith(g))) {
       for (const g of normalizedGroup) {
         expanded.add(g);
       }
@@ -102,15 +102,23 @@ function expandTokenWithSynonyms(token: string): string[] {
   return Array.from(expanded);
 }
 
+function includesTermAsWord(haystack: string, term: string): boolean {
+  const words = haystack.split(/[\s-]+/).filter(Boolean);
+  if (/^\d+$/.test(term)) {
+    return words.some((w) => w.startsWith(term));
+  }
+  return words.some((w) => w.startsWith(term) || term.startsWith(w));
+}
+
 function matchesQueryTokens(haystack: string, rawQuery: string): boolean {
   const normQuery = normalizeSearch(rawQuery);
   if (!normQuery) return false;
-  if (haystack.includes(normQuery)) return true;
+  if (includesTermAsWord(haystack, normQuery)) return true;
 
   const tokens = normQuery.split(" ").filter(Boolean);
   return tokens.every((tok) => {
     const variants = expandTokenWithSynonyms(tok);
-    return variants.some((v) => haystack.includes(v));
+    return variants.some((v) => includesTermAsWord(haystack, v));
   });
 }
 
