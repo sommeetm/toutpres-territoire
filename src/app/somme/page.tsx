@@ -294,7 +294,7 @@ export default function TerritoireSommePage() {
                   className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#167D67]/60 hover:bg-[#167D67] border border-emerald-300/40 text-xs font-extrabold text-white transition cursor-pointer shrink-0"
                 >
                   <LocateFixed className="w-4 h-4 text-emerald-200" />
-                  {geoLoading ? "Localisation..." : "Ma commune actuelle"}
+                  {geoLoading ? "Localisation..." : "Me géolocaliser"}
                 </button>
               </div>
 
