@@ -21,6 +21,11 @@ interface MarcheItem {
   lieu: string;
 }
 
+interface DisplayMarcheItem extends MarcheItem {
+  communeNom: string;
+  distance: number;
+}
+
 interface ServiceItem {
   categorie: string;
   nom: string;
@@ -158,6 +163,8 @@ export default function TerritoireSommePage() {
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
   const [geoInfo, setGeoInfo] = useState<string | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
+  const [liveMarches, setLiveMarches] = useState<DisplayMarcheItem[]>([]);
+  const [marchesLoading, setMarchesLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -199,7 +206,7 @@ export default function TerritoireSommePage() {
     return data.communes.find((c) => c.id === selectedId) ?? data.communes[0] ?? null;
   }, [data, selectedId]);
 
-  const nearbyMarches = useMemo(() => {
+  const staticNearbyMarches = useMemo<DisplayMarcheItem[]>(() => {
     if (!data || !commune) return [];
     if (commune.marches.length > 0) {
       return commune.marches.map((m) => ({
@@ -208,13 +215,7 @@ export default function TerritoireSommePage() {
         distance: 0,
       }));
     }
-    const list: {
-      nom: string;
-      horaires: string;
-      lieu: string;
-      communeNom: string;
-      distance: number;
-    }[] = [];
+    const list: DisplayMarcheItem[] = [];
     for (const c of data.communes) {
       if (c.marches.length === 0) continue;
       const d = distanceKm(commune.lat, commune.lon, c.lat, c.lon);
@@ -226,6 +227,77 @@ export default function TerritoireSommePage() {
     }
     return list.sort((a, b) => a.distance - b.distance).slice(0, 6);
   }, [data, commune]);
+
+  useEffect(() => {
+    if (!commune || staticNearbyMarches.length > 0) {
+      setLiveMarches([]);
+      setMarchesLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setMarchesLoading(true);
+
+    const overpassQuery = `
+      [out:json][timeout:15];
+      (
+        node["amenity"="marketplace"](around:20000,${commune.lat},${commune.lon});
+        way["amenity"="marketplace"](around:20000,${commune.lat},${commune.lon});
+      );
+      out center tags;
+    `;
+
+    fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `data=${encodeURIComponent(overpassQuery)}`,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json?.elements) return;
+        const parsed: DisplayMarcheItem[] = (json.elements as Array<{
+          lat?: number;
+          lon?: number;
+          center?: { lat: number; lon: number };
+          tags?: Record<string, string>;
+        }>)
+          .map((el) => {
+            const lat = el.lat ?? el.center?.lat;
+            const lon = el.lon ?? el.center?.lon;
+            if (!lat || !lon) return null;
+            const d = Math.round(distanceKm(commune.lat, commune.lon, lat, lon));
+            return {
+              nom: el.tags?.name || "Marché local",
+              horaires: el.tags?.opening_hours || "Horaires à consulter sur place",
+              lieu:
+                el.tags?.["addr:street"] ||
+                el.tags?.["addr:place"] ||
+                el.tags?.["addr:city"] ||
+                "Centre-bourg",
+              communeNom: el.tags?.["addr:city"] || commune.nom,
+              distance: d,
+            };
+          })
+          .filter((x): x is DisplayMarcheItem => Boolean(x))
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, 6);
+
+        setLiveMarches(parsed);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveMarches([]);
+      })
+      .finally(() => {
+        if (!cancelled) setMarchesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [commune, staticNearbyMarches]);
+
+  const displayedMarches =
+    staticNearbyMarches.length > 0 ? staticNearbyMarches : liveMarches;
 
   function selectNearestCommune(lat: number, lon: number, sourceLabel?: string) {
     if (!data) return;
@@ -530,9 +602,13 @@ export default function TerritoireSommePage() {
                   </div>
                 </div>
 
-                {nearbyMarches.length > 0 ? (
+                {marchesLoading ? (
+                  <p className="text-xs text-emerald-50/90">
+                    Recherche des marchés à proximité...
+                  </p>
+                ) : displayedMarches.length > 0 ? (
                   <div className="space-y-3">
-                    {nearbyMarches.map((m, idx) => (
+                    {displayedMarches.map((m, idx) => (
                       <div
                         key={idx}
                         className="rounded-2xl bg-[#092B23]/55 border border-white/15 p-4 space-y-1.5"
