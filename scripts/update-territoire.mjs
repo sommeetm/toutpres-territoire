@@ -3,6 +3,12 @@ import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
 
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+];
+
 function slugify(str) {
   return str
     .normalize("NFD")
@@ -35,6 +41,18 @@ function normalizeServiceCategory(pivot) {
   return "Service public";
 }
 
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 async function fetchCommunes80() {
   const url =
     "https://geo.api.gouv.fr/departements/80/communes?fields=nom,code,codesPostaux,population,centre&format=json";
@@ -49,8 +67,9 @@ async function fetchServicesPublics80() {
   let offset = 0;
   let total = Infinity;
 
-  while (offset < total && offset < 2500) {
-    const url = `https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where=code_insee_commune%20like%20%2280%25%22&limit=${limit}&offset=${offset}`;
+  while (offset < total && offset < 3000) {
+    const where = encodeURIComponent('startswith(code_insee_commune, "80")');
+    const url = `https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where=${where}&limit=${limit}&offset=${offset}`;
     const res = await fetch(url);
     if (!res.ok) {
       console.warn(`Annuaire service-public HTTP ${res.status} à offset=${offset}`);
@@ -88,9 +107,20 @@ async function fetchServicesPublics80() {
         telephone = "";
       }
 
-      const pivot = Array.isArray(r.pivot) ? r.pivot[0]?.type_service_local : "";
+      let pivotType = "";
+      try {
+        const pivots = typeof r.pivot === "string" ? JSON.parse(r.pivot) : r.pivot;
+        if (Array.isArray(pivots) && pivots[0]?.type_service_local) {
+          pivotType = pivots[0].type_service_local;
+        } else if (pivots && typeof pivots === "object" && pivots.type_service_local) {
+          pivotType = pivots.type_service_local;
+        }
+      } catch {
+        pivotType = "";
+      }
+
       const item = {
-        categorie: normalizeServiceCategory(pivot),
+        categorie: normalizeServiceCategory(pivotType),
         nom: r.nom || "Service public",
         adresse: adresseTexte,
         telephone,
@@ -104,82 +134,109 @@ async function fetchServicesPublics80() {
     offset += limit;
   }
 
+  console.log(`Services publics récupérés pour ${servicesByInsee.size} communes.`);
   return servicesByInsee;
 }
 
-async function fetchMarchesOSM80() {
+async function fetchMarchesDynamiques80() {
   const query = `
-    [out:json][timeout:25];
+    [out:json][timeout:30];
     area["ISO3166-2"="FR-80"]->.a;
     (
       node["amenity"="marketplace"](area.a);
       way["amenity"="marketplace"](area.a);
+      relation["amenity"="marketplace"](area.a);
     );
     out center tags;
   `;
 
-  try {
-    const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `data=${encodeURIComponent(query)}`,
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return (json.elements || [])
-      .map((el) => {
-        const lat = el.lat ?? el.center?.lat;
-        const lon = el.lon ?? el.center?.lon;
-        if (!lat || !lon) return null;
-        return {
-          nom: el.tags?.name || "Marché hebdomadaire",
-          horaires: el.tags?.opening_hours || "Horaires locaux",
-          lieu: el.tags?.["addr:street"] || el.tags?.["addr:place"] || "Centre-bourg",
-          lat,
-          lon,
-        };
-      })
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-}
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      if (!res.ok) {
+        console.warn(`Overpass ${endpoint} -> HTTP ${res.status}`);
+        continue;
+      }
+
+      const json = await res.json();
+      const elements = (json.elements || [])
+        .map((el) => {
+          const lat = el.lat ?? el.center?.lat;
+          const lon = el.lon ?? el.center?.lon;
+          if (!lat || !lon) return null;
+          return {
+            nom: el.tags?.name || "Marché local",
+            horaires: el.tags?.opening_hours || "Horaires à consulter sur place",
+            lieu:
+              el.tags?.["addr:street"] ||
+              el.tags?.["addr:place"] ||
+              el.tags?.["addr:city"] ||
+              "Centre-bourg",
+            lat,
+            lon,
+          };
+        })
+        .filter(Boolean);
+
+      if (elements.length > 0) {
+        console.log(`Marchés récupérés dynamiquement via ${endpoint} : ${elements.length}`);
+        return elements;
+      }
+    } catch (err) {
+      console.warn(`Échec Overpass ${endpoint}:`, err instanceof Error ? err.message : err);
+    }
+  }
+
+  console.warn("Aucun marché retourné par les miroirs Overpass sur ce cycle.");
+  return [];
 }
 
 async function main() {
-  console.log("Récupération des communes de la Somme (80)...");
+  console.log("Mise à jour dynamique des données territoriales de la Somme (80)...");
   const [rawCommunes, servicesByInsee, marchesOSM] = await Promise.all([
     fetchCommunes80(),
     fetchServicesPublics80(),
-    fetchMarchesOSM80(),
+    fetchMarchesDynamiques80(),
   ]);
 
   const communes = rawCommunes
     .map((c) => {
       const lon = c.centre?.coordinates?.[0] ?? 2.3;
       const lat = c.centre?.coordinates?.[1] ?? 49.9;
-      const services = (servicesByInsee.get(c.code) || []).slice(0, 12);
+      const cp = c.codesPostaux?.[0] || "80000";
+      const fetchedServices = (servicesByInsee.get(c.code) || []).slice(0, 12);
+
+      const services =
+        fetchedServices.length > 0
+          ? fetchedServices
+          : [
+              {
+                categorie: "Mairie & démarches",
+                nom: `Mairie de ${c.nom}`,
+                adresse: `${cp} ${c.nom}`,
+                telephone: "",
+                siteWeb: `https://lannuaire.service-public.fr/hauts-de-france/somme/mairie-${c.code}-01`,
+              },
+            ];
 
       const marches = marchesOSM
-        .filter((m) => distanceKm(lat, lon, m.lat, m.lon) <= 2.5)
+        .filter((m) => distanceKm(lat, lon, m.lat, m.lon) <= 3.0)
         .map(({ nom, horaires, lieu }) => ({ nom, horaires, lieu }));
 
       return {
         id: `${slugify(c.nom)}-${c.code}`,
         insee: c.code,
         nom: c.nom,
-        codePostal: c.codesPostaux?.[0] || "80000",
+        codePostal: cp,
         population: c.population || 0,
         secteur: getSecteurFromCoords(lat, lon),
         lat: Number(lat.toFixed(5)),
