@@ -77,11 +77,30 @@ function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): num
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function normalizeExternalUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+  try {
+    const parsed = JSON.parse(trimmed);
+    const val = Array.isArray(parsed) ? parsed[0]?.valeur : parsed?.valeur;
+    if (typeof val === "string" && (val.startsWith("http://") || val.startsWith("https://"))) {
+      return val;
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export default function TerritoireSommePage() {
   const [data, setData] = useState<TerritoirePayload | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
   const [query, setQuery] = useState<string>("");
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
+  const [geoInfo, setGeoInfo] = useState<string | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -143,7 +162,7 @@ export default function TerritoireSommePage() {
     for (const c of data.communes) {
       if (c.marches.length === 0) continue;
       const d = distanceKm(commune.lat, commune.lon, c.lat, c.lon);
-      if (d <= 15) {
+      if (d <= 20) {
         for (const m of c.marches) {
           list.push({ ...m, communeNom: c.nom, distance: Math.round(d) });
         }
@@ -152,12 +171,58 @@ export default function TerritoireSommePage() {
     return list.sort((a, b) => a.distance - b.distance).slice(0, 6);
   }, [data, commune]);
 
+  function selectNearestCommune(lat: number, lon: number, sourceLabel?: string) {
+    if (!data) return;
+    let nearest: CommuneTerritoire | null = null;
+    let minDist = Infinity;
+
+    for (const c of data.communes) {
+      const d = distanceKm(lat, lon, c.lat, c.lon);
+      if (d < minDist) {
+        minDist = d;
+        nearest = c;
+      }
+    }
+
+    if (nearest) {
+      setSelectedId(nearest.id);
+      setQuery("");
+      setGeoInfo(
+        sourceLabel
+          ? `Commune détectée : ${nearest.nom} (${nearest.codePostal})`
+          : `Position détectée : ${nearest.nom} (${nearest.codePostal})`
+      );
+    }
+  }
+
+  async function fallbackIpGeolocation() {
+    try {
+      const res = await fetch("https://ipwho.is/");
+      if (!res.ok) throw new Error("IP geoloc indisponible");
+      const json = await res.json();
+      if (json?.success && typeof json.latitude === "number" && typeof json.longitude === "number") {
+        selectNearestCommune(json.latitude, json.longitude, "ip");
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+    return false;
+  }
+
   function handleLocateMe() {
     setGeoError(null);
+    setGeoInfo(null);
     if (!data) return;
 
     if (typeof window === "undefined" || !("geolocation" in navigator)) {
-      setGeoError("La géolocalisation n'est pas prise en charge par ce navigateur.");
+      setGeoLoading(true);
+      fallbackIpGeolocation().then((ok) => {
+        setGeoLoading(false);
+        if (!ok) {
+          setGeoError("La géolocalisation n'est pas prise en charge par ce navigateur.");
+        }
+      });
       return;
     }
 
@@ -165,27 +230,25 @@ export default function TerritoireSommePage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setGeoLoading(false);
-        let nearest: CommuneTerritoire | null = null;
-        let minDist = Infinity;
-
-        for (const c of data.communes) {
-          const d = distanceKm(pos.coords.latitude, pos.coords.longitude, c.lat, c.lon);
-          if (d < minDist) {
-            minDist = d;
-            nearest = c;
-          }
-        }
-
-        if (nearest) {
-          setSelectedId(nearest.id);
-          setQuery("");
-        }
+        selectNearestCommune(pos.coords.latitude, pos.coords.longitude);
       },
-      () => {
+      async (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          setGeoLoading(false);
+          setGeoError(
+            "Accès à la position refusé dans votre navigateur. Autorisez la localisation pour ce site ou tapez votre commune ci-dessus."
+          );
+          return;
+        }
+        const ok = await fallbackIpGeolocation();
         setGeoLoading(false);
-        setGeoError("Impossible de déterminer votre position actuelle.");
+        if (!ok) {
+          setGeoError(
+            "Position GPS/Wi-Fi indisponible pour le moment. Saisissez le nom de votre commune dans la barre de recherche."
+          );
+        }
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 }
     );
   }
 
@@ -217,7 +280,7 @@ export default function TerritoireSommePage() {
               Communes &amp; repères dans la Somme
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Recherchez parmi les {data?.departement.totalCommunes ?? 772} communes du 80
+              Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes du 80
               ou activez votre position pour afficher les services et marchés de proximité.
             </p>
           </div>
@@ -273,6 +336,7 @@ export default function TerritoireSommePage() {
                       onClick={() => {
                         setSelectedId(c.id);
                         setQuery("");
+                        setGeoInfo(null);
                       }}
                       className="px-3 py-1.5 rounded-xl bg-[#091524]/80 hover:bg-[#31C6FF] hover:text-[#07111F] border border-[#31C6FF]/35 text-xs font-bold text-slate-100 transition cursor-pointer"
                     >
@@ -298,7 +362,10 @@ export default function TerritoireSommePage() {
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => setSelectedId(c.id)}
+                      onClick={() => {
+                        setSelectedId(c.id);
+                        setGeoInfo(null);
+                      }}
                       className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold transition cursor-pointer ${
                         active
                           ? "bg-[#31C6FF] text-[#07111F] shadow-md shadow-[#31C6FF]/25 ring-2 ring-white/50"
@@ -310,6 +377,12 @@ export default function TerritoireSommePage() {
                   );
                 })}
               </div>
+
+              {geoInfo && (
+                <p className="text-xs font-bold text-emerald-100 bg-[#092B23]/75 border border-emerald-300/35 rounded-2xl px-3.5 py-2.5">
+                  {geoInfo}
+                </p>
+              )}
 
               {geoError && (
                 <p className="text-xs font-bold text-[#F3DFAD] bg-[#091524]/70 border border-[#C8A04A]/40 rounded-2xl px-3.5 py-2.5">
@@ -338,40 +411,43 @@ export default function TerritoireSommePage() {
 
                 {commune.services.length > 0 ? (
                   <div className="space-y-3">
-                    {commune.services.map((srv, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-2xl bg-[#091524]/50 border border-white/15 p-4 space-y-1.5"
-                      >
-                        <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
-                          {srv.categorie}
-                        </span>
-                        <p className="text-sm font-black text-white">{srv.nom}</p>
-                        {srv.adresse && (
-                          <p className="text-xs text-slate-200/90">{srv.adresse}</p>
-                        )}
-                        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
-                          {srv.telephone && (
-                            <a
-                              href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
-                              className="inline-flex items-center gap-1 text-[#9BE3FF] hover:text-white"
-                            >
-                              <Phone className="w-3.5 h-3.5" /> {srv.telephone}
-                            </a>
+                    {commune.services.map((srv, idx) => {
+                      const cleanUrl = normalizeExternalUrl(srv.siteWeb);
+                      return (
+                        <div
+                          key={idx}
+                          className="rounded-2xl bg-[#091524]/50 border border-white/15 p-4 space-y-1.5"
+                        >
+                          <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
+                            {srv.categorie}
+                          </span>
+                          <p className="text-sm font-black text-white">{srv.nom}</p>
+                          {srv.adresse && (
+                            <p className="text-xs text-slate-200/90">{srv.adresse}</p>
                           )}
-                          {srv.siteWeb && (
-                            <a
-                              href={srv.siteWeb}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[#31C6FF] hover:text-white"
-                            >
-                              Site officiel <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
+                          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
+                            {srv.telephone && (
+                              <a
+                                href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
+                                className="inline-flex items-center gap-1 text-[#9BE3FF] hover:text-white"
+                              >
+                                <Phone className="w-3.5 h-3.5" /> {srv.telephone}
+                              </a>
+                            )}
+                            {cleanUrl && (
+                              <a
+                                href={cleanUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[#31C6FF] hover:text-white"
+                              >
+                                Site officiel <ExternalLink className="w-3 h-3" />
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="text-xs text-slate-200/90">
@@ -426,7 +502,7 @@ export default function TerritoireSommePage() {
                   </div>
                 ) : (
                   <p className="text-xs text-emerald-50/90">
-                    Aucun marché hebdomadaire recensé dans un rayon de 15 km.
+                    Aucun marché hebdomadaire recensé dans un rayon de 20 km.
                   </p>
                 )}
               </article>
