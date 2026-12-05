@@ -2,72 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
-const REFERENCE_MARCHES_PATH = path.join(process.cwd(), "data", "marches-reference-80.json");
-
-const OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-];
-
-const DAYS_FR = {
-  mo: "Lundi",
-  tu: "Mardi",
-  we: "Mercredi",
-  th: "Jeudi",
-  fr: "Vendredi",
-  sa: "Samedi",
-  su: "Dimanche",
-};
-
-function formatOpeningHoursFr(raw) {
-  if (!raw) return "Horaires à consulter sur place";
-
-  const trimmed = String(raw).trim();
-  if (trimmed === "24/7") return "Ouvert 24h/24 et 7j/7";
-  if (
-    /lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/i.test(trimmed) &&
-    !/\b(mo|tu|we|th|fr|sa|su)\b/i.test(trimmed)
-  ) {
-    return trimmed;
-  }
-
-  const parts = trimmed
-    .split(";")
-    .map((p) => p.trim())
-    .filter(Boolean);
-
-  const formattedParts = parts.map((part) => {
-    let out = part;
-
-    out = out.replace(
-      /\b(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)\b/gi,
-      (_, start, end) => {
-        const d1 = DAYS_FR[start.toLowerCase()] || start;
-        const d2 = DAYS_FR[end.toLowerCase()] || end;
-        return `${d1} au ${d2}`;
-      }
-    );
-
-    out = out.replace(/\b(mo|tu|we|th|fr|sa|su)\b/gi, (match) => {
-      return DAYS_FR[match.toLowerCase()] || match;
-    });
-
-    out = out
-      .replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g, "$1 – $2")
-      .replace(/\boff\b/gi, "fermé")
-      .replace(/\bclosed\b/gi, "fermé")
-      .replace(/\bsunrise\b/gi, "lever du soleil")
-      .replace(/\bsunset\b/gi, "coucher du soleil");
-
-    return out.trim();
-  });
-
-  return formattedParts.join(" • ");
-}
 
 function slugify(str) {
-  return str
+  return String(str || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -84,29 +21,17 @@ function normalizeKeyPart(val) {
     .trim();
 }
 
-function mergeMarches(...lists) {
-  const seen = new Set();
-  const merged = [];
-
-  for (const list of lists) {
-    if (!Array.isArray(list)) continue;
-    for (const m of list) {
-      if (!m || typeof m !== "object") continue;
-      const nom = String(m.nom || "Marché local").replace(/\s+/g, " ").trim();
-      const horaires = String(m.horaires || "Horaires à consulter sur place")
-        .replace(/\s+/g, " ")
-        .trim();
-      const lieu = String(m.lieu || "Centre-bourg").replace(/\s+/g, " ").trim();
-
-      const key = `${normalizeKeyPart(nom)}|${normalizeKeyPart(horaires)}|${normalizeKeyPart(lieu)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-
-      merged.push({ nom, horaires, lieu });
-    }
+function formatPhoneFr(raw) {
+  if (!raw) return "";
+  const digits = String(raw).replace(/\D/g, "");
+  let national = digits;
+  if (digits.startsWith("33") && digits.length === 11) {
+    national = "0" + digits.slice(2);
   }
-
-  return merged;
+  if (national.length === 10) {
+    return national.match(/.{1,2}/g).join(" ");
+  }
+  return String(raw).replace(/\s+/g, " ").trim();
 }
 
 function getSecteurFromCoords(lat, lon) {
@@ -121,7 +46,7 @@ function getSecteurFromCoords(lat, lon) {
 }
 
 function normalizeServiceCategory(pivot) {
-  const p = (pivot || "").toLowerCase();
+  const p = String(pivot || "").toLowerCase();
   if (p.includes("mairie")) return "Mairie & démarches";
   if (p.includes("france_services") || p.includes("msap")) return "France Services";
   if (p.includes("office_tourisme") || p.includes("syndicat_initiative")) return "Tourisme & accueil";
@@ -160,50 +85,26 @@ function extractSiteWeb(raw) {
   return "";
 }
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+function cleanServicesList(services) {
+  const seen = new Set();
+  const out = [];
 
-async function loadPreviousMarchesByInsee() {
-  const map = new Map();
-  try {
-    const existingRaw = await fs.readFile(OUTPUT_PATH, "utf-8");
-    const existing = JSON.parse(existingRaw);
-    for (const c of existing.communes || []) {
-      if (c.insee && Array.isArray(c.marches) && c.marches.length > 0) {
-        map.set(c.insee, c.marches);
-      }
-    }
-  } catch {
-    // Aucun fichier précédent
-  }
-  return map;
-}
+  for (const s of services || []) {
+    if (!s || typeof s !== "object") continue;
+    const categorie = String(s.categorie || "Service public").replace(/\s+/g, " ").trim();
+    const nom = String(s.nom || "Service public").replace(/\s+/g, " ").trim();
+    const adresse = String(s.adresse || "").replace(/\s+/g, " ").trim();
+    const telephone = formatPhoneFr(s.telephone);
+    const siteWeb = String(s.siteWeb || "").trim();
 
-async function loadReferenceMarchesByInsee() {
-  const map = new Map();
-  try {
-    const raw = await fs.readFile(REFERENCE_MARCHES_PATH, "utf-8");
-    const parsed = JSON.parse(raw);
-    for (const [insee, entry] of Object.entries(parsed || {})) {
-      const list = Array.isArray(entry) ? entry : entry?.marches;
-      if (Array.isArray(list) && list.length > 0) {
-        map.set(String(insee), list);
-      }
-    }
-    console.log(`Socle de référence chargé pour ${map.size} communes.`);
-  } catch {
-    // Fichier de référence optionnel non présent
+    const key = `${normalizeKeyPart(categorie)}|${normalizeKeyPart(nom)}|${normalizeKeyPart(adresse)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    out.push({ categorie, nom, adresse, telephone, siteWeb });
   }
-  return map;
+
+  return out;
 }
 
 async function fetchCommunes80() {
@@ -291,89 +192,26 @@ async function fetchServicesPublics80() {
   return servicesByInsee;
 }
 
-async function fetchMarchesDynamiques80() {
-  const query = `
-    [out:json][timeout:30];
-    (
-      node["amenity"="marketplace"](49.55,1.35,50.40,3.25);
-      way["amenity"="marketplace"](49.55,1.35,50.40,3.25);
-      relation["amenity"="marketplace"](49.55,1.35,50.40,3.25);
-    );
-    out center tags;
-  `;
-
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-
-      if (!res.ok) {
-        console.warn(`Overpass ${endpoint} -> HTTP ${res.status}`);
-        continue;
-      }
-
-      const json = await res.json();
-      const elements = (json.elements || [])
-        .map((el) => {
-          const lat = el.lat ?? el.center?.lat;
-          const lon = el.lon ?? el.center?.lon;
-          if (!lat || !lon) return null;
-          return {
-            nom: el.tags?.name || "Marché local",
-            horaires: formatOpeningHoursFr(el.tags?.opening_hours),
-            lieu:
-              el.tags?.["addr:street"] ||
-              el.tags?.["addr:place"] ||
-              el.tags?.["addr:city"] ||
-              "Centre-bourg",
-            lat,
-            lon,
-          };
-        })
-        .filter(Boolean);
-
-      if (elements.length > 0) {
-        console.log(`Marchés récupérés dynamiquement via ${endpoint} : ${elements.length}`);
-        return elements;
-      }
-    } catch (err) {
-      console.warn(`Échec Overpass ${endpoint}:`, err instanceof Error ? err.message : err);
-    }
-  }
-
-  console.warn("Aucun marché retourné par Overpass sur ce cycle : conservation du cache précédent.");
-  return null;
-}
-
 async function main() {
-  console.log("Mise à jour dynamique des données territoriales de la Somme (80)...");
-  const [rawCommunes, servicesByInsee, marchesOSM, previousMarches, referenceMarches] =
-    await Promise.all([
-      fetchCommunes80(),
-      fetchServicesPublics80(),
-      fetchMarchesDynamiques80(),
-      loadPreviousMarchesByInsee(),
-      loadReferenceMarchesByInsee(),
-    ]);
+  console.log("Mise à jour des services publics dans les communes de la Somme (80)...");
+  const [rawCommunes, servicesByInsee] = await Promise.all([
+    fetchCommunes80(),
+    fetchServicesPublics80(),
+  ]);
 
   const communes = rawCommunes
     .map((c) => {
       const lon = c.centre?.coordinates?.[0] ?? 2.3;
       const lat = c.centre?.coordinates?.[1] ?? 49.9;
       const cp = c.codesPostaux?.[0] || "80000";
-      const fetchedServices = (servicesByInsee.get(c.code) || []).slice(0, 12);
+
+      const rawServices = servicesByInsee.get(c.code) || [];
+      const cleanedServices = cleanServicesList(rawServices).slice(0, 12);
 
       const services =
-        fetchedServices.length > 0
-          ? fetchedServices
-          : [
+        cleanedServices.length > 0
+          ? cleanedServices
+          : cleanServicesList([
               {
                 categorie: "Mairie & démarches",
                 nom: `Mairie de ${c.nom}`,
@@ -381,20 +219,7 @@ async function main() {
                 telephone: "",
                 siteWeb: `https://lannuaire.service-public.fr/hauts-de-france/somme/mairie-${c.code}-01`,
               },
-            ];
-
-      const osmForCommune =
-        marchesOSM !== null
-          ? marchesOSM
-              .filter((m) => distanceKm(lat, lon, m.lat, m.lon) <= 4.5)
-              .map(({ nom, horaires, lieu }) => ({ nom, horaires, lieu }))
-          : [];
-
-      const marches = mergeMarches(
-        referenceMarches.get(c.code),
-        osmForCommune,
-        previousMarches.get(c.code)
-      );
+            ]);
 
       return {
         id: `${slugify(c.nom)}-${c.code}`,
@@ -405,7 +230,6 @@ async function main() {
         secteur: getSecteurFromCoords(lat, lon),
         lat: Number(lat.toFixed(5)),
         lon: Number(lon.toFixed(5)),
-        marches,
         services,
       };
     })
