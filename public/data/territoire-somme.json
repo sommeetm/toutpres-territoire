@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T17:06:31.144Z",
+  "updatedAt": "2026-12-05T17:20:03.689Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -39,7 +39,7 @@
           "siteWeb": "https://www.cdad-somme.fr"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Commissariat de police d'Abbeville",
           "adresse": "36 rue Boucher-de-Perthes 80100 Abbeville",
           "telephone": "03 22 25 28 20",
@@ -60,7 +60,7 @@
           "siteWeb": "https://monavenirpro-hdf.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Abbeville",
           "adresse": "31 avenue du Général Leclerc Caserne Courbet 80100 Abbeville",
           "telephone": "03 22 24 29 90",
@@ -100,6 +100,27 @@
           "adresse": "82 rue Saint-Gilles Espace Saint-Gilles 80100 Abbeville",
           "telephone": "03 22 20 14 14",
           "siteWeb": "https://www.mlpm.org/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Parc naturel régional - Baie de Somme - Picardie maritime",
+          "adresse": "Place de la gare - Garopôle Maison du parc 80100 Abbeville",
+          "telephone": "03 22 24 40 74",
+          "siteWeb": "https://www.baiedesomme3vallees.fr/accueil/le-pnr-baie-de-somme-picardie-maritime/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Centre d'information et d'orientation (CIO) - Abbeville",
+          "adresse": "44 rue du Soleil Levant 80100 Abbeville",
+          "telephone": "03 60 62 90 95",
+          "siteWeb": "https://cio.ac-amiens.fr/abbeville-24.html"
+        },
+        {
+          "categorie": "Mairie & démarches",
+          "nom": "Mairie - Abbeville",
+          "adresse": "1 place Max-Lejeune 80100 Abbeville",
+          "telephone": "03 22 25 43 43",
+          "siteWeb": "https://www.abbeville.fr/"
         }
       ]
     },
@@ -142,7 +163,7 @@
           "siteWeb": "https://www.france-services.gouv.fr"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Acheux-en-Amiénois",
           "adresse": "47 rue de Léalvillers 80560 Acheux-en-Amiénois",
           "telephone": "03 22 76 72 17",
@@ -270,7 +291,7 @@
           "siteWeb": "http://www.ailly-le-haut-clocher.com"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Ailly-le-Haut-Clocher",
           "adresse": "42 rue de la Poste 80690 Ailly-le-Haut-Clocher",
           "telephone": "03 22 19 33 17",
@@ -311,7 +332,7 @@
           "siteWeb": "https://www.aillysurnoye.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Ailly-sur-Noye",
           "adresse": "15 avenue de Bourgogne 80250 Ailly-sur-Noye",
           "telephone": "03 22 42 47 17",
@@ -372,7 +393,7 @@
           "siteWeb": "https://airaines.fr/ccas/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Airaines",
           "adresse": "24 rue des Guides 80270 Airaines",
           "telephone": "03 22 29 67 17",
@@ -439,21 +460,21 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Albert",
           "adresse": "Place Émile-Leturcq 80300 Albert",
           "telephone": "03 64 62 32 65",
           "siteWeb": "https://www.ville-albert.fr/police-municipale/"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Mairie & démarches",
           "nom": "Point justice Mairie d'Albert",
           "adresse": "",
           "telephone": "",
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Albert",
           "adresse": "42 chemin Croisé de la Justice 80300 Albert",
           "telephone": "03 22 64 13 17",
@@ -521,6 +542,13 @@
           "adresse": "Place Émile-Leturcq 80301 Albert Cedex",
           "telephone": "03 22 74 38 38",
           "siteWeb": "http://www.ville-albert.fr"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Communauté de communes - Pays du Coquelicot",
+          "adresse": "6 rue Émile-Zola 80300 Albert",
+          "telephone": "03 22 64 10 30",
+          "siteWeb": "https://www.paysducoquelicot.com/"
         }
       ]
     },
@@ -693,11 +721,32 @@
           "siteWeb": "https://www.cdad-somme.fr"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Groupement de gendarmerie départementale - Somme",
           "adresse": "107 rue d'Elbeuf 80000 Amiens",
           "telephone": "03 22 53 68 00",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Ouest",
+          "adresse": "30 avenue de Picardie 80000 Amiens",
+          "telephone": "03 22 69 26 00",
+          "siteWeb": "http://www.mlifega.fr/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Mission d'accueil et d'information des associations (MAIA) - Somme",
+          "adresse": "3, boulevard Guyencourt Direction départementale de la cohésion sociale 80027 Amiens Cedex 1",
+          "telephone": "03 22 50 23 17",
+          "siteWeb": "https://www.associations.gouv.fr/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Nord",
+          "adresse": "39 avenue de la Paix 80000 Amiens",
+          "telephone": "03 60 12 35 60",
+          "siteWeb": "http://www.mlifega.fr/"
         }
       ]
     },
@@ -1770,7 +1819,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Beauval",
           "adresse": "46 bis route Nationale 80630 Beauval",
           "telephone": "03 22 32 35 17",
@@ -2058,7 +2107,7 @@
           "siteWeb": "https://www.bernaville.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Bernaville",
           "adresse": "1 rue de Canaples 80370 Bernaville",
           "telephone": "03 22 32 32 17",
@@ -2975,7 +3024,7 @@
           "siteWeb": "https://www.france-services.gouv.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Boves",
           "adresse": "Rue Victor Hugo 80440 Boves",
           "telephone": "06 86 37 10 83",
@@ -3117,7 +3166,7 @@
           "siteWeb": "https://www.france-services.gouv.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Bray-sur-Somme",
           "adresse": "13 bis avenue Georges Duhamel 80340 Bray-sur-Somme",
           "telephone": "03 22 74 49 17",
@@ -3138,7 +3187,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Bray-sur-Somme",
           "adresse": "2 place de la Liberté 80340 Bray-sur-Somme",
           "telephone": "",
@@ -3719,7 +3768,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Camon",
           "adresse": "26 place du Général-Leclerc 80470 Camon",
           "telephone": "03 22 09 92 43",
@@ -4175,7 +4224,7 @@
           "siteWeb": "https://www.mairiechaulnes.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Chaulnes",
           "adresse": "6 rue de Pertain 80320 Chaulnes",
           "telephone": "03 22 86 30 17",
@@ -4684,7 +4733,7 @@
           "siteWeb": "https://www.mairie-corbie.fr/ccas/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Corbie",
           "adresse": "86 rue Gambetta 80800 Corbie",
           "telephone": "03 22 96 31 17",
@@ -4705,7 +4754,7 @@
           "siteWeb": "https://www.france-services.gouv.fr/"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Corbie",
           "adresse": "1 rue Faidherbe 80800 Corbie",
           "telephone": "03 22 96 43 00",
@@ -4926,7 +4975,7 @@
           "siteWeb": "https://www.commune-crecyenponthieu.com/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Crécy-en-Ponthieu",
           "adresse": "22 route de Rue 80150 Crécy-en-Ponthieu",
           "telephone": "03 22 23 77 17",
@@ -5321,7 +5370,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Domart-en-Ponthieu",
           "adresse": "22 rue de l'Etang 80620 Domart-en-Ponthieu",
           "telephone": "03 22 54 62 17",
@@ -5596,7 +5645,7 @@
           "siteWeb": "https://www.impots.gouv.fr/accueil"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Doullens",
           "adresse": "2 bis avenue Foch 80600 Doullens",
           "telephone": "03 22 32 42 46",
@@ -5610,14 +5659,14 @@
           "siteWeb": "https://www.epide.fr/a-propos-de-lepide/nos-centres/detail-centre/centre/doullens"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie motorisée - Doullens",
           "adresse": "27 avenue du Maréchal Foch 80600 Doullens",
           "telephone": "03 22 77 78 35",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Doullens",
           "adresse": "27 avenue du Maréchal Foch 80600 Doullens",
           "telephone": "03 22 77 02 64",
@@ -6939,7 +6988,7 @@
           "siteWeb": "https://www.france-services.gouv.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Flixecourt",
           "adresse": "28 rue de Vignacourt 80420 Flixecourt",
           "telephone": "03 22 39 45 17",
@@ -7275,7 +7324,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Fort-Mahon-Plage",
           "adresse": "1000 avenue de la Plage 80120 Fort-Mahon-Plage",
           "telephone": "03 22 24 31 37",
@@ -7857,7 +7906,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Fressenneville",
           "adresse": "25 rue Jean-Jaurès 80390 Fressenneville",
           "telephone": "03 22 60 39 62",
@@ -8032,14 +8081,14 @@
           "siteWeb": "https://www.mlpm.org/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Friville-Escarbotin",
           "adresse": "9 rue Frédéric Chopin 80130 Friville-Escarbotin",
           "telephone": "03 22 61 63 17",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Mairie & démarches",
           "nom": "Point justice de la Mairie de Friville-Escarbotin",
           "adresse": "",
           "telephone": "",
@@ -8175,7 +8224,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Gamaches",
           "adresse": "15 place Maréchal-Leclerc 80220 Gamaches",
           "telephone": "",
@@ -8189,7 +8238,7 @@
           "siteWeb": "https://www.gamaches.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Gamaches",
           "adresse": "Rue Antonin Gombert Caserne du Sous-Lieutenant Leroy 80220 Gamaches",
           "telephone": "03 22 61 64 17",
@@ -8797,7 +8846,7 @@
           "siteWeb": "https://hallencourt.fr"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Hallencourt",
           "adresse": "19 rue Louis Deneux 80490 Hallencourt",
           "telephone": "03 22 27 31 17",
@@ -8898,7 +8947,7 @@
           "siteWeb": "https://www.caf.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Ham",
           "adresse": "7 place de l'Hôtel-de-Ville 80400 Ham",
           "telephone": "",
@@ -8926,7 +8975,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Ham",
           "adresse": "2 rue de Verdun 80400 Ham",
           "telephone": "03 22 98 34 17",
@@ -9610,7 +9659,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Hornoy-le-Bourg",
           "adresse": "5 rue d'Aumale 80640 Hornoy-le-Bourg",
           "telephone": "03 22 90 36 17",
@@ -10367,7 +10416,7 @@
           "siteWeb": "https://villeducrotoy.fr/accueil/horaires/"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Le Crotoy",
           "adresse": "12 rue du Général-Leclerc 80550 Le Crotoy",
           "telephone": "",
@@ -10922,7 +10971,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Longueau",
           "adresse": "7 place Louis-Prot 80330 Longueau",
           "telephone": "03 22 46 26 77",
@@ -11718,7 +11767,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Mers-les-Bains",
           "adresse": "Avenue Pierre-et-Marie-Curie 80350 Mers-les-Bains",
           "telephone": "02 27 28 06 60",
@@ -12290,7 +12339,7 @@
           "siteWeb": "https://www.somme.gouv.fr/Demarches/Point-d-Accueil-Numerique"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Montdidier",
           "adresse": "Rue Jean Dupuy 80500 Montdidier",
           "telephone": "03 22 78 75 80",
@@ -12304,7 +12353,7 @@
           "siteWeb": "https://www.ville-montdidier.fr/"
         },
         {
-          "categorie": "Service public",
+          "categorie": "France Services",
           "nom": "Point-justice en France services de Montdidier",
           "adresse": "",
           "telephone": "03 64 27 81 02",
@@ -12323,6 +12372,27 @@
           "adresse": "8 Rue de Marthe ZAC de l'Epinette 80500 Montdidier",
           "telephone": "3949",
           "siteWeb": "https://www.francetravail.fr/accueil/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Maison de la région - Hauts-de-France - antenne de Montdidier",
+          "adresse": "41 rue Jean Jaurès 80500 Montdidier",
+          "telephone": "03 74 27 30 10",
+          "siteWeb": "https://www.hautsdefrance.fr/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Sous-préfecture - Montdidier",
+          "adresse": "41 rue Jean-Jaurès 80500 Montdidier",
+          "telephone": "03 22 97 80 22",
+          "siteWeb": "https://www.somme.gouv.fr/"
+        },
+        {
+          "categorie": "Gendarmerie & police",
+          "nom": "Brigade de gendarmerie - Montdidier",
+          "adresse": "635 rue Pasteur prolongée 80500 Montdidier",
+          "telephone": "03 22 37 53 17",
+          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         }
       ]
     },
@@ -12473,14 +12543,14 @@
           "siteWeb": "https://www.cdad-somme.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Moreuil",
           "adresse": "Place Norbert-Malterre 80110 Moreuil",
           "telephone": "",
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Moreuil",
           "adresse": "88 bis rue du Cardinal Mercier 80110 Moreuil",
           "telephone": "03 22 22 51 17",
@@ -12795,7 +12865,7 @@
           "siteWeb": "https://www.ville-nesle.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Nesle",
           "adresse": "1 route du Ham 80190 Nesle",
           "telephone": "03 22 94 47 17",
@@ -13002,7 +13072,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Nouvion",
           "adresse": "31 rue du Collège 80860 Nouvion",
           "telephone": "03 22 23 15 17",
@@ -13210,7 +13280,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Oisemont",
           "adresse": "27 bis rue Roger Salengro 80140 Oisemont",
           "telephone": "03 22 25 36 17",
@@ -13547,6 +13617,27 @@
           "adresse": "4bis Avenue Danicourt CS 70023 80200 Péronne",
           "telephone": "3949",
           "siteWeb": "https://www.francetravail.fr/accueil/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Greta Somme - Agence de Péronne",
+          "adresse": "2 Route de Saint Denis Lycée Pierre Mendès France 80201 Péronne",
+          "telephone": "03 22 84 30 15",
+          "siteWeb": "https://greta.ac-amiens.fr/somme/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Service des impôts des particuliers (SIP) - Péronne",
+          "adresse": "2 avenue Charles-de-Gaulle 80200 Péronne",
+          "telephone": "08 09 40 14 01",
+          "siteWeb": "https://www.impots.gouv.fr/accueil"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Tribunal de proximité de Péronne",
+          "adresse": "",
+          "telephone": "03 22 84 72 80",
+          "siteWeb": ""
         }
       ]
     },
@@ -13569,7 +13660,7 @@
           "siteWeb": "https://www.ville-de-picquigny.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Picquigny",
           "adresse": "351 rue Jean Choquet 80310 Picquigny",
           "telephone": "03 22 39 40 17",
@@ -13717,7 +13808,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Service public",
+          "categorie": "France Services",
           "nom": "Point -justice en france services de Poix de Picardie",
           "adresse": "",
           "telephone": "03 22 90 19 65",
@@ -13773,7 +13864,7 @@
           "siteWeb": "https://www.impots.gouv.fr/accueil"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Poix-de-Picardie",
           "adresse": "Rue de Menesvillers 80290 Poix-de-Picardie",
           "telephone": "03 22 90 38 17",
@@ -13820,7 +13911,7 @@
           "siteWeb": "http://www.pontdemetz.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Pont-de-Metz",
           "adresse": "2 rue du Château 80480 Pont-de-Metz",
           "telephone": "",
@@ -14162,7 +14253,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Quend",
           "adresse": "1 rue de la Mairie 80120 Quend",
           "telephone": "03 22 23 82 31",
@@ -14610,7 +14701,7 @@
           "siteWeb": "https://www.ville-rivery.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Rivery",
           "adresse": "51 rue Baudrez 80136 Rivery",
           "telephone": "",
@@ -14684,7 +14775,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Roisel",
           "adresse": "Rue de Cambrai 80240 Roisel",
           "telephone": "03 22 86 45 17",
@@ -14758,21 +14849,21 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Rosières-en-Santerre",
           "adresse": "50 rue Jean Jaurès 80170 Rosières-en-Santerre",
           "telephone": "03 22 37 51 17",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Rosières-en-Santerre",
           "adresse": "Place du Maréchal-Leclerc 80170 Rosières-en-Santerre",
           "telephone": "03 22 88 42 42",
           "siteWeb": ""
         },
         {
-          "categorie": "Service public",
+          "categorie": "Santé & urgences",
           "nom": "Centre communal d'action sociale (CCAS) - Rosières-en-Santerre",
           "adresse": "Place du Marèchal Leclerc 80170 Rosières-en-Santerre",
           "telephone": "03 22 88 42 42",
@@ -14879,7 +14970,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Roye",
           "adresse": "Place Jacques-Fleury 80700 Roye",
           "telephone": "03 22 87 62 17",
@@ -14893,7 +14984,7 @@
           "siteWeb": "https://www.france-services.gouv.fr"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Gendarmerie - Peloton motorisé - Roye",
           "adresse": "Autoroute A1 Sortie 12 Gare de péage de Roye 80700 Roye",
           "telephone": "03 22 37 55 00",
@@ -14921,7 +15012,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Roye",
           "adresse": "Rue de Moncey Résidence Choiseul 80700 Roye",
           "telephone": "03 22 87 73 17",
@@ -14988,14 +15079,14 @@
           "siteWeb": "https://www.villederue.fr/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Rue",
           "adresse": "28 route d'Abbeville 80120 Rue",
           "telephone": "03 22 25 46 17",
           "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Rue",
           "adresse": "10 bis place Anatole Gosselin 80120 Rue",
           "telephone": "06 11 02 13 62",
@@ -15606,7 +15697,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Saint-Sauflieu",
           "adresse": "80 route Nationale 80160 Saint-Sauflieu",
           "telephone": "03 22 42 40 17",
@@ -15680,7 +15771,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Saint-Valery-sur-Somme",
           "adresse": "766 route de Ribeauvillé 80230 Saint-Valery-sur-Somme",
           "telephone": "03 22 60 12 17",
@@ -15708,7 +15799,7 @@
           "siteWeb": "https://www.cdad-somme.fr"
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Saint-Valery-sur-Somme",
           "adresse": "19 place Saint-Martin 80230 Saint-Valery-sur-Somme",
           "telephone": "",
@@ -15775,7 +15866,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Saleux",
           "adresse": "Place de la République 80480 Saleux",
           "telephone": "03 22 89 04 11",
@@ -15830,7 +15921,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Salouël",
           "adresse": "10 rue Ferdinand-Buisson 80480 Salouël",
           "telephone": "03 22 33 36 37",
@@ -17179,7 +17270,7 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie - Villers-Bocage (80)",
           "adresse": "1 route de Montonvillers 80260 Villers-Bocage",
           "telephone": "03 22 93 57 17",
@@ -17213,14 +17304,14 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
+          "categorie": "Gendarmerie & police",
           "nom": "Police municipale - Villers-Bretonneux",
           "adresse": "Rue de Melbourne. 80800 Villers-Bretonneux",
           "telephone": "03 22 48 47 89",
           "siteWeb": "https://www.villers-bretonneux.fr/police-municipale/"
         },
         {
-          "categorie": "Sécurité & proximité",
+          "categorie": "Gendarmerie & police",
           "nom": "Brigade de gendarmerie motorisée - Villers-Bretonneux",
           "adresse": "81 bis route d'Amiens 80800 Villers-Bretonneux",
           "telephone": "03 22 96 38 17",
@@ -17763,7 +17854,7 @@
           "siteWeb": ""
         },
         {
-          "categorie": "Service public",
+          "categorie": "Santé & urgences",
           "nom": "Association inter-entreprises pour la santé au travail du Vimeu - Woincourt",
           "adresse": "13 rue Chevalier de la Barre 80520 Woincourt",
           "telephone": "03 22 60 21 60",
