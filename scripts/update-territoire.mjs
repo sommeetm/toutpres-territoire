@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
+const REFERENCE_MARCHES_PATH = path.join(process.cwd(), "data", "marches-reference-80.json");
 
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
@@ -72,6 +73,40 @@ function slugify(str) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+function normalizeKeyPart(val) {
+  return String(val || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function mergeMarches(...lists) {
+  const seen = new Set();
+  const merged = [];
+
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    for (const m of list) {
+      if (!m || typeof m !== "object") continue;
+      const nom = String(m.nom || "Marché local").replace(/\s+/g, " ").trim();
+      const horaires = String(m.horaires || "Horaires à consulter sur place")
+        .replace(/\s+/g, " ")
+        .trim();
+      const lieu = String(m.lieu || "Centre-bourg").replace(/\s+/g, " ").trim();
+
+      const key = `${normalizeKeyPart(nom)}|${normalizeKeyPart(horaires)}|${normalizeKeyPart(lieu)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      merged.push({ nom, horaires, lieu });
+    }
+  }
+
+  return merged;
 }
 
 function getSecteurFromCoords(lat, lon) {
@@ -149,6 +184,24 @@ async function loadPreviousMarchesByInsee() {
     }
   } catch {
     // Aucun fichier précédent
+  }
+  return map;
+}
+
+async function loadReferenceMarchesByInsee() {
+  const map = new Map();
+  try {
+    const raw = await fs.readFile(REFERENCE_MARCHES_PATH, "utf-8");
+    const parsed = JSON.parse(raw);
+    for (const [insee, entry] of Object.entries(parsed || {})) {
+      const list = Array.isArray(entry) ? entry : entry?.marches;
+      if (Array.isArray(list) && list.length > 0) {
+        map.set(String(insee), list);
+      }
+    }
+    console.log(`Socle de référence chargé pour ${map.size} communes.`);
+  } catch {
+    // Fichier de référence optionnel non présent
   }
   return map;
 }
@@ -239,7 +292,6 @@ async function fetchServicesPublics80() {
 }
 
 async function fetchMarchesDynamiques80() {
-  // Bounding box du département de la Somme (sud, ouest, nord, est) : plus rapide et fiable que area()
   const query = `
     [out:json][timeout:30];
     (
@@ -302,12 +354,14 @@ async function fetchMarchesDynamiques80() {
 
 async function main() {
   console.log("Mise à jour dynamique des données territoriales de la Somme (80)...");
-  const [rawCommunes, servicesByInsee, marchesOSM, previousMarches] = await Promise.all([
-    fetchCommunes80(),
-    fetchServicesPublics80(),
-    fetchMarchesDynamiques80(),
-    loadPreviousMarchesByInsee(),
-  ]);
+  const [rawCommunes, servicesByInsee, marchesOSM, previousMarches, referenceMarches] =
+    await Promise.all([
+      fetchCommunes80(),
+      fetchServicesPublics80(),
+      fetchMarchesDynamiques80(),
+      loadPreviousMarchesByInsee(),
+      loadReferenceMarchesByInsee(),
+    ]);
 
   const communes = rawCommunes
     .map((c) => {
@@ -329,12 +383,18 @@ async function main() {
               },
             ];
 
-      const marches =
+      const osmForCommune =
         marchesOSM !== null
           ? marchesOSM
               .filter((m) => distanceKm(lat, lon, m.lat, m.lon) <= 4.5)
               .map(({ nom, horaires, lieu }) => ({ nom, horaires, lieu }))
-          : previousMarches.get(c.code) || [];
+          : [];
+
+      const marches = mergeMarches(
+        referenceMarches.get(c.code),
+        osmForCommune,
+        previousMarches.get(c.code)
+      );
 
       return {
         id: `${slugify(c.nom)}-${c.code}`,
