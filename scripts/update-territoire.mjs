@@ -137,6 +137,22 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+async function loadPreviousMarchesByInsee() {
+  const map = new Map();
+  try {
+    const existingRaw = await fs.readFile(OUTPUT_PATH, "utf-8");
+    const existing = JSON.parse(existingRaw);
+    for (const c of existing.communes || []) {
+      if (c.insee && Array.isArray(c.marches) && c.marches.length > 0) {
+        map.set(c.insee, c.marches);
+      }
+    }
+  } catch {
+    // Aucun fichier précédent
+  }
+  return map;
+}
+
 async function fetchCommunes80() {
   const url =
     "https://geo.api.gouv.fr/departements/80/communes?fields=nom,code,codesPostaux,population,centre&format=json";
@@ -223,13 +239,13 @@ async function fetchServicesPublics80() {
 }
 
 async function fetchMarchesDynamiques80() {
+  // Bounding box du département de la Somme (sud, ouest, nord, est) : plus rapide et fiable que area()
   const query = `
     [out:json][timeout:30];
-    area["ISO3166-2"="FR-80"]->.a;
     (
-      node["amenity"="marketplace"](area.a);
-      way["amenity"="marketplace"](area.a);
-      relation["amenity"="marketplace"](area.a);
+      node["amenity"="marketplace"](49.55,1.35,50.40,3.25);
+      way["amenity"="marketplace"](49.55,1.35,50.40,3.25);
+      relation["amenity"="marketplace"](49.55,1.35,50.40,3.25);
     );
     out center tags;
   `;
@@ -237,7 +253,7 @@ async function fetchMarchesDynamiques80() {
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timer = setTimeout(() => controller.abort(), 20000);
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -280,16 +296,17 @@ async function fetchMarchesDynamiques80() {
     }
   }
 
-  console.warn("Aucun marché retourné par les miroirs Overpass sur ce cycle.");
-  return [];
+  console.warn("Aucun marché retourné par Overpass sur ce cycle : conservation du cache précédent.");
+  return null;
 }
 
 async function main() {
   console.log("Mise à jour dynamique des données territoriales de la Somme (80)...");
-  const [rawCommunes, servicesByInsee, marchesOSM] = await Promise.all([
+  const [rawCommunes, servicesByInsee, marchesOSM, previousMarches] = await Promise.all([
     fetchCommunes80(),
     fetchServicesPublics80(),
     fetchMarchesDynamiques80(),
+    loadPreviousMarchesByInsee(),
   ]);
 
   const communes = rawCommunes
@@ -312,9 +329,12 @@ async function main() {
               },
             ];
 
-      const marches = marchesOSM
-        .filter((m) => distanceKm(lat, lon, m.lat, m.lon) <= 3.0)
-        .map(({ nom, horaires, lieu }) => ({ nom, horaires, lieu }));
+      const marches =
+        marchesOSM !== null
+          ? marchesOSM
+              .filter((m) => distanceKm(lat, lon, m.lat, m.lon) <= 4.5)
+              .map(({ nom, horaires, lieu }) => ({ nom, horaires, lieu }))
+          : previousMarches.get(c.code) || [];
 
       return {
         id: `${slugify(c.nom)}-${c.code}`,
