@@ -230,6 +230,7 @@ async function main() {
         secteur: getSecteurFromCoords(lat, lon),
         lat: Number(lat.toFixed(5)),
         lon: Number(lon.toFixed(5)),
+        marches: [],
         services,
       };
     })
