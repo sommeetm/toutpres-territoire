@@ -196,9 +196,10 @@ export default function TerritoireSommePage() {
   }, [data]);
 
   const normalizedQuery = useMemo(() => normalizeSearch(query), [query]);
+  const hasActiveSearch = normalizedQuery.length >= 2;
 
   const filteredCommunes = useMemo(() => {
-    if (!data || normalizedQuery.length < 2) return [];
+    if (!data || !hasActiveSearch) return [];
     const isServiceKeyword = [
       "dechet",
       "gendarmer",
@@ -220,10 +221,10 @@ export default function TerritoireSommePage() {
         return includesTermAsWord(communeHaystack, normalizedQuery);
       })
       .slice(0, 10);
-  }, [data, normalizedQuery]);
+  }, [data, normalizedQuery, hasActiveSearch]);
 
   const filteredServices = useMemo<MatchedServiceItem[]>(() => {
-    if (!data || normalizedQuery.length < 2) return [];
+    if (!data || !hasActiveSearch) return [];
     const results: MatchedServiceItem[] = [];
 
     for (const c of data.communes) {
@@ -255,7 +256,10 @@ export default function TerritoireSommePage() {
     }
 
     return results.slice(0, 16);
-  }, [data, normalizedQuery, query]);
+  }, [data, normalizedQuery, hasActiveSearch, query]);
+
+  const noSearchResults =
+    hasActiveSearch && filteredCommunes.length === 0 && filteredServices.length === 0;
 
   const commune = useMemo(() => {
     if (!data) return null;
@@ -527,13 +531,20 @@ export default function TerritoireSommePage() {
                 </div>
               )}
 
-              {normalizedQuery.length >= 2 &&
-                filteredCommunes.length === 0 &&
-                filteredServices.length === 0 && (
-                  <p className="text-xs text-slate-300">
+              {noSearchResults && (
+                <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 flex items-center justify-between gap-3 flex-wrap">
+                  <p className="text-xs text-slate-200">
                     Aucune commune ni aucun service trouvé pour « {query} ».
                   </p>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="text-xs font-extrabold text-[#9BE3FF] hover:text-white underline cursor-pointer"
+                  >
+                    Réinitialiser la recherche
+                  </button>
+                </div>
+              )}
 
               <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
@@ -553,6 +564,7 @@ export default function TerritoireSommePage() {
                       type="button"
                       onClick={() => {
                         setSelectedId(c.id);
+                        setQuery("");
                         setGeoInfo(null);
                       }}
                       className={`px-3.5 py-2 rounded-2xl text-xs font-extrabold transition cursor-pointer ${
@@ -581,81 +593,83 @@ export default function TerritoireSommePage() {
             </section>
 
             {/* Vie quotidienne & démarches : Services utiles */}
-            <section>
-              <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-6 shadow-xl space-y-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
-                    <Building2 className="w-5 h-5" />
+            {!noSearchResults && (
+              <section>
+                <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-6 shadow-xl space-y-5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
+                      <Building2 className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
+                        Vie quotidienne &amp; démarches
+                      </p>
+                      <h2 className="text-xl font-black text-white">
+                        Services utiles — {commune.nom}
+                      </h2>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                      Vie quotidienne &amp; démarches
-                    </p>
-                    <h2 className="text-xl font-black text-white">
-                      Services utiles — {commune.nom}
-                    </h2>
-                  </div>
-                </div>
 
-                {commune.services.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {commune.services.map((srv, idx) => {
-                      const cleanUrl = normalizeExternalUrl(srv.siteWeb);
-                      const directionsUrl = buildDirectionsUrl(srv.nom, srv.adresse);
-                      return (
-                        <div
-                          key={idx}
-                          className="rounded-2xl bg-[#091524]/50 border border-white/15 p-4 space-y-1.5"
-                        >
-                          <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
-                            {srv.categorie}
-                          </span>
-                          <p className="text-sm font-black text-white">{srv.nom}</p>
-                          {srv.adresse && (
-                            <p className="text-xs text-slate-200/90">{srv.adresse}</p>
-                          )}
-                          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
-                            {srv.telephone && (
-                              <a
-                                href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
-                                className="inline-flex items-center gap-1 text-[#9BE3FF] hover:text-white"
-                              >
-                                <Phone className="w-3.5 h-3.5" /> {srv.telephone}
-                              </a>
+                  {commune.services.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {commune.services.map((srv, idx) => {
+                        const cleanUrl = normalizeExternalUrl(srv.siteWeb);
+                        const directionsUrl = buildDirectionsUrl(srv.nom, srv.adresse);
+                        return (
+                          <div
+                            key={idx}
+                            className="rounded-2xl bg-[#091524]/50 border border-white/15 p-4 space-y-1.5"
+                          >
+                            <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
+                              {srv.categorie}
+                            </span>
+                            <p className="text-sm font-black text-white">{srv.nom}</p>
+                            {srv.adresse && (
+                              <p className="text-xs text-slate-200/90">{srv.adresse}</p>
                             )}
-                            {cleanUrl && (
-                              <a
-                                href={cleanUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#31C6FF] hover:text-white"
-                              >
-                                Site officiel <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
-                            {directionsUrl && (
-                              <a
-                                href={directionsUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-emerald-200 hover:text-white"
-                              >
-                                <Navigation className="w-3.5 h-3.5" /> Itinéraire{" "}
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            )}
+                            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
+                              {srv.telephone && (
+                                <a
+                                  href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
+                                  className="inline-flex items-center gap-1 text-[#9BE3FF] hover:text-white"
+                                >
+                                  <Phone className="w-3.5 h-3.5" /> {srv.telephone}
+                                </a>
+                              )}
+                              {cleanUrl && (
+                                <a
+                                  href={cleanUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[#31C6FF] hover:text-white"
+                                >
+                                  Site officiel <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                              {directionsUrl && (
+                                <a
+                                  href={directionsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-emerald-200 hover:text-white"
+                                >
+                                  <Navigation className="w-3.5 h-3.5" /> Itinéraire{" "}
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-200/90">
-                    Aucun point d&apos;accueil répertorié directement sur cette commune.
-                  </p>
-                )}
-              </article>
-            </section>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-200/90">
+                      Aucun point d&apos;accueil répertorié directement sur cette commune.
+                    </p>
+                  )}
+                </article>
+              </section>
+            )}
           </>
         )}
       </main>
