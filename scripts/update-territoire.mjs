@@ -3,12 +3,6 @@ import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
 
-const OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://lz4.overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-];
-
 function slugify(str) {
   return String(str || "")
     .normalize("NFD")
@@ -308,107 +302,125 @@ async function fetchServicesPublics80() {
 
 async function fetchDecheteries80(communesList) {
   const decheteriesByInsee = new Map();
-  // Bounding box approximative du département de la Somme (80)
-  const query = `
-    [out:json][timeout:25];
-    (
-      node["amenity"="recycling"](49.60,1.35,50.40,3.20);
-      way["amenity"="recycling"](49.60,1.35,50.40,3.20);
-    );
-    out center tags;
-  `;
 
-  for (const endpoint of OVERPASS_ENDPOINTS) {
+  const datasetUrls = [
+    "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/lieux-de-collecte-dechets-menagers/records?where=startswith(code_postal%2C%2280%22)&limit=100",
+    "https://tabular-api.data.gouv.fr/api/resources/dechetteries-france/data/?page_size=200",
+  ];
+
+  for (const url of datasetUrls) {
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
 
-      const res = await fetch(endpoint, {
-        method: "POST",
+      const res = await fetch(url, {
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",
+          "User-Agent": "ToutPres-Territoire-Somme/1.0",
         },
-        body: `data=${encodeURIComponent(query)}`,
         signal: controller.signal,
       });
 
       clearTimeout(timer);
 
       if (!res.ok) {
-        console.warn(`Overpass (${endpoint}) HTTP ${res.status}`);
+        console.warn(`Source déchèteries (${url}) HTTP ${res.status}`);
         continue;
       }
 
       const json = await res.json();
-      const elements = Array.isArray(json.elements) ? json.elements : [];
+      const rows = Array.isArray(json.results)
+        ? json.results
+        : Array.isArray(json.data)
+          ? json.data
+          : [];
+
+      if (rows.length === 0) continue;
+
       let countAdded = 0;
 
-      for (const el of elements) {
-        const tags = el.tags || {};
-        const cpTag = String(tags["addr:postcode"] || "").trim();
-        const isSommeByCp = cpTag.startsWith("80");
+      for (const r of rows) {
+        const cp = String(r.code_postal || r.cp || "").trim();
+        if (cp && !cp.startsWith("80")) continue;
 
-        const isCentre =
-          tags.recycling_type === "centre" ||
-          Boolean(tags.name) ||
-          Boolean(tags.operator) ||
-          isSommeByCp;
-        if (!isCentre) continue;
+        const nomRaw = String(
+          r.nom || r.nom_decheterie || r.libelle || r.enseigne || ""
+        ).trim();
+        const typeRaw = String(r.type || r.categorie || r.nature || "").toLowerCase();
 
-        const lat = el.lat ?? el.center?.lat;
-        const lon = el.lon ?? el.center?.lon;
-        if (typeof lat !== "number" || typeof lon !== "number") continue;
+        const isDecheterie =
+          nomRaw.toLowerCase().includes("déchet") ||
+          nomRaw.toLowerCase().includes("dechet") ||
+          typeRaw.includes("déchet") ||
+          typeRaw.includes("dechet");
 
-        let nearest = null;
-        let minDist = Infinity;
-        for (const c of communesList) {
-          const d = distanceKm(lat, lon, c.lat, c.lon);
-          if (d < minDist) {
-            minDist = d;
-            nearest = c;
-          }
+        if (!isDecheterie && !nomRaw) continue;
+
+        const lat = Number(r.lat ?? r.latitude ?? r.geom?.lat ?? r.coordonnees?.lat);
+        const lon = Number(r.lon ?? r.longitude ?? r.geom?.lon ?? r.coordonnees?.lon);
+
+        let targetCommune = null;
+        const inseeRaw = String(r.code_insee || r.insee || "").trim();
+        if (inseeRaw) {
+          targetCommune = communesList.find((c) => c.code === inseeRaw) || null;
         }
-        if (!nearest || minDist > 20) continue;
 
-        const nom =
-          tags.name ||
-          (tags.operator ? `Déchèterie (${tags.operator})` : `Déchèterie — ${nearest.nom}`);
+        if (!targetCommune && Number.isFinite(lat) && Number.isFinite(lon)) {
+          let minDist = Infinity;
+          for (const c of communesList) {
+            const d = distanceKm(lat, lon, c.lat, c.lon);
+            if (d < minDist) {
+              minDist = d;
+              targetCommune = c;
+            }
+          }
+          if (minDist > 25) targetCommune = null;
+        }
 
-        const rue = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
-        const cpVille = [tags["addr:postcode"] || nearest.codePostal, tags["addr:city"] || nearest.nom]
-          .filter(Boolean)
-          .join(" ");
-        const adresse = [rue, cpVille].filter(Boolean).join(", ");
+        if (!targetCommune && cp) {
+          targetCommune = communesList.find((c) => c.codePostal === cp) || null;
+        }
 
-        const horaires = extractHoraires(tags.opening_hours);
+        if (!targetCommune) continue;
+
+        const nom = nomRaw || `Déchèterie — ${targetCommune.nom}`;
+        const adresse = String(
+          r.adresse ||
+            [r.voie, cp || targetCommune.codePostal, r.commune || targetCommune.nom]
+              .filter(Boolean)
+              .join(" ")
+        ).trim();
+
+        const horaires = extractHoraires(r.horaires || r.opening_hours || r.plage_ouverture);
 
         const item = {
           categorie: "Déchèterie",
           nom,
           adresse,
-          telephone: tags.phone || tags["contact:phone"] || "",
-          siteWeb: extractSiteWeb(tags.website || tags["contact:website"]),
+          telephone: formatPhoneFr(r.telephone || r.tel || ""),
+          siteWeb: extractSiteWeb(r.site_web || r.url || r.website || ""),
           horaires,
         };
 
-        if (!decheteriesByInsee.has(nearest.code)) {
-          decheteriesByInsee.set(nearest.code, []);
+        if (!decheteriesByInsee.has(targetCommune.code)) {
+          decheteriesByInsee.set(targetCommune.code, []);
         }
-        decheteriesByInsee.get(nearest.code).push(item);
+        decheteriesByInsee.get(targetCommune.code).push(item);
         countAdded++;
       }
 
-      console.log(
-        `Déchèteries ajoutées via ${endpoint} : ${countAdded} sur ${decheteriesByInsee.size} communes.`
-      );
-      return decheteriesByInsee;
+      if (countAdded > 0) {
+        console.log(
+          `Déchèteries ajoutées : ${countAdded} sur ${decheteriesByInsee.size} communes.`
+        );
+        return decheteriesByInsee;
+      }
     } catch (err) {
-      console.warn(`Overpass (${endpoint}) échec : ${err.message}`);
+      console.warn(`Erreur source déchèteries (${url}) : ${err.message}`);
     }
   }
 
-  console.warn("Aucun miroir Overpass n'a répondu à temps, poursuite sans déchèteries.");
+  console.warn("Aucune source externe de déchèteries disponible sur ce run.");
   return decheteriesByInsee;
 }
 
