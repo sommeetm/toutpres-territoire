@@ -92,7 +92,7 @@ function expandTokenWithSynonyms(token: string): string[] {
 
   for (const group of SYNONYM_GROUPS) {
     const normalizedGroup = group.map((g) => normalizeSearch(g));
-    if (normalizedGroup.some((g) => g.startsWith(clean) || clean.startsWith(g))) {
+    if (normalizedGroup.some((g) => g.startsWith(clean))) {
       for (const g of normalizedGroup) {
         expanded.add(g);
       }
@@ -103,11 +103,17 @@ function expandTokenWithSynonyms(token: string): string[] {
 }
 
 function includesTermAsWord(haystack: string, term: string): boolean {
+  const cleanTerm = normalizeSearch(term);
+  if (!cleanTerm) return false;
+
   const words = haystack.split(/[\s-]+/).filter(Boolean);
-  if (/^\d+$/.test(term)) {
-    return words.some((w) => w.startsWith(term));
+
+  if (/^\d+$/.test(cleanTerm)) {
+    return words.some((w) => /^\d+$/.test(w) && w.startsWith(cleanTerm));
   }
-  return words.some((w) => w.startsWith(term) || term.startsWith(w));
+
+  const termWords = cleanTerm.split(" ").filter(Boolean);
+  return termWords.every((tw) => words.some((w) => w.startsWith(tw)));
 }
 
 function matchesQueryTokens(haystack: string, rawQuery: string): boolean {
@@ -193,13 +199,28 @@ export default function TerritoireSommePage() {
 
   const filteredCommunes = useMemo(() => {
     if (!data || normalizedQuery.length < 2) return [];
+    const isServiceKeyword = [
+      "dechet",
+      "gendarmer",
+      "mairie",
+      "poste",
+      "bibli",
+      "mediath",
+      "france",
+      "touris",
+      "tribunal",
+      "justice",
+    ].some((k) => normalizedQuery.startsWith(k));
+
+    if (isServiceKeyword) return [];
+
     return data.communes
       .filter((c) => {
-        const communeHaystack = normalizeSearch(`${c.nom} ${c.codePostal} ${c.secteur}`);
-        return matchesQueryTokens(communeHaystack, query);
+        const communeHaystack = normalizeSearch(`${c.nom} ${c.codePostal}`);
+        return includesTermAsWord(communeHaystack, normalizedQuery);
       })
       .slice(0, 10);
-  }, [data, normalizedQuery, query]);
+  }, [data, normalizedQuery]);
 
   const filteredServices = useMemo<MatchedServiceItem[]>(() => {
     if (!data || normalizedQuery.length < 2) return [];
@@ -208,7 +229,7 @@ export default function TerritoireSommePage() {
     for (const c of data.communes) {
       const communeOnlyHaystack = normalizeSearch(`${c.nom} ${c.codePostal}`);
       const isPureCommuneQuery =
-        communeOnlyHaystack.includes(normalizedQuery) &&
+        includesTermAsWord(communeOnlyHaystack, normalizedQuery) &&
         !["dechet", "gendarmer", "mairie", "poste", "bibli", "mediath", "france", "touris"].some(
           (k) => normalizedQuery.includes(k)
         );
