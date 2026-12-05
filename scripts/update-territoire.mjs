@@ -3,6 +3,12 @@ import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
 
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://lz4.overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+
 function slugify(str) {
   return String(str || "")
     .normalize("NFD")
@@ -117,16 +123,28 @@ function extractHoraires(raw) {
       return;
     }
     if (typeof entry === "object") {
-      const jour = entry.nom_jour || entry.jour || entry.day || "";
+      const jourDebut = entry.jour_debut || entry.nom_jour || entry.jour || entry.day || "";
+      const jourFin = entry.jour_fin && entry.jour_fin !== jourDebut ? `au ${entry.jour_fin}` : "";
+      const jour = [jourDebut, jourFin].filter(Boolean).join(" ");
+
       const h1 =
         entry.heures ||
         entry.horaires ||
         [
-          entry.debut_1 && entry.fin_1 ? `${entry.debut_1} - ${entry.fin_1}` : "",
-          entry.debut_2 && entry.fin_2 ? `${entry.debut_2} - ${entry.fin_2}` : "",
+          entry.valeur_heure_debut_1 && entry.valeur_heure_fin_1
+            ? `${entry.valeur_heure_debut_1} - ${entry.valeur_heure_fin_1}`
+            : entry.debut_1 && entry.fin_1
+              ? `${entry.debut_1} - ${entry.fin_1}`
+              : "",
+          entry.valeur_heure_debut_2 && entry.valeur_heure_fin_2
+            ? `${entry.valeur_heure_debut_2} - ${entry.valeur_heure_fin_2}`
+            : entry.debut_2 && entry.fin_2
+              ? `${entry.debut_2} - ${entry.fin_2}`
+              : "",
         ]
           .filter(Boolean)
           .join(" / ");
+
       const txt = [jour, h1].filter(Boolean).join(" : ").replace(/\s+/g, " ").trim();
       if (txt) lines.push(txt);
     }
@@ -290,82 +308,107 @@ async function fetchServicesPublics80() {
 
 async function fetchDecheteries80(communesList) {
   const decheteriesByInsee = new Map();
+  // Bounding box approximative du département de la Somme (80)
   const query = `
     [out:json][timeout:25];
-    area["ISO3166-2"="FR-80"]->.somme;
     (
-      node["amenity"="recycling"]["recycling_type"="centre"](area.somme);
-      way["amenity"="recycling"]["recycling_type"="centre"](area.somme);
-      relation["amenity"="recycling"]["recycling_type"="centre"](area.somme);
-      node["amenity"="waste_disposal"](area.somme);
+      node["amenity"="recycling"](49.60,1.35,50.40,3.20);
+      way["amenity"="recycling"](49.60,1.35,50.40,3.20);
     );
     out center tags;
   `;
 
-  try {
-    const res = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `data=${encodeURIComponent(query)}`,
-    });
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
 
-    if (!res.ok) {
-      console.warn(`Overpass déchèteries HTTP ${res.status}`);
-      return decheteriesByInsee;
-    }
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+        },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: controller.signal,
+      });
 
-    const json = await res.json();
-    const elements = Array.isArray(json.elements) ? json.elements : [];
+      clearTimeout(timer);
 
-    for (const el of elements) {
-      const tags = el.tags || {};
-      const lat = el.lat ?? el.center?.lat;
-      const lon = el.lon ?? el.center?.lon;
-      if (typeof lat !== "number" || typeof lon !== "number") continue;
+      if (!res.ok) {
+        console.warn(`Overpass (${endpoint}) HTTP ${res.status}`);
+        continue;
+      }
 
-      let nearest = null;
-      let minDist = Infinity;
-      for (const c of communesList) {
-        const d = distanceKm(lat, lon, c.lat, c.lon);
-        if (d < minDist) {
-          minDist = d;
-          nearest = c;
+      const json = await res.json();
+      const elements = Array.isArray(json.elements) ? json.elements : [];
+      let countAdded = 0;
+
+      for (const el of elements) {
+        const tags = el.tags || {};
+        const cpTag = String(tags["addr:postcode"] || "").trim();
+        const isSommeByCp = cpTag.startsWith("80");
+
+        const isCentre =
+          tags.recycling_type === "centre" ||
+          Boolean(tags.name) ||
+          Boolean(tags.operator) ||
+          isSommeByCp;
+        if (!isCentre) continue;
+
+        const lat = el.lat ?? el.center?.lat;
+        const lon = el.lon ?? el.center?.lon;
+        if (typeof lat !== "number" || typeof lon !== "number") continue;
+
+        let nearest = null;
+        let minDist = Infinity;
+        for (const c of communesList) {
+          const d = distanceKm(lat, lon, c.lat, c.lon);
+          if (d < minDist) {
+            minDist = d;
+            nearest = c;
+          }
         }
+        if (!nearest || minDist > 20) continue;
+
+        const nom =
+          tags.name ||
+          (tags.operator ? `Déchèterie (${tags.operator})` : `Déchèterie — ${nearest.nom}`);
+
+        const rue = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+        const cpVille = [tags["addr:postcode"] || nearest.codePostal, tags["addr:city"] || nearest.nom]
+          .filter(Boolean)
+          .join(" ");
+        const adresse = [rue, cpVille].filter(Boolean).join(", ");
+
+        const horaires = extractHoraires(tags.opening_hours);
+
+        const item = {
+          categorie: "Déchèterie",
+          nom,
+          adresse,
+          telephone: tags.phone || tags["contact:phone"] || "",
+          siteWeb: extractSiteWeb(tags.website || tags["contact:website"]),
+          horaires,
+        };
+
+        if (!decheteriesByInsee.has(nearest.code)) {
+          decheteriesByInsee.set(nearest.code, []);
+        }
+        decheteriesByInsee.get(nearest.code).push(item);
+        countAdded++;
       }
-      if (!nearest || minDist > 25) continue;
 
-      const nom =
-        tags.name ||
-        (tags.operator ? `Déchèterie (${tags.operator})` : `Déchèterie — ${nearest.nom}`);
-
-      const rue = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
-      const cpVille = [tags["addr:postcode"] || nearest.codePostal, tags["addr:city"] || nearest.nom]
-        .filter(Boolean)
-        .join(" ");
-      const adresse = [rue, cpVille].filter(Boolean).join(", ");
-
-      const horaires = extractHoraires(tags.opening_hours);
-
-      const item = {
-        categorie: "Déchèterie",
-        nom,
-        adresse,
-        telephone: tags.phone || tags["contact:phone"] || "",
-        siteWeb: extractSiteWeb(tags.website || tags["contact:website"]),
-        horaires,
-      };
-
-      if (!decheteriesByInsee.has(nearest.code)) {
-        decheteriesByInsee.set(nearest.code, []);
-      }
-      decheteriesByInsee.get(nearest.code).push(item);
+      console.log(
+        `Déchèteries ajoutées via ${endpoint} : ${countAdded} sur ${decheteriesByInsee.size} communes.`
+      );
+      return decheteriesByInsee;
+    } catch (err) {
+      console.warn(`Overpass (${endpoint}) échec : ${err.message}`);
     }
-
-    console.log(`Déchèteries rattachées à ${decheteriesByInsee.size} communes.`);
-  } catch (err) {
-    console.warn("Récupération déchèteries ignorée suite à erreur réseau :", err.message);
   }
 
+  console.warn("Aucun miroir Overpass n'a répondu à temps, poursuite sans déchèteries.");
   return decheteriesByInsee;
 }
 
