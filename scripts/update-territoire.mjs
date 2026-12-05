@@ -34,6 +34,18 @@ function formatPhoneFr(raw) {
   return String(raw).replace(/\s+/g, " ").trim();
 }
 
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 function getSecteurFromCoords(lat, lon) {
   if (lon < 1.75 && lat > 50.08) return "Baie de Somme & Marquenterre";
   if (lon < 1.78 && lat <= 50.08) return "Vimeu & Côte Picarde";
@@ -45,16 +57,90 @@ function getSecteurFromCoords(lat, lon) {
   return "Amiénois & Vallée de la Somme";
 }
 
-function normalizeServiceCategory(pivot) {
-  const p = String(pivot || "").toLowerCase();
+function normalizeServiceCategory(pivot, nom = "") {
+  const p = `${pivot || ""} ${nom || ""}`.toLowerCase();
+  if (p.includes("decheter") || p.includes("déchèter") || p.includes("recycling")) {
+    return "Déchèterie";
+  }
   if (p.includes("mairie")) return "Mairie & démarches";
-  if (p.includes("france_services") || p.includes("msap")) return "France Services";
-  if (p.includes("office_tourisme") || p.includes("syndicat_initiative")) return "Tourisme & accueil";
-  if (p.includes("bibliotheque") || p.includes("mediatheque")) return "Bibliothèque & culture";
-  if (p.includes("decheterie")) return "Déchèterie & environnement";
-  if (p.includes("poste")) return "Services postaux";
-  if (p.includes("gendarmerie") || p.includes("commissariat")) return "Sécurité & proximité";
+  if (p.includes("france_services") || p.includes("france services") || p.includes("msap")) {
+    return "France Services";
+  }
+  if (p.includes("gendarmerie") || p.includes("commissariat") || p.includes("police")) {
+    return "Gendarmerie & police";
+  }
+  if (p.includes("poste") || p.includes("courrier")) return "La Poste";
+  if (
+    p.includes("hopital") ||
+    p.includes("hôpital") ||
+    p.includes("clinique") ||
+    p.includes("sante") ||
+    p.includes("santé") ||
+    p.includes("urgence")
+  ) {
+    return "Santé & urgences";
+  }
+  if (p.includes("office_tourisme") || p.includes("syndicat_initiative")) {
+    return "Tourisme & accueil";
+  }
+  if (p.includes("bibliotheque") || p.includes("mediatheque")) {
+    return "Bibliothèque & culture";
+  }
   return "Service public";
+}
+
+function extractHoraires(raw) {
+  if (!raw) return [];
+
+  let parsed = raw;
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      return trimmed
+        .split(/\n|;|\|/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 10);
+    }
+  }
+
+  const lines = [];
+
+  const pushEntry = (entry) => {
+    if (!entry) return;
+    if (typeof entry === "string") {
+      const clean = entry.replace(/\s+/g, " ").trim();
+      if (clean) lines.push(clean);
+      return;
+    }
+    if (typeof entry === "object") {
+      const jour = entry.nom_jour || entry.jour || entry.day || "";
+      const h1 =
+        entry.heures ||
+        entry.horaires ||
+        [
+          entry.debut_1 && entry.fin_1 ? `${entry.debut_1} - ${entry.fin_1}` : "",
+          entry.debut_2 && entry.fin_2 ? `${entry.debut_2} - ${entry.fin_2}` : "",
+        ]
+          .filter(Boolean)
+          .join(" / ");
+      const txt = [jour, h1].filter(Boolean).join(" : ").replace(/\s+/g, " ").trim();
+      if (txt) lines.push(txt);
+    }
+  };
+
+  if (Array.isArray(parsed)) {
+    for (const item of parsed) {
+      pushEntry(item);
+    }
+  } else if (typeof parsed === "object") {
+    pushEntry(parsed);
+  }
+
+  return Array.from(new Set(lines)).slice(0, 10);
 }
 
 function extractSiteWeb(raw) {
@@ -96,12 +182,19 @@ function cleanServicesList(services) {
     const adresse = String(s.adresse || "").replace(/\s+/g, " ").trim();
     const telephone = formatPhoneFr(s.telephone);
     const siteWeb = String(s.siteWeb || "").trim();
+    const horaires = Array.isArray(s.horaires)
+      ? s.horaires.map((h) => String(h || "").replace(/\s+/g, " ").trim()).filter(Boolean)
+      : [];
 
     const key = `${normalizeKeyPart(categorie)}|${normalizeKeyPart(nom)}|${normalizeKeyPart(adresse)}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
-    out.push({ categorie, nom, adresse, telephone, siteWeb });
+    const item = { categorie, nom, adresse, telephone, siteWeb };
+    if (horaires.length > 0) {
+      item.horaires = horaires;
+    }
+    out.push(item);
   }
 
   return out;
@@ -121,7 +214,7 @@ async function fetchServicesPublics80() {
   let offset = 0;
   let total = Infinity;
 
-  while (offset < total && offset < 3000) {
+  while (offset < total && offset < 4000) {
     const where = encodeURIComponent('startswith(code_insee_commune, "80")');
     const url = `https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where=${where}&limit=${limit}&offset=${offset}`;
     const res = await fetch(url);
@@ -173,12 +266,15 @@ async function fetchServicesPublics80() {
         pivotType = "";
       }
 
+      const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
+
       const item = {
-        categorie: normalizeServiceCategory(pivotType),
+        categorie: normalizeServiceCategory(pivotType, r.nom),
         nom: r.nom || "Service public",
         adresse: adresseTexte,
         telephone,
         siteWeb: extractSiteWeb(r.site_internet),
+        horaires,
       };
 
       if (!servicesByInsee.has(insee)) servicesByInsee.set(insee, []);
@@ -192,21 +288,118 @@ async function fetchServicesPublics80() {
   return servicesByInsee;
 }
 
+async function fetchDecheteries80(communesList) {
+  const decheteriesByInsee = new Map();
+  const query = `
+    [out:json][timeout:25];
+    area["ISO3166-2"="FR-80"]->.somme;
+    (
+      node["amenity"="recycling"]["recycling_type"="centre"](area.somme);
+      way["amenity"="recycling"]["recycling_type"="centre"](area.somme);
+      relation["amenity"="recycling"]["recycling_type"="centre"](area.somme);
+      node["amenity"="waste_disposal"](area.somme);
+    );
+    out center tags;
+  `;
+
+  try {
+    const res = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `data=${encodeURIComponent(query)}`,
+    });
+
+    if (!res.ok) {
+      console.warn(`Overpass déchèteries HTTP ${res.status}`);
+      return decheteriesByInsee;
+    }
+
+    const json = await res.json();
+    const elements = Array.isArray(json.elements) ? json.elements : [];
+
+    for (const el of elements) {
+      const tags = el.tags || {};
+      const lat = el.lat ?? el.center?.lat;
+      const lon = el.lon ?? el.center?.lon;
+      if (typeof lat !== "number" || typeof lon !== "number") continue;
+
+      let nearest = null;
+      let minDist = Infinity;
+      for (const c of communesList) {
+        const d = distanceKm(lat, lon, c.lat, c.lon);
+        if (d < minDist) {
+          minDist = d;
+          nearest = c;
+        }
+      }
+      if (!nearest || minDist > 25) continue;
+
+      const nom =
+        tags.name ||
+        (tags.operator ? `Déchèterie (${tags.operator})` : `Déchèterie — ${nearest.nom}`);
+
+      const rue = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
+      const cpVille = [tags["addr:postcode"] || nearest.codePostal, tags["addr:city"] || nearest.nom]
+        .filter(Boolean)
+        .join(" ");
+      const adresse = [rue, cpVille].filter(Boolean).join(", ");
+
+      const horaires = extractHoraires(tags.opening_hours);
+
+      const item = {
+        categorie: "Déchèterie",
+        nom,
+        adresse,
+        telephone: tags.phone || tags["contact:phone"] || "",
+        siteWeb: extractSiteWeb(tags.website || tags["contact:website"]),
+        horaires,
+      };
+
+      if (!decheteriesByInsee.has(nearest.code)) {
+        decheteriesByInsee.set(nearest.code, []);
+      }
+      decheteriesByInsee.get(nearest.code).push(item);
+    }
+
+    console.log(`Déchèteries rattachées à ${decheteriesByInsee.size} communes.`);
+  } catch (err) {
+    console.warn("Récupération déchèteries ignorée suite à erreur réseau :", err.message);
+  }
+
+  return decheteriesByInsee;
+}
+
 async function main() {
-  console.log("Mise à jour des services publics dans les communes de la Somme (80)...");
-  const [rawCommunes, servicesByInsee] = await Promise.all([
-    fetchCommunes80(),
+  console.log("Mise à jour des données territoriales de la Somme (80)...");
+  const rawCommunes = await fetchCommunes80();
+
+  const communesBase = rawCommunes.map((c) => {
+    const lon = c.centre?.coordinates?.[0] ?? 2.3;
+    const lat = c.centre?.coordinates?.[1] ?? 49.9;
+    const cp = c.codesPostaux?.[0] || "80000";
+    return {
+      code: c.code,
+      nom: c.nom,
+      codePostal: cp,
+      population: c.population || 0,
+      lat: Number(lat.toFixed(5)),
+      lon: Number(lon.toFixed(5)),
+    };
+  });
+
+  const [servicesByInsee, decheteriesByInsee] = await Promise.all([
     fetchServicesPublics80(),
+    fetchDecheteries80(communesBase),
   ]);
 
-  const communes = rawCommunes
+  const communes = communesBase
     .map((c) => {
-      const lon = c.centre?.coordinates?.[0] ?? 2.3;
-      const lat = c.centre?.coordinates?.[1] ?? 49.9;
-      const cp = c.codesPostaux?.[0] || "80000";
+      const mergedRaw = [
+        ...(decheteriesByInsee.get(c.code) || []),
+        ...(servicesByInsee.get(c.code) || []),
+      ];
 
-      const rawServices = servicesByInsee.get(c.code) || [];
-      const cleanedServices = cleanServicesList(rawServices).slice(0, 12);
+      const cleanedServices = cleanServicesList(mergedRaw).slice(0, 15);
 
       const services =
         cleanedServices.length > 0
@@ -215,7 +408,7 @@ async function main() {
               {
                 categorie: "Mairie & démarches",
                 nom: `Mairie de ${c.nom}`,
-                adresse: `${cp} ${c.nom}`,
+                adresse: `${c.codePostal} ${c.nom}`,
                 telephone: "",
                 siteWeb: `https://lannuaire.service-public.fr/hauts-de-france/somme/mairie-${c.code}-01`,
               },
@@ -225,11 +418,11 @@ async function main() {
         id: `${slugify(c.nom)}-${c.code}`,
         insee: c.code,
         nom: c.nom,
-        codePostal: cp,
-        population: c.population || 0,
-        secteur: getSecteurFromCoords(lat, lon),
-        lat: Number(lat.toFixed(5)),
-        lon: Number(lon.toFixed(5)),
+        codePostal: c.codePostal,
+        population: c.population,
+        secteur: getSecteurFromCoords(c.lat, c.lon),
+        lat: c.lat,
+        lon: c.lon,
         marches: [],
         services,
       };
