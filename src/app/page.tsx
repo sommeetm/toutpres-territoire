@@ -20,11 +20,11 @@ export default function TerritoireHomePage() {
               <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Communes, marchés &amp; services de proximité
+              Communes &amp; services de proximité
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Retrouvez les repères pratiques de votre commune : marchés hebdomadaires,
-              mairies, France Services et accueil local.
+              Retrouvez les repères pratiques de votre commune : mairies, France
+              Services, démarches et accueil local.
             </p>
           </div>
         </div>
@@ -39,7 +39,7 @@ export default function TerritoireHomePage() {
             <div>
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#092B23]/55 border border-emerald-200/35 text-emerald-100 text-xs font-extrabold">
-                  Actif • 772 communes
+                  Actif • 771 communes
                 </span>
                 <span className="text-xs font-bold text-[#E8CE91]">Département 80</span>
               </div>
@@ -50,7 +50,7 @@ export default function TerritoireHomePage() {
               </h2>
               <p className="text-sm text-emerald-50/90 mt-2 leading-relaxed">
                 Recherche par commune ou géolocalisation autour de vous : mairies,
-                services publics et marchés du département.
+                services publics et démarches de proximité du département.
               </p>
             </div>
 
