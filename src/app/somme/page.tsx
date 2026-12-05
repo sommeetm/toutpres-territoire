@@ -5,6 +5,8 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Building2,
+  ChevronDown,
+  Clock,
   Compass,
   ExternalLink,
   LocateFixed,
@@ -21,6 +23,7 @@ interface ServiceItem {
   adresse: string;
   telephone?: string;
   siteWeb?: string;
+  horaires?: string[];
 }
 
 interface CommuneTerritoire {
@@ -65,13 +68,36 @@ const VILLES_REPERES = [
 ];
 
 const SYNONYM_GROUPS: string[][] = [
-  ["decheterie", "dechetter", "dechets", "dechet", "environnement", "ordures"],
-  ["gendarmerie", "commissariat", "police", "securite"],
+  ["decheterie", "dechetter", "dechets", "dechet", "environnement", "ordures", "recyclage"],
+  ["gendarmerie", "commissariat", "police", "securite", "brigade"],
   ["mairie", "demarches", "etat civil", "hotel de ville"],
   ["bibliotheque", "mediatheque", "culture", "livres"],
-  ["poste", "courrier", "postal", "colis"],
+  ["poste", "courrier", "postal", "colis", "agence postale"],
   ["tourisme", "syndicat d'initiative", "accueil"],
   ["france services", "msap", "aide aux demarches"],
+  ["sante", "urgences", "hopital", "clinique", "maison de sante", "medecin", "pharmacie"],
+];
+
+const SERVICE_KEYWORDS = [
+  "dechet",
+  "gendarmer",
+  "police",
+  "commissariat",
+  "mairie",
+  "poste",
+  "postal",
+  "bibli",
+  "mediath",
+  "france",
+  "touris",
+  "tribunal",
+  "justice",
+  "sante",
+  "urgence",
+  "hopital",
+  "clinique",
+  "pharmacie",
+  "medecin",
 ];
 
 function normalizeSearch(str: string): string {
@@ -165,6 +191,41 @@ function buildDirectionsUrl(serviceName: string, address?: string): string | nul
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+function HorairesAccordion({ horaires }: { horaires?: string[] }) {
+  const [open, setOpen] = useState(false);
+
+  if (!horaires || horaires.length === 0) return null;
+
+  return (
+    <div className="pt-1.5">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-slate-100 transition cursor-pointer"
+      >
+        <Clock className="w-3.5 h-3.5 text-[#E8CE91]" />
+        <span>{open ? "Masquer les horaires" : "Horaires d'ouverture"}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <ul className="mt-2 rounded-xl bg-[#07111F]/80 border border-white/10 px-3 py-2 space-y-1 text-[11px] text-slate-200">
+          {horaires.map((ligne, i) => (
+            <li key={i} className="leading-snug">
+              {ligne}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function TerritoireSommePage() {
   const [data, setData] = useState<TerritoirePayload | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
@@ -200,19 +261,7 @@ export default function TerritoireSommePage() {
 
   const filteredCommunes = useMemo(() => {
     if (!data || !hasActiveSearch) return [];
-    const isServiceKeyword = [
-      "dechet",
-      "gendarmer",
-      "mairie",
-      "poste",
-      "bibli",
-      "mediath",
-      "france",
-      "touris",
-      "tribunal",
-      "justice",
-    ].some((k) => normalizedQuery.startsWith(k));
-
+    const isServiceKeyword = SERVICE_KEYWORDS.some((k) => normalizedQuery.startsWith(k));
     if (isServiceKeyword) return [];
 
     return data.communes
@@ -231,9 +280,7 @@ export default function TerritoireSommePage() {
       const communeOnlyHaystack = normalizeSearch(`${c.nom} ${c.codePostal}`);
       const isPureCommuneQuery =
         includesTermAsWord(communeOnlyHaystack, normalizedQuery) &&
-        !["dechet", "gendarmer", "mairie", "poste", "bibli", "mediath", "france", "touris"].some(
-          (k) => normalizedQuery.includes(k)
-        );
+        !SERVICE_KEYWORDS.some((k) => normalizedQuery.includes(k));
 
       for (const srv of c.services) {
         const serviceHaystack = normalizeSearch(`${srv.categorie} ${srv.nom} ${srv.adresse}`);
@@ -255,7 +302,7 @@ export default function TerritoireSommePage() {
       }
     }
 
-    return results.slice(0, 16);
+    return results.slice(0, 20);
   }, [data, normalizedQuery, hasActiveSearch, query]);
 
   const noSearchResults =
@@ -376,7 +423,7 @@ export default function TerritoireSommePage() {
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
               Recherchez parmi les {data?.departement.totalCommunes ?? 771} communes ou
-              trouvez directement un service (mairie, gendarmerie, déchèterie, France Services…).
+              trouvez directement un service (mairie, déchèterie, gendarmerie, La Poste, France Services, santé…).
             </p>
           </div>
         </div>
@@ -406,7 +453,7 @@ export default function TerritoireSommePage() {
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Rechercher une commune, un code postal ou un service (ex : déchèterie, gendarmerie, 80134...)"
+                    placeholder="Rechercher une commune, un code postal ou un service (ex : déchèterie, gendarmerie, poste, santé...)"
                     className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-[#091524]/75 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#31C6FF]"
                   />
                   {query && (
@@ -462,7 +509,7 @@ export default function TerritoireSommePage() {
                 <div className="space-y-2.5 pt-2 border-t border-white/10">
                   <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
                     Services correspondants dans la Somme ({filteredServices.length}
-                    {filteredServices.length === 16 ? "+" : ""})
+                    {filteredServices.length === 20 ? "+" : ""})
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {filteredServices.map((srv, idx) => {
@@ -493,6 +540,9 @@ export default function TerritoireSommePage() {
                           {srv.adresse && (
                             <p className="text-xs text-slate-200/90">{srv.adresse}</p>
                           )}
+
+                          <HorairesAccordion horaires={srv.horaires} />
+
                           <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
                             {srv.telephone && (
                               <a
@@ -627,6 +677,9 @@ export default function TerritoireSommePage() {
                             {srv.adresse && (
                               <p className="text-xs text-slate-200/90">{srv.adresse}</p>
                             )}
+
+                            <HorairesAccordion horaires={srv.horaires} />
+
                             <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
                               {srv.telephone && (
                                 <a
