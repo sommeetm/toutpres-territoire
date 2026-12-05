@@ -65,6 +65,62 @@ const VILLES_REPERES = [
   "Saint-Valery-sur-Somme",
 ];
 
+const DAYS_FR: Record<string, string> = {
+  mo: "Lundi",
+  tu: "Mardi",
+  we: "Mercredi",
+  th: "Jeudi",
+  fr: "Vendredi",
+  sa: "Samedi",
+  su: "Dimanche",
+};
+
+function formatOpeningHoursFr(raw?: string): string {
+  if (!raw) return "Horaires à consulter sur place";
+
+  const trimmed = raw.trim();
+  if (trimmed === "24/7") return "Ouvert 24h/24 et 7j/7";
+  if (
+    /lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/i.test(trimmed) &&
+    !/\b(mo|tu|we|th|fr|sa|su)\b/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+
+  const parts = trimmed
+    .split(";")
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const formattedParts = parts.map((part) => {
+    let out = part;
+
+    out = out.replace(
+      /\b(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)\b/gi,
+      (_, start, end) => {
+        const d1 = DAYS_FR[start.toLowerCase()] || start;
+        const d2 = DAYS_FR[end.toLowerCase()] || end;
+        return `${d1} au ${d2}`;
+      }
+    );
+
+    out = out.replace(/\b(mo|tu|we|th|fr|sa|su)\b/gi, (match) => {
+      return DAYS_FR[match.toLowerCase()] || match;
+    });
+
+    out = out
+      .replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g, "$1 – $2")
+      .replace(/\boff\b/gi, "fermé")
+      .replace(/\bclosed\b/gi, "fermé")
+      .replace(/\bsunrise\b/gi, "lever du soleil")
+      .replace(/\bsunset\b/gi, "coucher du soleil");
+
+    return out.trim();
+  });
+
+  return formattedParts.join(" • ");
+}
+
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -491,7 +547,7 @@ export default function TerritoireSommePage() {
                         </div>
                         <p className="text-xs font-bold text-emerald-100 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                          <span>{m.horaires}</span>
+                          <span>{formatOpeningHoursFr(m.horaires)}</span>
                         </p>
                         <p className="text-xs text-emerald-50/90 flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
