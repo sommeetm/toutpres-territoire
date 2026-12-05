@@ -41,6 +41,34 @@ function normalizeServiceCategory(pivot) {
   return "Service public";
 }
 
+function extractSiteWeb(raw) {
+  if (!raw) return "";
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+      return trimmed;
+    }
+    try {
+      const parsed = JSON.parse(trimmed);
+      return extractSiteWeb(parsed);
+    } catch {
+      return "";
+    }
+  }
+  if (Array.isArray(raw)) {
+    for (const entry of raw) {
+      const candidate = extractSiteWeb(entry);
+      if (candidate) return candidate;
+    }
+    return "";
+  }
+  if (typeof raw === "object" && typeof raw.valeur === "string") {
+    const val = raw.valeur.trim();
+    return val.startsWith("http://") || val.startsWith("https://") ? val : "";
+  }
+  return "";
+}
+
 function distanceKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -124,7 +152,7 @@ async function fetchServicesPublics80() {
         nom: r.nom || "Service public",
         adresse: adresseTexte,
         telephone,
-        siteWeb: r.site_internet || "",
+        siteWeb: extractSiteWeb(r.site_internet),
       };
 
       if (!servicesByInsee.has(insee)) servicesByInsee.set(insee, []);
