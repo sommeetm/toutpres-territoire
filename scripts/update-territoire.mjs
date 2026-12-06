@@ -10,7 +10,7 @@ const PROXIMITY_FALLBACK_KM = 10;
 // removeNames : sous-chaînes de noms de déchèteries à exclure
 const OVERRIDES_DECHETERIES = {
   // Exemple :
-  // "80001": { addNames: ["déchèterie de"], removeNames: [] },
+  // "80134": { addNames: ["moreuil", "ailly"], removeNames: [] },
 };
 
 function slugify(str) {
@@ -27,6 +27,7 @@ function normalizeKeyPart(val) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/[-'’]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -233,7 +234,8 @@ function extractSiteWeb(raw) {
 }
 
 function cleanServicesList(services, maxItems = 40) {
-  const seen = new Set();
+  const seenExact = new Set();
+  const seenDecheterieName = new Set();
   const out = [];
 
   for (const s of services || []) {
@@ -247,9 +249,21 @@ function cleanServicesList(services, maxItems = 40) {
       ? s.horaires.map((h) => String(h || "").replace(/\s+/g, " ").trim()).filter(Boolean)
       : [];
 
-    const key = `${normalizeKeyPart(categorie)}|${normalizeKeyPart(nom)}|${normalizeKeyPart(adresse)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const normCat = normalizeKeyPart(categorie);
+    const normNom = normalizeKeyPart(nom);
+    const normAddr = normalizeKeyPart(adresse);
+
+    const exactKey = `${normCat}|${normNom}|${normAddr}`;
+    if (seenExact.has(exactKey)) continue;
+
+    // Évite les doublons de déchèterie ayant le même nom mais une adresse légèrement différente
+    if (normCat === "decheterie") {
+      const dechKey = `${normCat}|${normNom}`;
+      if (seenDecheterieName.has(dechKey)) continue;
+      seenDecheterieName.add(dechKey);
+    }
+
+    seenExact.add(exactKey);
 
     const item = { categorie, nom, adresse, telephone, siteWeb };
     if (horaires.length > 0) {
@@ -387,7 +401,7 @@ async function fetchServicesPublics80(communesBase = []) {
       if (!targetInsee && adresseTexte) {
         const cpMatch = adresseTexte.match(/\b(80\d{3})\b/);
         if (cpMatch) {
-          const foundByCp = communesBase.find((c) => c.codePostal === cpMatch[1]);
+          const foundByCp = communesBase.find((c) => (c.codesPostaux || [c.codePostal]).includes(cpMatch[1]));
           if (foundByCp) targetInsee = foundByCp.code;
         }
       }
@@ -438,6 +452,43 @@ async function fetchServicesPublics80(communesBase = []) {
     `Annuaire service-public : ${servicesByInsee.size} communes (dont ${servicesWithHoraires} services avec horaires).`
   );
   return servicesByInsee;
+}
+
+function findTargetCommuneForDecheterie(row, communesBase) {
+  const communeNomRaw = String(row.L_COMMUNE || "").trim();
+  const cp = String(row.C_POSTAL || "").trim();
+  const nomInstallation = String(row.N_SERVICE || row.NOM_INST || "").trim();
+  const normCommune = normalizeKeyPart(communeNomRaw);
+  const normInst = normalizeKeyPart(nomInstallation);
+
+  if (normCommune) {
+    const exact = communesBase.find((c) => normalizeKeyPart(c.nom) === normCommune);
+    if (exact) return exact;
+
+    const sameCpPartial = communesBase.find(
+      (c) =>
+        cp &&
+        (c.codesPostaux || [c.codePostal]).includes(cp) &&
+        (normalizeKeyPart(c.nom).includes(normCommune) ||
+          normCommune.includes(normalizeKeyPart(c.nom)))
+    );
+    if (sameCpPartial) return sameCpPartial;
+  }
+
+  if (cp) {
+    const byCp = communesBase.find((c) => (c.codesPostaux || [c.codePostal]).includes(cp));
+    if (byCp) return byCp;
+  }
+
+  if (normInst) {
+    const byNomInInst = communesBase.find((c) => {
+      const n = normalizeKeyPart(c.nom);
+      return n.length >= 4 && normInst.includes(n);
+    });
+    if (byNomInInst) return byNomInInst;
+  }
+
+  return null;
 }
 
 function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
@@ -514,6 +565,7 @@ function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
  */
 async function fetchDecheteriesSinoe80(communesBase = []) {
   const installations = [];
+  const unmatchedRows = [];
 
   try {
     const url =
@@ -536,18 +588,16 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
       const adresseVoie = String(row.L_ADRESSE || "").trim();
       const maitreOuvrage = String(row.N_MOA || "").trim();
 
-      const normCommune = normalizeKeyPart(communeNomRaw);
-      const targetCommune =
-        communesBase.find((c) => normalizeKeyPart(c.nom) === normCommune) ||
-        communesBase.find(
-          (c) =>
-            c.codePostal === cp &&
-            normCommune &&
-            normalizeKeyPart(c.nom).includes(normCommune)
-        ) ||
-        communesBase.find((c) => c.codePostal === cp);
-
-      if (!targetCommune) continue;
+      const targetCommune = findTargetCommuneForDecheterie(row, communesBase);
+      if (!targetCommune) {
+        unmatchedRows.push({
+          nom: nomInstallation,
+          commune: communeNomRaw,
+          cp,
+          moa: maitreOuvrage,
+        });
+        continue;
+      }
 
       const labelNom = nomInstallation
         ? maitreOuvrage && !nomInstallation.toLowerCase().includes(maitreOuvrage.toLowerCase())
@@ -573,6 +623,13 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
       });
     }
 
+    if (unmatchedRows.length > 0) {
+      console.warn(
+        `ADEME SINOE : ${unmatchedRows.length} ligne(s) non rattachée(s) à une commune :`,
+        JSON.stringify(unmatchedRows)
+      );
+    }
+
     const byInsee = buildDecheteriesByInsee(installations, communesBase);
     console.log(
       `ADEME SINOE : ${installations.length} installations actives traitées, rattachées à ${byInsee.size} communes dans la Somme (80).`
@@ -594,11 +651,14 @@ async function main() {
   const communesBase = rawCommunes.map((c) => {
     const lon = c.centre?.coordinates?.[0] ?? 2.3;
     const lat = c.centre?.coordinates?.[1] ?? 49.9;
-    const cp = c.codesPostaux?.[0] || "80000";
+    const codesPostaux = Array.isArray(c.codesPostaux) && c.codesPostaux.length > 0
+      ? c.codesPostaux
+      : ["80000"];
     return {
       code: c.code,
       nom: c.nom,
-      codePostal: cp,
+      codePostal: codesPostaux[0],
+      codesPostaux,
       epciCode: c.epci?.code || "",
       epciNom: c.epci?.nom || "",
       population: c.population || 0,
