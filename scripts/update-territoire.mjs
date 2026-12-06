@@ -257,7 +257,7 @@ async function readExistingServicesByInsee() {
 
 async function fetchCommunes80() {
   const url =
-    "https://geo.api.gouv.fr/departements/80/communes?fields=nom,code,codesPostaux,population,centre&format=json";
+    "https://geo.api.gouv.fr/departements/80/communes?fields=nom,code,codesPostaux,population,centre,epci&format=json";
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`Erreur geo.api.gouv.fr: ${res.status}`);
   return res.json();
@@ -371,6 +371,8 @@ async function main() {
       code: c.code,
       nom: c.nom,
       codePostal: cp,
+      epciCode: c.epci?.code || "",
+      epciNom: c.epci?.nom || "",
       population: c.population || 0,
       lat: Number(lat.toFixed(5)),
       lon: Number(lon.toFixed(5)),
@@ -404,6 +406,8 @@ async function main() {
         insee: c.code,
         nom: c.nom,
         codePostal: c.codePostal,
+        epciCode: c.epciCode,
+        epciNom: c.epciNom,
         population: c.population,
         secteur: getSecteurFromCoords(c.lat, c.lon),
         lat: c.lat,
