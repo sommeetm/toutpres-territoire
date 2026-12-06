@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T22:45:44.737Z",
+  "updatedAt": "2026-12-06T22:57:37.532Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -777,25 +777,6 @@
             "Adresse déchèterie précisée via BAN"
           ],
           "idService": "decheterie-80001-abbeville"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON DE SANTE DE DEMBENI (SSR STE ISABELLE)",
-          "adresse": "236-238 236 ROUTE D'AMIENS 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 70.10Z",
-            "SIRET : 48243551800022"
-          ],
-          "idService": "sante-urgence-80001-maison-sante-dembeni-ssr-ste-isabelle"
         },
         {
           "categorie": "Santé & urgences",
@@ -1954,26 +1935,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "POLE DE SANTE DE DAOURS",
-          "adresse": "2 RUE SIMONE DE BEAUVOIR 80250 AILLY-SUR-NOYE",
-          "implantationCommuneInsee": "80010",
-          "implantationCommuneNom": "Ailly-sur-Noye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Ailly-sur-Noye (80010)",
-            "Code NAF : 68.10Z",
-            "Statut : SISA (Maison de santé pluridisciplinaire)",
-            "SIRET : 89397627400017"
-          ],
-          "idService": "sante-urgence-80010-pole-sante-daours"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DETOISIEN",
           "adresse": "2 RUE DU DOCTEUR BINANT 80250 AILLY-SUR-NOYE",
           "implantationCommuneInsee": "80010",
@@ -2870,25 +2831,6 @@
             "SIRET : 53537261900010"
           ],
           "idService": "sante-urgence-80016-maxence-mossino-essirard"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE",
-          "adresse": "20 RUE ANICET GODIN 80300 ALBERT",
-          "implantationCommuneInsee": "80016",
-          "implantationCommuneNom": "Albert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Albert (80016)",
-            "Code NAF : 85.1C",
-            "SIRET : 39842640300018"
-          ],
-          "idService": "sante-urgence-80016-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -6838,44 +6780,6 @@
             "Type de point de contact : Agence postale communale"
           ],
           "idService": "poste-commune-80031"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "LA RAPERIE 80910 ARVILLERS",
-          "implantationCommuneInsee": "80031",
-          "implantationCommuneNom": "Arvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Arvillers (80031)",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900060"
-          ],
-          "idService": "sante-urgence-80031-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCM DE LA MAISON MEDICALE D'ARVILLERS",
-          "adresse": "69 RTE D HANGEST 80910 ARVILLERS",
-          "implantationCommuneInsee": "80031",
-          "implantationCommuneNom": "Arvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Arvillers (80031)",
-            "Code NAF : 82.19Z",
-            "SIRET : 42149765200014"
-          ],
-          "idService": "sante-urgence-80031-maison-medicale"
         }
       ]
     },
@@ -7312,25 +7216,6 @@
             "Gestionnaire : CC des Villes Soeurs"
           ],
           "idService": "decheterie-80039-ault"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ASSOCIATION POUR LA SAUVEGARDE DE LA MAISON MEDICALE DE FRIAUCOURT",
-          "adresse": "MAIRIE D'AULT 27 B GR GRANDE RUE 80460 AULT",
-          "implantationCommuneInsee": "80039",
-          "implantationCommuneNom": "Ault",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Ault (80039)",
-            "Code NAF : 94.99Z",
-            "SIRET : 92403520700019"
-          ],
-          "idService": "sante-urgence-80039-association-pour-sauvegarde-maison-medicale-friaucourt"
         },
         {
           "categorie": "Santé & urgences",
@@ -9960,13 +9845,9 @@
           "preuves": [
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Bernaville (80086)",
-            "Code NAF : 66.19A",
-            "SIRET : 75271357800017",
             "Code NAF : 86.22C",
             "SIRET : 32806907500047"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80086-maison-medicale"
         },
         {
@@ -12837,44 +12718,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SCM DE LA MAISON DE SANTE DE BRAY SUR SOMME",
-          "adresse": "RUE DES PETITS PAS 80340 BRAY-SUR-SOMME",
-          "implantationCommuneInsee": "80136",
-          "implantationCommuneNom": "Bray-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Code NAF : 66.19A",
-            "SIRET : 87898659500014"
-          ],
-          "idService": "sante-urgence-80136-maison-sante"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE BRAY",
-          "adresse": "RUE DU 1ER SEPTEMBRE 1944 80340 BRAY-SUR-SOMME",
-          "implantationCommuneInsee": "80136",
-          "implantationCommuneNom": "Bray-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Code NAF : 74.8K",
-            "SIRET : 42487457600012"
-          ],
-          "idService": "sante-urgence-80136-maison-medicale-bray"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SISA DES PETITS PAS",
           "adresse": "RUE DES PETITS PAS 80340 BRAY-SUR-SOMME",
           "implantationCommuneInsee": "80136",
@@ -14794,25 +14637,6 @@
             "Type de point de contact : Agence postale communale"
           ],
           "idService": "poste-commune-80168"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "72 RUE DE LA GARE 80750 CANDAS",
-          "implantationCommuneInsee": "80168",
-          "implantationCommuneNom": "Candas",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Candas (80168)",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900078"
-          ],
-          "idService": "sante-urgence-80168-sana-terra"
         }
       ]
     },
@@ -14948,26 +14772,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80171"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SC LES PRES DE L'HEURE",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80171",
-          "implantationCommuneNom": "Caours",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Caours (80171)",
-            "Code NAF : 70.10Z",
-            "Statut : SISA (Maison de santé pluridisciplinaire)",
-            "SIRET : 50789535700014"
-          ],
-          "idService": "sante-urgence-80171-sc-pres-heure"
         }
       ]
     },
@@ -15212,25 +15016,6 @@
             "Type de point de contact : Agence postale communale"
           ],
           "idService": "poste-commune-80177"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON DE SANTE DE CARTIGNY",
-          "adresse": "12 CHAUSSEE DE BINARD 80200 CARTIGNY",
-          "implantationCommuneInsee": "80177",
-          "implantationCommuneNom": "Cartigny",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Cartigny (80177)",
-            "Code NAF : 66.19A",
-            "SIRET : 82191461100016"
-          ],
-          "idService": "sante-urgence-80177-maison-sante"
         }
       ]
     },
@@ -15761,48 +15546,6 @@
             "Type de point de contact : Point partenaire"
           ],
           "idService": "la-poste-80186-cafe-commerce-buralist-lpp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "7 RTE DE NESLE 80320 CHAULNES",
-          "implantationCommuneInsee": "80186",
-          "implantationCommuneNom": "Chaulnes",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Chaulnes (80186)",
-            "Code NAF : 46.21Z",
-            "SIRET : 30303893900011",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900029"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80186-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "UNION DE COOPERATIVES AGRICOLES SANA TERRA",
-          "adresse": "ZI 4 RUE AMBROISE PARE 80320 CHAULNES",
-          "implantationCommuneInsee": "80186",
-          "implantationCommuneNom": "Chaulnes",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Chaulnes (80186)",
-            "Code NAF : 96.09Z",
-            "SIRET : 53271557000018"
-          ],
-          "idService": "sante-urgence-80186-union-cooperatives-agricoles-sana-terra"
         },
         {
           "categorie": "Santé & urgences",
@@ -17465,25 +17208,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "POLE DE SANTE PLURIDISCIPLINAIRE DE CORBIE",
-          "adresse": "36 RUE JACQUES PINSONNEAU 80800 CORBIE",
-          "implantationCommuneInsee": "80212",
-          "implantationCommuneNom": "Corbie",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Corbie (80212)",
-            "Code NAF : 94.99Z",
-            "SIRET : 88193518300015"
-          ],
-          "idService": "sante-urgence-80212-pole-sante-pluridisciplinaire"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE GAUTHIER",
           "adresse": "25 PLACE DE LA REPUBLIQUE 80800 CORBIE",
           "implantationCommuneInsee": "80212",
@@ -18102,25 +17826,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SCM MAISON MEDICALE DE CRECY",
-          "adresse": "17 RUE EUGENE PETIT 80150 CRECY-EN-PONTHIEU",
-          "implantationCommuneInsee": "80222",
-          "implantationCommuneNom": "Crécy-en-Ponthieu",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Code NAF : 82.19Z",
-            "SIRET : 42247759600015"
-          ],
-          "idService": "sante-urgence-80222-maison-medicale-crecy"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "ELSA SINGLE",
           "adresse": "MAISON MEDICALE 42 ROUTE DE RUE 80150 CRECY-EN-PONTHIEU",
           "implantationCommuneInsee": "80222",
@@ -18159,25 +17864,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80222-andre-laviolette"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SISA DE CRECY EN PONTHIEU",
-          "adresse": "42 ROUTE DE RUE 80150 CRECY-EN-PONTHIEU",
-          "implantationCommuneInsee": "80222",
-          "implantationCommuneNom": "Crécy-en-Ponthieu",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Code NAF : 88.99B",
-            "SIRET : 80374113100012"
-          ],
-          "idService": "sante-urgence-80222-sisa-de-crecy-en-ponthieu"
         },
         {
           "categorie": "Santé & urgences",
@@ -18241,26 +17927,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80222-pharmacie-maye"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCI PHARMACIE CENTRALE",
-          "adresse": "13 PLACE JEAN DE LUXEMBOURG 80150 CRECY-EN-PONTHIEU",
-          "implantationCommuneInsee": "80222",
-          "implantationCommuneNom": "Crécy-en-Ponthieu",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Code NAF : 70.3D",
-            "Statut : SISA (Maison de santé pluridisciplinaire)",
-            "SIRET : 34789105300014"
-          ],
-          "idService": "sante-urgence-80222-sci-pharmacie-centrale"
         }
       ]
     },
@@ -18608,25 +18274,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80230"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "HAMEAU DE MANICOURT 80190 CURCHY",
-          "implantationCommuneInsee": "80230",
-          "implantationCommuneNom": "Curchy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Curchy (80230)",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900086"
-          ],
-          "idService": "sante-urgence-80230-sana-terra"
         }
       ]
     },
@@ -20540,25 +20187,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON DE SANTE DE DREUIL",
-          "adresse": "1 AVENUE JULES FERRY 80470 DREUIL-LES-AMIENS",
-          "implantationCommuneInsee": "80256",
-          "implantationCommuneNom": "Dreuil-lès-Amiens",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Dreuil-lès-Amiens (80256)",
-            "Code NAF : 66.19A",
-            "SIRET : 94884264600010"
-          ],
-          "idService": "sante-urgence-80256-maison-sante-dreuil"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE PAVAUT",
           "adresse": "2 RUE JULES FERRY 80470 DREUIL-LES-AMIENS",
           "implantationCommuneInsee": "80256",
@@ -21521,25 +21149,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON DE SANTE D'EPEHY",
-          "adresse": "5 VAL DES MOULINS 80740 EPEHY",
-          "implantationCommuneInsee": "80271",
-          "implantationCommuneNom": "Épehy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Épehy (80271)",
-            "Code NAF : 66.19A",
-            "SIRET : 80243149400011"
-          ],
-          "idService": "sante-urgence-80271-maison-sante"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "MARIE DE BACKER (MARIE DE BACKER)",
           "adresse": "MAISON DE SANTE D'EPEHY 5 RUE VALLEE DES MOULINS 80740 EPEHY",
           "implantationCommuneInsee": "80271",
@@ -21645,25 +21254,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80272"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "GRANDE RUE 80190 EPENANCOURT",
-          "implantationCommuneInsee": "80272",
-          "implantationCommuneNom": "Épénancourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Épénancourt (80272)",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900094"
-          ],
-          "idService": "sante-urgence-80272-sana-terra"
         }
       ]
     },
@@ -23484,7 +23074,7 @@
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie de Feuquières-en-Vimeu (CC du Vimeu)",
-          "adresse": "80210 Feuquières-en-Vimeu",
+          "adresse": "Chemin de Bibereau 80210 Feuquières-en-Vimeu",
           "implantationCommuneInsee": "80308",
           "implantationCommuneNom": "Feuquières-en-Vimeu",
           "telephone": "03 22 61 21 10",
@@ -23499,14 +23089,15 @@
             "Commune d'implantation : Feuquières-en-Vimeu (80308)",
             "Intercommunalité : CC du Vimeu",
             "Gestionnaire : REGIE",
-            "Gestionnaire : PRIVE"
+            "Gestionnaire : PRIVE",
+            "Adresse déchèterie précisée via BAN"
           ],
           "idService": "decheterie-80308-feuquieres-en-vimeu"
         },
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie Métostock (CC du Vimeu)",
-          "adresse": "80210 Feuquières-en-Vimeu",
+          "adresse": "Chemin de Bibereau 80210 Feuquières-en-Vimeu",
           "implantationCommuneInsee": "80308",
           "implantationCommuneNom": "Feuquières-en-Vimeu",
           "telephone": "03 22 61 21 10",
@@ -23520,7 +23111,8 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Feuquières-en-Vimeu (80308)",
             "Intercommunalité : CC du Vimeu",
-            "Gestionnaire : PRIVE"
+            "Gestionnaire : PRIVE",
+            "Adresse déchèterie précisée via BAN"
           ],
           "idService": "decheterie-80308-metostock"
         },
@@ -24017,44 +23609,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "974 RUE D'AMIENS 80260 FLESSELLES",
-          "implantationCommuneInsee": "80316",
-          "implantationCommuneNom": "Flesselles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Flesselles (80316)",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900102"
-          ],
-          "idService": "sante-urgence-80316-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCM MAISON MEDICALE DE FLESSELLES",
-          "adresse": "619 RUE ST VAST 80260 FLESSELLES",
-          "implantationCommuneInsee": "80316",
-          "implantationCommuneNom": "Flesselles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Flesselles (80316)",
-            "Code NAF : 66.19A",
-            "SIRET : 50008188000014"
-          ],
-          "idService": "sante-urgence-80316-maison-medicale"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "HELENE BARDAINNE (FAMECHON) (HELENE FAMECHON BARDAINNE)",
           "adresse": "MAISON MEDICALE 619 RUE DE SAINT VAAST 80260 FLESSELLES",
           "implantationCommuneInsee": "80316",
@@ -24420,25 +23974,6 @@
             "Type de point de contact : Bureau de Poste"
           ],
           "idService": "la-poste-80318-bp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SOC GESTION MAISON MEDICALE FLIXECOURT",
-          "adresse": "CHE CHEMIN DE LA CATICHE 80420 FLIXECOURT",
-          "implantationCommuneInsee": "80318",
-          "implantationCommuneNom": "Flixecourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Flixecourt (80318)",
-            "Code NAF : 66.19A",
-            "SIRET : 44394619900017"
-          ],
-          "idService": "sante-urgence-80318-soc-gestion-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -25394,25 +24929,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80335"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "RUE DE LIHONS 80340 FOUCAUCOURT-EN-SANTERRE",
-          "implantationCommuneInsee": "80335",
-          "implantationCommuneNom": "Foucaucourt-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Foucaucourt-en-Santerre (80335)",
-            "Code NAF : 52.10B",
-            "SIRET : 30303893900110"
-          ],
-          "idService": "sante-urgence-80335-sana-terra"
         }
       ]
     },
@@ -29202,25 +28718,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE HALLENCOURT",
-          "adresse": "11 RUE ST LOUIS 80490 HALLENCOURT",
-          "implantationCommuneInsee": "80406",
-          "implantationCommuneNom": "Hallencourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hallencourt (80406)",
-            "Code NAF : 85.1C",
-            "SIRET : 34975988600014"
-          ],
-          "idService": "sante-urgence-80406-maison-medicale"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DESCHAMPS",
           "adresse": "53 RUE DE LA REPUBLIQUE 80490 HALLENCOURT",
           "implantationCommuneInsee": "80406",
@@ -30004,25 +29501,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "11 RUE DE QUESNEL 80134 HANGEST-EN-SANTERRE",
-          "implantationCommuneInsee": "80415",
-          "implantationCommuneNom": "Hangest-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hangest-en-Santerre (80415)",
-            "Code NAF : 66.19A",
-            "SIRET : 81422045500012"
-          ],
-          "idService": "sante-urgence-80415-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE BERTOUX FORESTIER",
           "adresse": "2 PLACE DE LA MAIRIE 80134 HANGEST-EN-SANTERRE",
           "implantationCommuneInsee": "80415",
@@ -30790,25 +30268,6 @@
             "Pivot : ccas"
           ],
           "idService": "service-public-80429-centre-communal-action-sociale-ccas"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "CHE DE MILLENCOURT 80300 HENENCOURT",
-          "implantationCommuneInsee": "80429",
-          "implantationCommuneNom": "Hénencourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hénencourt (80429)",
-            "Code NAF : 46.21Z",
-            "SIRET : 30303893900037"
-          ],
-          "idService": "sante-urgence-80429-sana-terra"
         }
       ]
     },
@@ -31797,25 +31256,6 @@
             "Type de point de contact : Agence postale communale"
           ],
           "idService": "poste-commune-80446"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE D HUPPY",
-          "adresse": "RUE DES JUIFS 80140 HUPPY",
-          "implantationCommuneInsee": "80446",
-          "implantationCommuneNom": "Huppy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Huppy (80446)",
-            "Code NAF : 84.10",
-            "SIRET : 32151378000015"
-          ],
-          "idService": "sante-urgence-80446-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -34902,25 +34342,6 @@
             "SIRET : 32885221500032"
           ],
           "idService": "sante-urgence-80484-michel-grynberg"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SISA PASSE CA PASSE",
-          "adresse": "RUE JEAN MOULIN 80430 LIOMER",
-          "implantationCommuneInsee": "80484",
-          "implantationCommuneNom": "Liomer",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Liomer (80484)",
-            "Code NAF : 70.22Z",
-            "SIRET : 83880800400017"
-          ],
-          "idService": "sante-urgence-80484-passe-ca-passe"
         }
       ]
     },
@@ -35344,29 +34765,6 @@
             "Type de point de contact : Point partenaire"
           ],
           "idService": "la-poste-80489-maison-presse-buraliste-lpp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE LONGUEAU",
-          "adresse": "10 RUE RAYMOND LEFEBVRE 80330 LONGUEAU",
-          "implantationCommuneInsee": "80489",
-          "implantationCommuneNom": "Longueau",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Longueau (80489)",
-            "Code NAF : 82.19Z",
-            "SIRET : 31328355800028",
-            "Code NAF : 74.8K",
-            "SIRET : 31328355800010"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80489-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -38613,25 +38011,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DU SAINT LANDON",
-          "adresse": "4 RUE DES DRAGONESSES 80540 MOLLIENS-DREUIL",
-          "implantationCommuneInsee": "80554",
-          "implantationCommuneNom": "Molliens-Dreuil",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Molliens-Dreuil (80554)",
-            "Code NAF : 66.19A",
-            "SIRET : 80222029300012"
-          ],
-          "idService": "sante-urgence-80554-maison-medicale-saint-landon"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "NATHALIE BAUDRY",
           "adresse": "MAISON MEDICALE DU SAINT LANDON 4 RUE DES DRAGONESSES 80540 MOLLIENS-DREUIL",
           "implantationCommuneInsee": "80554",
@@ -39982,25 +39361,6 @@
             "SIRET : 92020734700013"
           ],
           "idService": "sante-urgence-80570-margot-blassiau"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE MOREUIL",
-          "adresse": "23 RUE DU GENERAL LECLERC 80110 MOREUIL",
-          "implantationCommuneInsee": "80570",
-          "implantationCommuneNom": "Moreuil",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Moreuil (80570)",
-            "Code NAF : 82.19Z",
-            "SIRET : 31862134900022"
-          ],
-          "idService": "sante-urgence-80570-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -43499,25 +42859,6 @@
             "Type de point de contact : Point partenaire"
           ],
           "idService": "la-poste-80622-carrefour-contact-lpp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE PICQUIGNY",
-          "adresse": "49 PL DU GENERAL DE GAULLE 80310 PICQUIGNY",
-          "implantationCommuneInsee": "80622",
-          "implantationCommuneNom": "Picquigny",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Picquigny (80622)",
-            "Code NAF : 66.19A",
-            "SIRET : 30052123400025"
-          ],
-          "idService": "sante-urgence-80622-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -47371,25 +46712,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SANA TERRA",
-          "adresse": "22 B RUE DU 14 JUILLET 80170 ROSIERES-EN-SANTERRE",
-          "implantationCommuneInsee": "80680",
-          "implantationCommuneNom": "Rosières-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rosières-en-Santerre (80680)",
-            "Code NAF : 46.21Z",
-            "SIRET : 30303893900052"
-          ],
-          "idService": "sante-urgence-80680-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE C.DUFLOS",
           "adresse": "7 RUE JEAN JAURES 80170 ROSIERES-EN-SANTERRE",
           "implantationCommuneInsee": "80680",
@@ -47809,28 +47131,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SCM DE LA MAISON DE SANTE DU GRAND ROYE",
-          "adresse": "2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 66.19A",
-            "SIRET : 82934757400024",
-            "SIRET : 82934757400016"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80685-maison-sante-grand"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "THIERRY GARCIA",
           "adresse": "MAISON DE SANTE PLURIDISCIPLINAIRE 2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
           "implantationCommuneInsee": "80685",
@@ -47888,25 +47188,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80685-julien-pierson"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE ROYE",
-          "adresse": "5 BOULEVARD DU GENERAL LECLERC 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 82.19Z",
-            "SIRET : 33345455100016"
-          ],
-          "idService": "sante-urgence-80685-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -48108,25 +47389,6 @@
             "Type de point de contact : Agence postale communale"
           ],
           "idService": "poste-commune-80686"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCM DE LA MAISON DE SANTE DE RUBEMPRE",
-          "adresse": "15 RUE NOTRE-DAME 80260 RUBEMPRE",
-          "implantationCommuneInsee": "80686",
-          "implantationCommuneNom": "Rubempré",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rubempré (80686)",
-            "Code NAF : 66.19A",
-            "SIRET : 80837018300010"
-          ],
-          "idService": "sante-urgence-80686-maison-sante"
         },
         {
           "categorie": "Santé & urgences",
@@ -48450,63 +47712,6 @@
             "Gestionnaire : PRIVE"
           ],
           "idService": "decheterie-80688-rue"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DES CAUDRON",
-          "adresse": "33 AVENUE DES FRERES CAUDRON 80120 RUE",
-          "implantationCommuneInsee": "80688",
-          "implantationCommuneNom": "Rue",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rue (80688)",
-            "Code NAF : 66.19A",
-            "SIRET : 85409889400017"
-          ],
-          "idService": "sante-urgence-80688-maison-medicale-caudron"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCM RUENNE MAISON MEDICALE DE LA MAYE",
-          "adresse": "6 PLACE DU GENERAL DE GAULLE 80120 RUE",
-          "implantationCommuneInsee": "80688",
-          "implantationCommuneNom": "Rue",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rue (80688)",
-            "Code NAF : 66.19A",
-            "SIRET : 51939484500019"
-          ],
-          "idService": "sante-urgence-80688-nne-maison-medicale-maye"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCM MAISON MEDICALE DU MARQUENTERRE",
-          "adresse": "33 AV GASTON CAUDRON 80120 RUE",
-          "implantationCommuneInsee": "80688",
-          "implantationCommuneNom": "Rue",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rue (80688)",
-            "Code NAF : 82.19Z",
-            "SIRET : 38449461300019"
-          ],
-          "idService": "sante-urgence-80688-maison-medicale-marquenterre"
         },
         {
           "categorie": "Santé & urgences",
@@ -51224,25 +50429,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SYND COPROP MAISON MEDICALE",
-          "adresse": "142 B RUE JEAN CATELAS 80480 SALEUX",
-          "implantationCommuneInsee": "80724",
-          "implantationCommuneNom": "Saleux",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saleux (80724)",
-            "Code NAF : 81.10Z",
-            "SIRET : 33380161100018"
-          ],
-          "idService": "sante-urgence-80724-synd-coprop-maison-medicale"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "FRANCOIS POIRIER",
           "adresse": "MAISON MEDICALE 142 B RUE JEAN CATELAS 80480 SALEUX",
           "implantationCommuneInsee": "80724",
@@ -53489,25 +52675,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON DE SANTE PLURIPROFESSIONNELLE DE L'AVRE",
-          "adresse": "104 RUE MARCEL THOMAS 80500 TROIS-RIVIERES",
-          "implantationCommuneInsee": "80625",
-          "implantationCommuneNom": "Trois-Rivières",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Trois-Rivières (80625)",
-            "Code NAF : 82.11Z",
-            "SIRET : 83832027300017"
-          ],
-          "idService": "sante-urgence-80625-maison-sante-pluriprofessionnelle-avre"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PEDICURE PODOLOGUE AMBRE DESSAINT",
           "adresse": "MAISON DE SANTE 104 RUE MARCEL THOMAS 80500 TROIS-RIVIERES",
           "implantationCommuneInsee": "80625",
@@ -55089,28 +54256,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE VILLERS BOCAGE",
-          "adresse": "1 T RUE NEUVE 80260 VILLERS-BOCAGE",
-          "implantationCommuneInsee": "80798",
-          "implantationCommuneNom": "Villers-Bocage",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Villers-Bocage (80798)",
-            "Code NAF : 82.19Z",
-            "SIRET : 38390783900021",
-            "SIRET : 38390783900013"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80798-maison-medicale"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SISA DU BOCAGE",
           "adresse": "1 T RUE NEUVE 80260 VILLERS-BOCAGE",
           "implantationCommuneInsee": "80798",
@@ -56477,7 +55622,7 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "LA MAISON DE SANTE",
+          "nom": "MAISON DE SANTE",
           "adresse": "PLACE EDGARD GODARD 80300 WARLOY-BAILLON",
           "implantationCommuneInsee": "80820",
           "implantationCommuneNom": "Warloy-Baillon",
@@ -56489,8 +55634,6 @@
           "preuves": [
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Warloy-Baillon (80820)",
-            "Code NAF : 82.19Z",
-            "SIRET : 79112167600013",
             "Code NAF : 86.90E",
             "SIRET : 52760824400036",
             "SIRET : 50907322700043"
