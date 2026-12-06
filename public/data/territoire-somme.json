@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T01:17:38.785Z",
+  "updatedAt": "2026-12-06T04:58:40.893Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -137,6 +137,17 @@
           ]
         },
         {
+          "categorie": "Mairie & démarches",
+          "nom": "Mairie - Abbeville",
+          "adresse": "1 place Max-Lejeune 80100 Abbeville",
+          "telephone": "03 22 25 43 43",
+          "siteWeb": "https://www.abbeville.fr/",
+          "horaires": [
+            "Lundi au Jeudi : 08h30 - 12h00 / 13h30 - 18h00",
+            "Vendredi : 08h30 - 12h00 / 13h30 - 17h30"
+          ]
+        },
+        {
           "categorie": "Service public",
           "nom": "Parc naturel régional - Baie de Somme - Picardie maritime",
           "adresse": "Place de la gare - Garopôle Maison du parc 80100 Abbeville",
@@ -151,17 +162,6 @@
           "siteWeb": "https://cio.ac-amiens.fr/abbeville-24.html",
           "horaires": [
             "Lundi au Vendredi : 08h30 - 12h00 / 13h30 - 17h00"
-          ]
-        },
-        {
-          "categorie": "Mairie & démarches",
-          "nom": "Mairie - Abbeville",
-          "adresse": "1 place Max-Lejeune 80100 Abbeville",
-          "telephone": "03 22 25 43 43",
-          "siteWeb": "https://www.abbeville.fr/",
-          "horaires": [
-            "Lundi au Jeudi : 08h30 - 12h00 / 13h30 - 18h00",
-            "Vendredi : 08h30 - 12h00 / 13h30 - 17h30"
           ]
         },
         {
@@ -224,13 +224,6 @@
           "siteWeb": "https://www.impots.gouv.fr/accueil"
         },
         {
-          "categorie": "Gendarmerie & police",
-          "nom": "Gendarmerie - Peloton d'autoroute - Abbeville",
-          "adresse": "Rue du 128ème Régiment d'Infanterie Caserne du Champ-de-Mars 80100 Abbeville",
-          "telephone": "03 22 31 57 17",
-          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
-        },
-        {
           "categorie": "Service public",
           "nom": "Sous-préfecture - Abbeville",
           "adresse": "19 rue des Minimes 80100 Abbeville",
@@ -242,6 +235,13 @@
             "Mercredi : 08h30 - 11h45 / 13h30 - 16h30",
             "Jeudi : 13h30 - 16h30"
           ]
+        },
+        {
+          "categorie": "Gendarmerie & police",
+          "nom": "Gendarmerie - Peloton d'autoroute - Abbeville",
+          "adresse": "Rue du 128ème Régiment d'Infanterie Caserne du Champ-de-Mars 80100 Abbeville",
+          "telephone": "03 22 31 57 17",
+          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         },
         {
           "categorie": "Service public",
@@ -2453,13 +2453,6 @@
       "marches": [],
       "services": [
         {
-          "categorie": "Service public",
-          "nom": "Centre communal d'action sociale (CCAS) - Behen",
-          "adresse": "1 Rue des Buttes 80870 Béhen",
-          "telephone": "03 22 31 61 72",
-          "siteWeb": ""
-        },
-        {
           "categorie": "Mairie & démarches",
           "nom": "Mairie - Béhen",
           "adresse": "1 rue des Buttes 80870 Béhen",
@@ -2470,6 +2463,13 @@
             "Jeudi : 11h00 - 12h00",
             "Vendredi : 11h00 - 12h00 / 14h00 - 18h30"
           ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Centre communal d'action sociale (CCAS) - Behen",
+          "adresse": "1 Rue des Buttes 80870 Béhen",
+          "telephone": "03 22 31 61 72",
+          "siteWeb": ""
         }
       ]
     },
@@ -5861,13 +5861,6 @@
           "siteWeb": "https://www.mairie-corbie.fr/ccas/"
         },
         {
-          "categorie": "Gendarmerie & police",
-          "nom": "Brigade de gendarmerie - Corbie",
-          "adresse": "86 rue Gambetta 80800 Corbie",
-          "telephone": "03 22 96 31 17",
-          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
-        },
-        {
           "categorie": "Service public",
           "nom": "Communauté de communes - Val de Somme",
           "adresse": "84 rue des herboristes 80800 Corbie",
@@ -5876,6 +5869,13 @@
           "horaires": [
             "Lundi au Vendredi : 08h30 - 12h00 / 14h00 - 17h00"
           ]
+        },
+        {
+          "categorie": "Gendarmerie & police",
+          "nom": "Brigade de gendarmerie - Corbie",
+          "adresse": "86 rue Gambetta 80800 Corbie",
+          "telephone": "03 22 96 31 17",
+          "siteWeb": "https://www.gendarmerie.interieur.gouv.fr"
         },
         {
           "categorie": "France Services",
@@ -18253,13 +18253,6 @@
         },
         {
           "categorie": "Service public",
-          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Roye",
-          "adresse": "12 boulevard des Glycines 80700 Roye",
-          "telephone": "03 22 87 23 82",
-          "siteWeb": "https://www.mlcp.org/"
-        },
-        {
-          "categorie": "Service public",
           "nom": "Point information jeunesse - Roye",
           "adresse": "rue de Verdun 80700 Roye",
           "telephone": "06 67 76 44 70",
@@ -18267,6 +18260,13 @@
           "horaires": [
             "Lundi au Vendredi : 10h00 - 12h00 / 13h30 - 18h00"
           ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Roye",
+          "adresse": "12 boulevard des Glycines 80700 Roye",
+          "telephone": "03 22 87 23 82",
+          "siteWeb": "https://www.mlcp.org/"
         },
         {
           "categorie": "Mairie & démarches",
