@@ -356,6 +356,76 @@ async function fetchServicesPublics80(communesBase = []) {
   return servicesByInsee;
 }
 
+/**
+ * Récupère les déchèteries actives de la Somme (80) depuis la base officielle ADEME SINOE
+ */
+async function fetchDecheteriesSinoe80(communesBase = []) {
+  const decheteriesByInsee = new Map();
+  let count = 0;
+
+  try {
+    const url =
+      "https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-actives/lines?size=200&q=80&q_fields=C_DEPT";
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) {
+      console.warn(`ADEME SINOE HTTP ${res.status}`);
+      return decheteriesByInsee;
+    }
+
+    const json = await res.json();
+    const lines = json.results || [];
+
+    for (const row of lines) {
+      if (String(row.C_DEPT || "").trim() !== "80") continue;
+
+      const nomInstallation = String(row.N_SERVICE || row.NOM_INST || "").trim();
+      const communeNomRaw = String(row.L_COMMUNE || "").trim();
+      const cp = String(row.C_POSTAL || "").trim();
+      const adresseVoie = String(row.L_ADRESSE || "").trim();
+      const maitreOuvrage = String(row.N_MOA || "").trim();
+
+      // Recherche de la commune d'implantation dans le référentiel 80
+      const normCommune = normalizeKeyPart(communeNomRaw);
+      let targetCommune =
+        communesBase.find((c) => normalizeKeyPart(c.nom) === normCommune) ||
+        communesBase.find((c) => c.codePostal === cp && normCommune && normalizeKeyPart(c.nom).includes(normCommune)) ||
+        communesBase.find((c) => c.codePostal === cp);
+
+      if (!targetCommune) continue;
+
+      const labelNom = nomInstallation
+        ? maitreOuvrage && !nomInstallation.toLowerCase().includes(maitreOuvrage.toLowerCase())
+          ? `${nomInstallation} (${maitreOuvrage})`
+          : nomInstallation
+        : `Déchèterie de ${targetCommune.nom}${maitreOuvrage ? ` (${maitreOuvrage})` : ""}`;
+
+      const adresseComplete = [adresseVoie, cp || targetCommune.codePostal, targetCommune.nom]
+        .filter(Boolean)
+        .join(" ");
+
+      const item = {
+        categorie: "Déchèterie",
+        nom: labelNom,
+        adresse: adresseComplete,
+        telephone: formatPhoneFr(row.TEL || row.TELEPHONE || ""),
+        siteWeb: extractSiteWeb(row.SITE_WEB || row.URL || ""),
+      };
+
+      if (!decheteriesByInsee.has(targetCommune.code)) {
+        decheteriesByInsee.set(targetCommune.code, []);
+      }
+      decheteriesByInsee.get(targetCommune.code).push(item);
+      count++;
+    }
+
+    console.log(`ADEME SINOE : ${count} déchèteries rattachées dans la Somme (80).`);
+  } catch (err) {
+    console.warn("Erreur lors de la récupération ADEME SINOE :", err.message);
+  }
+
+  return decheteriesByInsee;
+}
+
 async function main() {
   console.log("Mise à jour des données territoriales de la Somme (80)...");
   const [rawCommunes, existingByInsee] = await Promise.all([
@@ -379,12 +449,19 @@ async function main() {
     };
   });
 
-  const servicesByInsee = await fetchServicesPublics80(communesBase);
+  const [servicesByInsee, decheteriesByInsee] = await Promise.all([
+    fetchServicesPublics80(communesBase),
+    fetchDecheteriesSinoe80(communesBase),
+  ]);
 
   const communes = communesBase
     .map((c) => {
       const prevServices = existingByInsee.get(c.code) || [];
-      const mergedRaw = [...(servicesByInsee.get(c.code) || []), ...prevServices];
+      const mergedRaw = [
+        ...(decheteriesByInsee.get(c.code) || []),
+        ...(servicesByInsee.get(c.code) || []),
+        ...prevServices,
+      ];
 
       const cleanedServices = cleanServicesList(mergedRaw, 40);
 
