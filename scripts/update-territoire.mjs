@@ -6,6 +6,9 @@ const DEFAULT_DEPT_CODE =
 const MAX_SERVICES_PER_COMMUNE = Number(
   process.env.MAX_SERVICES_PER_COMMUNE || 80
 );
+const EXPECTED_COMMUNES_BY_DEPT = {
+  "80": 771,
+};
 
 function getOutputPath(deptCode) {
   if (deptCode === "80") {
@@ -23,6 +26,7 @@ function cleanText(val) {
   return String(val ?? "")
     .replace(/\u00a0/g, " ")
     .replace(/\s+/g, " ")
+    .replace(/\bplace d l'Église\b/gi, "place de l'Église")
     .trim();
 }
 
@@ -209,15 +213,21 @@ function extractHoraires(raw) {
   return Array.from(new Set(lines)).slice(0, 12);
 }
 
+function normalizeUrlCandidate(val) {
+  const s = cleanText(val);
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(s)) return `https://${s}`;
+  return "";
+}
+
 function extractSiteWeb(raw) {
   if (!raw) return "";
   if (typeof raw === "string") {
-    const trimmed = raw.trim();
-    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-      return trimmed;
-    }
+    const direct = normalizeUrlCandidate(raw);
+    if (direct) return direct;
     try {
-      return extractSiteWeb(JSON.parse(trimmed));
+      return extractSiteWeb(JSON.parse(raw));
     } catch {
       return "";
     }
@@ -229,9 +239,13 @@ function extractSiteWeb(raw) {
     }
     return "";
   }
-  if (typeof raw === "object" && typeof raw.valeur === "string") {
-    const val = raw.valeur.trim();
-    return val.startsWith("http://") || val.startsWith("https://") ? val : "";
+  if (typeof raw === "object") {
+    for (const key of ["valeur", "url", "lien", "site", "href"]) {
+      if (typeof raw[key] === "string") {
+        const candidate = normalizeUrlCandidate(raw[key]);
+        if (candidate) return candidate;
+      }
+    }
   }
   return "";
 }
@@ -285,7 +299,11 @@ async function fetchCommunesByDepartement(deptCode) {
   const res = await fetchWithRetry(url, {
     label: `API Géo (communes ${deptCode})`,
   });
-  return res.json();
+  const data = await res.json();
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error(`API Géo : aucune commune reçue pour le département ${deptCode}`);
+  }
+  return data;
 }
 
 /**
@@ -358,7 +376,7 @@ async function fetchGroupementsEtCompetences(deptCode) {
 /**
  * 3. API Annuaire Service-Public + compétence géographique des services locaux
  */
-function extractInseeCompetenceFromServicePublic(record, communesBase) {
+function extractInseeCompetenceFromServicePublic(record, validDeptCodes) {
   const inseeSet = new Set();
 
   if (record.code_insee_commune) {
@@ -399,18 +417,45 @@ function extractInseeCompetenceFromServicePublic(record, communesBase) {
     }
   }
 
-  const validDeptCodes = new Set(communesBase.map((c) => c.code));
   return Array.from(inseeSet).filter((code) => validDeptCodes.has(code));
+}
+
+function formatServicePublicAddress(rawAdresse) {
+  if (!rawAdresse) return "";
+  try {
+    const adresses =
+      typeof rawAdresse === "string" ? JSON.parse(rawAdresse) : rawAdresse;
+    const a = Array.isArray(adresses) ? adresses[0] : adresses;
+    if (!a || typeof a !== "object") return "";
+    const voie = cleanText(
+      a.voie ?? a.nom_voie ?? [a.type_voie, a.libelle_voie].filter(Boolean).join(" ")
+    );
+    return cleanText(
+      [
+        a.numero_voie,
+        voie,
+        a.complement1,
+        a.lieu_dit,
+        a.code_postal,
+        a.nom_commune,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    );
+  } catch {
+    return "";
+  }
 }
 
 async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
   const byInsee = new Map();
+  const validDeptCodes = new Set(communesBase.map((c) => c.code));
   const limit = 100;
   let offset = 0;
   let total = Infinity;
   let pages = 0;
 
-  while (offset < total && pages < 100) {
+  while (offset < total && pages < 200) {
     pages += 1;
     const where = encodeURIComponent(
       `startswith(code_insee_commune, "${deptCode}")`
@@ -434,22 +479,8 @@ async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
     if (records.length === 0) break;
 
     for (const r of records) {
-      let adresseTexte = "";
+      const adresseTexte = formatServicePublicAddress(r.adresse);
       const communeImplantationInsee = cleanText(r.code_insee_commune);
-      try {
-        const adresses =
-          typeof r.adresse === "string" ? JSON.parse(r.adresse) : r.adresse;
-        const a = Array.isArray(adresses) ? adresses[0] : null;
-        if (a) {
-          adresseTexte = cleanText(
-            [a.numero_voie, a.complement1, a.code_postal, a.nom_commune]
-              .filter(Boolean)
-              .join(" ")
-          );
-        }
-      } catch {
-        adresseTexte = "";
-      }
 
       let telephone = "";
       try {
@@ -481,7 +512,7 @@ async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
 
       const targetInsees = extractInseeCompetenceFromServicePublic(
         r,
-        communesBase
+        validDeptCodes
       );
       const categorie = normalizeServiceCategory(pivotType, r.nom);
       const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
@@ -653,7 +684,7 @@ async function fetchSinoeDecheteries(
     try {
       const pageSize = 500;
       const collected = [];
-      for (let page = 1; page <= 20; page++) {
+      for (let page = 1; page <= 40; page++) {
         const url = `https://data.ademe.fr/data-fair/api/v1/datasets/${encodeURIComponent(
           datasetId
         )}/lines?size=${pageSize}&page=${page}`;
@@ -797,6 +828,7 @@ async function fetchSinoeDecheteries(
  */
 async function fetchInseeBpeEquipements(deptCode, communesBase) {
   const byInsee = new Map();
+  const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
 
   try {
     const searchRes = await fetchWithRetry(
@@ -822,44 +854,53 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
       return byInsee;
     }
 
-    const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
-      tabularResource.id
-    )}/data/?DEP__exact=${encodeURIComponent(deptCode)}&page_size=200`;
-    const res = await fetchWithRetry(url, {
-      retries: 2,
-      timeoutMs: 15000,
-      label: `INSEE BPE (${deptCode})`,
-    });
-    const json = await res.json();
+    const pageSize = 500;
+    for (let page = 1; page <= 25; page++) {
+      const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+        tabularResource.id
+      )}/data/?DEP__exact=${encodeURIComponent(
+        deptCode
+      )}&page_size=${pageSize}&page=${page}`;
+      const res = await fetchWithRetry(url, {
+        retries: 2,
+        timeoutMs: 15000,
+        label: `INSEE BPE (${deptCode}, page=${page})`,
+      });
+      const json = await res.json();
+      const rows = json.data || [];
+      if (rows.length === 0) break;
 
-    for (const row of json.data || []) {
-      const insee = cleanText(row.DEPCOM || row.CODGEO || row.COM || "");
-      const commune = communesBase.find((c) => c.code === insee);
-      if (!commune) continue;
+      for (const row of rows) {
+        const insee = cleanText(row.DEPCOM || row.CODGEO || row.COM || "");
+        const commune = communesByCode.get(insee);
+        if (!commune) continue;
 
-      const typeEq = cleanText(
-        row.TYPEQU || row.LIB_TYPEQU || row.LIBELLE || ""
-      );
-      const nomEq =
-        cleanText(row.NOM || row.LIBELLE || typeEq || "") ||
-        "Équipement public";
-      const cat = normalizeServiceCategory(typeEq, nomEq);
+        const typeEq = cleanText(
+          row.TYPEQU || row.LIB_TYPEQU || row.LIBELLE || ""
+        );
+        const nomEq =
+          cleanText(row.NOM || row.LIBELLE || typeEq || "") ||
+          "Équipement public";
+        const cat = normalizeServiceCategory(typeEq, nomEq);
 
-      if (cat === "Service public") continue;
+        if (cat === "Service public") continue;
 
-      const item = {
-        categorie: cat,
-        nom: nomEq,
-        adresse: `${commune.codePostal} ${commune.nom}`,
-        telephone: "",
-        siteWeb: "",
-        rattachement: "confirme",
-        motifRattachement: "Équipement référencé sur la commune (INSEE BPE)",
-        source: "INSEE BPE",
-      };
+        const item = {
+          categorie: cat,
+          nom: nomEq,
+          adresse: `${commune.codePostal} ${commune.nom}`,
+          telephone: "",
+          siteWeb: "",
+          rattachement: "confirme",
+          motifRattachement: "Équipement référencé sur la commune (INSEE BPE)",
+          source: "INSEE BPE",
+        };
 
-      if (!byInsee.has(insee)) byInsee.set(insee, []);
-      byInsee.get(insee).push(item);
+        if (!byInsee.has(insee)) byInsee.set(insee, []);
+        byInsee.get(insee).push(item);
+      }
+
+      if (rows.length < pageSize) break;
     }
   } catch (err) {
     console.warn(`INSEE BPE (${deptCode}) : ${err.message}`);
@@ -894,17 +935,44 @@ function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
 }
 
 async function writeJsonAtomic(targetPath, payload) {
-  const serialized = JSON.stringify(payload);
-  // Vérification de validité JSON avant toute écriture disque
-  const check = JSON.parse(serialized);
-  if (!Array.isArray(check.communes) || check.communes.length === 0) {
+  const serialized = JSON.stringify(payload, null, 2) + "\n";
+
+  // 1. Vérification en mémoire avant écriture
+  const memCheck = JSON.parse(serialized);
+  if (!Array.isArray(memCheck.communes) || memCheck.communes.length === 0) {
     throw new Error("Payload JSON invalide : tableau 'communes' vide.");
   }
 
   await fs.mkdir(path.dirname(targetPath), { recursive: true });
   const tempPath = `${targetPath}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(tempPath, serialized, "utf-8");
-  await fs.rename(tempPath, targetPath);
+
+  try {
+    await fs.writeFile(tempPath, serialized, "utf-8");
+
+    // 2. Relecture complète du fichier temporaire pour vérifier qu'il n'est pas coupé
+    const tmpContent = await fs.readFile(tempPath, "utf-8");
+    const tmpParsed = JSON.parse(tmpContent);
+    if (
+      !Array.isArray(tmpParsed.communes) ||
+      tmpParsed.communes.length !== memCheck.communes.length
+    ) {
+      throw new Error("Échec de vérification d'intégrité sur le fichier temporaire.");
+    }
+
+    // 3. Remplacement atomique
+    await fs.rename(tempPath, targetPath);
+
+    // 4. Relecture finale sur le fichier cible
+    const finalContent = await fs.readFile(targetPath, "utf-8");
+    const finalParsed = JSON.parse(finalContent);
+    const lastCommune = finalParsed.communes[finalParsed.communes.length - 1];
+    console.log(
+      `Validation OK : ${finalParsed.communes.length} communes, dernière commune = "${lastCommune.nom}" (${lastCommune.codePostal}).`
+    );
+  } catch (err) {
+    await fs.unlink(tempPath).catch(() => {});
+    throw err;
+  }
 }
 
 async function main() {
@@ -1006,6 +1074,13 @@ async function main() {
       };
     })
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+
+  const expectedCount = EXPECTED_COMMUNES_BY_DEPT[deptCode];
+  if (expectedCount && communes.length !== expectedCount) {
+    console.warn(
+      `Attention : ${communes.length} communes générées pour le département ${deptCode} (attendu : ${expectedCount}).`
+    );
+  }
 
   const payload = {
     updatedAt: new Date().toISOString(),
