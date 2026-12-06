@@ -102,6 +102,15 @@ function normalizeSearch(str: string): string {
     .trim();
 }
 
+function normalizeCategoryKey(cat: string): string {
+  const norm = normalizeSearch(cat);
+  if (!norm) return "";
+  if (norm.includes("decheter") || norm.includes("recycl")) {
+    return "decheterie";
+  }
+  return norm.replace(/s\b/g, "");
+}
+
 function expandTokenWithSynonyms(token: string): string[] {
   const clean = normalizeSearch(token);
   if (!clean) return [];
@@ -160,6 +169,32 @@ function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): num
 function formatDistance(km: number): string {
   if (km < 1) return "< 1 km";
   return `${km.toFixed(1).replace(".", ",")} km`;
+}
+
+function dedupeNearbyServices(items: NearbyServiceItem[]): NearbyServiceItem[] {
+  const seenExact = new Set<string>();
+  const seenDecheterieName = new Set<string>();
+  const out: NearbyServiceItem[] = [];
+
+  for (const item of items) {
+    const catKey = normalizeCategoryKey(item.categorie);
+    const nomKey = normalizeSearch(item.nom);
+    const addrKey = normalizeSearch(item.adresse);
+
+    const exactKey = `${catKey}|${nomKey}|${addrKey}`;
+    if (seenExact.has(exactKey)) continue;
+
+    if (catKey === "decheterie") {
+      const dechKey = `${catKey}|${nomKey}`;
+      if (seenDecheterieName.has(dechKey)) continue;
+      seenDecheterieName.add(dechKey);
+    }
+
+    seenExact.add(exactKey);
+    out.push(item);
+  }
+
+  return out;
 }
 
 function normalizeExternalUrl(raw?: string): string | null {
@@ -356,8 +391,10 @@ export default function TerritoireSommePage() {
   }, [data, communeQuery]);
 
   const matchesServiceFilters = (srv: ServiceItem) => {
-    if (selectedCategory !== "ALL" && srv.categorie !== selectedCategory) {
-      return false;
+    if (selectedCategory !== "ALL") {
+      if (normalizeCategoryKey(srv.categorie) !== normalizeCategoryKey(selectedCategory)) {
+        return false;
+      }
     }
     if (serviceQuery.trim().length > 0) {
       const haystack = normalizeSearch(`${srv.categorie} ${srv.nom} ${srv.adresse}`);
@@ -387,7 +424,7 @@ export default function TerritoireSommePage() {
         });
       }
     }
-    return matches.slice(0, 30);
+    return dedupeNearbyServices(matches).slice(0, 30);
   }, [data, commune, selectedCategory, serviceQuery]);
 
   const {
@@ -395,6 +432,7 @@ export default function TerritoireSommePage() {
     epciOrNearbyServices,
     nearestFallbackServices,
     isStrictEpciDecheterieMode,
+    hasEpciDecheterie,
   } = useMemo(() => {
     if (!data || !commune) {
       return {
@@ -402,6 +440,7 @@ export default function TerritoireSommePage() {
         epciOrNearbyServices: [],
         nearestFallbackServices: [],
         isStrictEpciDecheterieMode: false,
+        hasEpciDecheterie: false,
       };
     }
 
@@ -439,31 +478,34 @@ export default function TerritoireSommePage() {
       return a.nom.localeCompare(b.nom, "fr");
     });
 
-    const local = allWithDistance.filter((s) => s.isSameCommune);
-    const epciMatches = allWithDistance.filter((s) => !s.isSameCommune && s.isSameEpci);
+    const dedupedAll = dedupeNearbyServices(allWithDistance);
+    const local = dedupedAll.filter((s) => s.isSameCommune);
+    const epciMatches = dedupedAll.filter((s) => !s.isSameCommune && s.isSameEpci);
 
     const isDecheterieQuery =
-      selectedCategory === "Déchèterie" || normalizeSearch(serviceQuery).includes("decheter");
+      normalizeCategoryKey(selectedCategory) === "decheterie" ||
+      normalizeSearch(serviceQuery).includes("decheter");
 
-    const hasEpciDecheterie =
+    const epciHasDecheterie =
       isDecheterieQuery && (local.length > 0 || epciMatches.length > 0);
 
-    const nearby = hasEpciDecheterie
+    const nearby = epciHasDecheterie
       ? epciMatches
       : radiusKm > 0
-      ? allWithDistance
+      ? dedupedAll
           .filter((s) => !s.isSameCommune && (s.isSameEpci || s.distanceKm <= radiusKm))
           .slice(0, 30)
       : [];
 
     const fallback =
-      local.length === 0 && nearby.length === 0 ? allWithDistance.slice(0, 4) : [];
+      local.length === 0 && nearby.length === 0 ? dedupedAll.slice(0, 4) : [];
 
     return {
       localServices: local,
       epciOrNearbyServices: nearby,
       nearestFallbackServices: fallback,
-      isStrictEpciDecheterieMode: hasEpciDecheterie,
+      isStrictEpciDecheterieMode: epciHasDecheterie,
+      hasEpciDecheterie: epciHasDecheterie,
     };
   }, [data, commune, selectedCategory, serviceQuery, radiusKm]);
 
@@ -768,7 +810,7 @@ export default function TerritoireSommePage() {
 
                   <div className="flex flex-wrap gap-1.5">
                     {QUICK_CATEGORIES.map((cat) => {
-                      const active = selectedCategory === cat.id;
+                      const active = normalizeCategoryKey(selectedCategory) === normalizeCategoryKey(cat.id);
                       return (
                         <button
                           key={cat.id}
@@ -871,7 +913,7 @@ export default function TerritoireSommePage() {
                     <p className="text-xs text-slate-200/90 bg-[#091524]/35 rounded-2xl px-4 py-3 border border-white/10">
                       Aucun service correspondant directement sur la commune de {commune.nom}.
                       {(radiusKm > 0 || isStrictEpciDecheterieMode) &&
-                        " Consultez les services de votre intercommunalité ci-dessous."}
+                        " Consultez les services de votre intercommunalité ou des environs ci-dessous."}
                     </p>
                   )}
                 </article>
@@ -885,19 +927,19 @@ export default function TerritoireSommePage() {
                         </div>
                         <div>
                           <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
-                            {isStrictEpciDecheterieMode
+                            {hasEpciDecheterie
                               ? `Rattachement intercommunal • ${commune.epciNom || "Votre EPCI"}`
                               : `${commune.epciNom ? `${commune.epciNom} • ` : ""}Rayon de ${radiusKm} km`}
                           </p>
                           <h2 className="text-lg sm:text-xl font-black text-white">
-                            {isStrictEpciDecheterieMode
+                            {hasEpciDecheterie
                               ? `Déchèterie(s) dont dépend ${commune.nom}`
                               : `Services rattachés & à proximité de ${commune.nom}`}
                           </h2>
                         </div>
                       </div>
                       <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
-                        {isStrictEpciDecheterieMode ? "Compétence EPCI" : "Priorité intercommunalité"}
+                        {hasEpciDecheterie ? "Compétence EPCI" : "Priorité intercommunalité"}
                       </span>
                     </div>
 
