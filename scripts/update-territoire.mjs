@@ -10,6 +10,7 @@ const ALLOW_INCOMPLETE_WRITE = process.env.FORCE_INCOMPLETE_WRITE === "1";
 const EXPECTED_COMMUNES_BY_DEPT = {
   "80": 771,
 };
+const VERIFIED_DATE = new Date().toISOString().slice(0, 10);
 
 function getOutputPath(deptCode) {
   if (deptCode === "80") {
@@ -773,6 +774,10 @@ async function fetchServicesPublics(deptCode, communesBase) {
         motifRattachement:
           "Établissement implanté sur la commune (Annuaire Service-Public)",
         source: "Annuaire Service-Public",
+        urlSource:
+          "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/",
+        dateVerification: VERIFIED_DATE,
+        fiabilite: "officielle",
         preuves: [
           "Source : Annuaire Service-Public",
           `Code INSEE d'implantation : ${implantationInsee}`,
@@ -881,6 +886,9 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
           motifRattachement:
             "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           source: "Open Data La Poste",
+          urlSource: "https://data.laposte.fr/",
+          dateVerification: VERIFIED_DATE,
+          fiabilite: "officielle",
           preuves: [
             "Source : Open Data La Poste (laposte-poincont)",
             `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
@@ -1026,6 +1034,10 @@ async function fetchBasilicCulture(deptCode, communesBase, epcisCatalog) {
           motifRattachement:
             "Lieu ou équipement culturel physiquement implanté sur la commune (Ministère de la Culture - Basilic)",
           source: "Ministère de la Culture (Basilic)",
+          urlSource:
+            "https://www.data.gouv.fr/datasets/base-des-lieux-et-equipements-culturels-basilic/",
+          dateVerification: VERIFIED_DATE,
+          fiabilite: "officielle",
           preuves: [
             `Source : Base Basilic (ressource ${tabularResource.id})`,
             `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
@@ -1224,6 +1236,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
 
   let allLines = [];
   let usedSourceLabel = "";
+  let usedSourceUrl = "https://data.ademe.fr/";
 
   for (const datasetId of ademeDatasets) {
     try {
@@ -1248,6 +1261,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
       if (collected.length > 0) {
         allLines = collected;
         usedSourceLabel = `ADEME SINOE (${datasetId})`;
+        usedSourceUrl = `https://data.ademe.fr/datasets/${datasetId}`;
         console.log(
           `ADEME SINOE : jeu '${datasetId}' chargé (${allLines.length} lignes).`
         );
@@ -1293,6 +1307,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
         if (collected.length > 0) {
           allLines = collected;
           usedSourceLabel = `data.gouv.fr - ${resInfo.title} (${resInfo.id})`;
+          usedSourceUrl = "https://www.data.gouv.fr/";
           console.log(
             `Déchèteries data.gouv.fr (${resInfo.id}) : ${allLines.length} lignes chargées.`
           );
@@ -1385,6 +1400,9 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
         motifRattachement:
           "Établissement physiquement implanté sur la commune (ADEME SINOE)",
         source: "ADEME SINOE",
+        urlSource: usedSourceUrl,
+        dateVerification: VERIFIED_DATE,
+        fiabilite: "officielle",
         preuves: [
           `Source : ${usedSourceLabel}`,
           `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
@@ -1428,6 +1446,9 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
           ? `Gestion ou maîtrise d'ouvrage rattachée à ${epciGestion.nom} (ADEME SINOE)`
           : "Rattachement intercommunal partiel (ADEME SINOE)",
         source: "ADEME SINOE",
+        urlSource: usedSourceUrl,
+        dateVerification: VERIFIED_DATE,
+        fiabilite: "officielle",
         preuves: [
           `Source : ${usedSourceLabel}`,
           `EPCI : ${epciGestion.nom} (${epciGestion.code})`,
@@ -1557,6 +1578,9 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
           motifRattachement:
             "Équipement de proximité référencé sur la commune (INSEE BPE)",
           source: "INSEE BPE",
+          urlSource: "https://www.data.gouv.fr/",
+          dateVerification: VERIFIED_DATE,
+          fiabilite: "officielle",
           preuves: [
             `Source : INSEE BPE (ressource ${tabularResource.id})`,
             `Commune d'implantation (DEPCOM) : ${commune.nom} (${commune.code})`,
@@ -1748,6 +1772,9 @@ out center tags;
       motifRattachement:
         "Équipement géolocalisé sur la commune (OpenStreetMap)",
       source: "OpenStreetMap",
+      urlSource: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+      dateVerification: VERIFIED_DATE,
+      fiabilite: "complementaire",
       preuves: [
         `Source : OpenStreetMap (${el.type}/${el.id})`,
         `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
@@ -2024,6 +2051,9 @@ async function main() {
                 motifRattachement:
                   "Commune officielle référencée dans l'API Géo (implantation par défaut en l'absence d'autre source)",
                 source: "API Géo",
+                urlSource: `https://geo.api.gouv.fr/communes/${c.code}`,
+                dateVerification: VERIFIED_DATE,
+                fiabilite: "officielle",
                 preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
               },
             ];
