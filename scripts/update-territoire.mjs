@@ -4,7 +4,7 @@ import path from "node:path";
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
 const MAX_SERVICES_PER_COMMUNE = Number(
-  process.env.MAX_SERVICES_PER_COMMUNE || 120
+  process.env.MAX_SERVICES_PER_COMMUNE || 150
 );
 const ALLOW_INCOMPLETE_WRITE = process.env.FORCE_INCOMPLETE_WRITE === "1";
 const EXPECTED_COMMUNES_BY_DEPT = {
@@ -114,6 +114,8 @@ function normalizeServiceCategory(pivot, nom = "") {
     p.includes("hopital") ||
     p.includes("clinique") ||
     p.includes("sante") ||
+    p.includes("sisa") ||
+    p.includes("msp") ||
     p.includes("urgence") ||
     p.includes("medical") ||
     p.includes("medecin") ||
@@ -196,7 +198,7 @@ function getDedupeSignature(srv) {
 
   const cleanNom = nomNorm
     .replace(commNorm, "")
-    .replace(/\b(de|du|des|d|l|le|la|les)\b/g, "")
+    .replace(/\b(de|du|des|d|l|le|la|les|sisa|selarl|scm|scp)\b/g, "")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -215,6 +217,7 @@ function scoreServiceCompleteness(srv) {
 
   if (sourceNorm.includes("service public")) score += 40;
   else if (sourceNorm.includes("la poste")) score += 38;
+  else if (sourceNorm.includes("sinoe")) score += 36;
   else if (sourceNorm.includes("recherche entreprises")) score += 34;
   else if (sourceNorm.includes("openstreetmap")) score += 30;
 
@@ -486,6 +489,29 @@ function extractHoraires(raw) {
   }
 
   return Array.from(new Set(lines)).slice(0, 12);
+}
+
+function extractLaPosteHoraires(record) {
+  const days = [
+    ["Lundi", record.horaires_lundi],
+    ["Mardi", record.horaires_mardi],
+    ["Mercredi", record.horaires_mercredi],
+    ["Jeudi", record.horaires_jeudi],
+    ["Vendredi", record.horaires_vendredi],
+    ["Samedi", record.horaires_samedi],
+    ["Dimanche", record.horaires_dimanche],
+  ];
+  const lines = [];
+  for (const [label, val] of days) {
+    const clean = cleanText(val);
+    if (!clean || /^ferm[ée]/i.test(clean) || clean === "-") continue;
+    const formatted = clean
+      .replace(/(\d{1,2}):(\d{2})/g, "$1h$2")
+      .replace(/\s*-\s*/g, " - ")
+      .replace(/\s*;\s*|\s*\/\s*/g, " / ");
+    lines.push(`${label} : ${formatted}`);
+  }
+  return lines;
 }
 
 function normalizeUrlCandidate(val) {
@@ -1032,6 +1058,7 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
         );
         const typeSite = cleanText(r.caracteristique_du_site || "");
         const tel = formatPhoneFr(r.numero_de_telephone || r.telephone || "");
+        const horairesPoste = extractLaPosteHoraires(r);
 
         const item = {
           categorie: "La Poste",
@@ -1041,6 +1068,7 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
           implantationCommuneNom: communeImpl.nom,
           telephone: tel,
           siteWeb: "https://localiser.laposte.fr/",
+          ...(horairesPoste.length > 0 ? { horaires: horairesPoste } : {}),
           rattachement: "confirme",
           motifRattachement:
             "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
@@ -1072,36 +1100,302 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
   return { byImplantationInsee, ok };
 }
 
-// Recherche Entreprises (API officielle gouvernementale) : structures de santé, pharmacies, maisons de santé
+function extractSinoeFields(row) {
+  const entries = Object.entries(row || {});
+  const out = {
+    dept: "",
+    cp: "",
+    insee: "",
+    commune: "",
+    nom: "",
+    adresse: "",
+    maitreOuvrage: "",
+    gestionnaire: "",
+    communesDesservies: "",
+    telephone: "",
+    siteWeb: "",
+    horaires: "",
+  };
+
+  for (const [key, val] of entries) {
+    if (val === null || val === undefined) continue;
+    const k = normalizeKeyPart(key);
+    const s = typeof val === "string" ? cleanText(val) : cleanText(String(val));
+    if (!s) continue;
+
+    if (!out.dept && (k === "dept" || k === "dep" || k.includes("departement")))
+      out.dept = s;
+    if (!out.cp && (k.includes("postal") || k === "cp" || k === "code postal"))
+      out.cp = s;
+    if (!out.insee && (k.includes("insee") || k === "depcom" || k === "codgeo"))
+      out.insee = s;
+    if (
+      !out.commune &&
+      (k.includes("commune") || k.includes("ville") || k === "localite")
+    )
+      out.commune = s;
+    if (
+      !out.nom &&
+      (k.includes("installation") ||
+        k.includes("decheter") ||
+        k.includes("service") ||
+        k.includes("inst") ||
+        k.includes("nom") ||
+        k.includes("libelle"))
+    ) {
+      out.nom = s;
+    }
+    if (!out.adresse && k.includes("adress")) out.adresse = s;
+    if (
+      !out.maitreOuvrage &&
+      (k.includes("moa") ||
+        k.includes("maitre") ||
+        k.includes("collectivite") ||
+        k.includes("epci"))
+    ) {
+      out.maitreOuvrage = s;
+    }
+    if (
+      !out.gestionnaire &&
+      (k.includes("gest") || k.includes("exploit") || k.includes("operat"))
+    ) {
+      out.gestionnaire = s;
+    }
+    if (
+      !out.communesDesservies &&
+      (k.includes("desserv") ||
+        k.includes("perimetre") ||
+        k.includes("territoire"))
+    ) {
+      out.communesDesservies = s;
+    }
+    if (!out.telephone && (k.includes("tel") || k.includes("phone")))
+      out.telephone = s;
+    if (
+      !out.siteWeb &&
+      (k.includes("site") || k.includes("url") || k.includes("web"))
+    ) {
+      out.siteWeb = s;
+    }
+    if (!out.horaires && (k.includes("horaire") || k.includes("ouverture"))) {
+      out.horaires = s;
+    }
+  }
+
+  return out;
+}
+
+// Déchèteries ADEME SINOE filtrées par département (évite la pagination globale qui bloquait à la page 21)
+async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
+  const byImplantationInsee = new Map();
+  const intercommunauxByEpci = new Map();
+  let ok = false;
+
+  const datasetId = "sinoe-(r)-annuaire-des-decheteries-dma";
+  const allDeptLines = [];
+
+  try {
+    const pageSize = 500;
+    const qs = encodeURIComponent(`${deptCode}*`);
+    for (let page = 1; page <= 10; page++) {
+      const url = `https://data.ademe.fr/data-fair/api/v1/datasets/${encodeURIComponent(
+        datasetId
+      )}/lines?q=${qs}&size=${pageSize}&page=${page}`;
+      const res = await fetchWithRetry(url, {
+        retries: 2,
+        timeoutMs: 15000,
+        label: `ADEME SINOE (${deptCode}, page=${page})`,
+      });
+      const json = await res.json();
+      const results = json.results || [];
+      if (results.length === 0) break;
+      allDeptLines.push(...results);
+      if (results.length < pageSize) break;
+    }
+  } catch (err) {
+    console.warn(`ADEME SINOE (${deptCode}) : ${err.message}`);
+  }
+
+  const cpPrefixRegex = new RegExp(`^${deptCode}\\d{3}$`);
+  const deptLines = allDeptLines.filter((row) => {
+    const f = extractSinoeFields(row);
+    return (
+      f.dept === deptCode ||
+      f.insee.startsWith(deptCode) ||
+      cpPrefixRegex.test(f.cp) ||
+      (f.commune &&
+        communesBase.some(
+          (c) => normalizeKeyPart(c.nom) === normalizeKeyPart(f.commune)
+        ))
+    );
+  });
+
+  if (deptLines.length > 0) ok = true;
+
+  for (const row of deptLines) {
+    const f = extractSinoeFields(row);
+    const communeImpl = resolveCommuneImplantation(f, communesBase, deptCode);
+
+    const nomInstallation = cleanText(
+      f.nom
+        ? f.maitreOuvrage &&
+          !f.nom.toLowerCase().includes(f.maitreOuvrage.toLowerCase())
+          ? `${f.nom} (${f.maitreOuvrage})`
+          : f.nom
+        : communeImpl
+        ? `Déchèterie de ${communeImpl.nom}${
+            f.maitreOuvrage ? ` (${f.maitreOuvrage})` : ""
+          }`
+        : "Déchèterie"
+    );
+
+    const adresseComplete = cleanText(
+      [
+        f.adresse,
+        f.cp || communeImpl?.codePostal || "",
+        communeImpl?.nom || f.commune || "",
+      ]
+        .filter(Boolean)
+        .join(" ")
+    );
+
+    const epciMoa = matchEpciFromLabel(
+      f.maitreOuvrage,
+      epcisCatalog,
+      communeImpl
+    );
+    const epciGest = matchEpciFromLabel(
+      f.gestionnaire,
+      epcisCatalog,
+      communeImpl
+    );
+    const epciGestion =
+      epciMoa ||
+      epciGest ||
+      (communeImpl?.epciCode
+        ? { code: communeImpl.epciCode, nom: communeImpl.epciNom }
+        : null);
+
+    const horairesParsed = f.horaires ? extractHoraires(f.horaires) : [];
+
+    if (communeImpl) {
+      const itemCommune = {
+        categorie: "Déchèterie",
+        nom: nomInstallation,
+        adresse: adresseComplete,
+        implantationCommuneInsee: communeImpl.code,
+        implantationCommuneNom: communeImpl.nom,
+        ...(f.communesDesservies
+          ? { perimetreDesserte: f.communesDesservies }
+          : {}),
+        telephone: formatPhoneFr(f.telephone),
+        siteWeb: extractSiteWeb(f.siteWeb),
+        ...(horairesParsed.length > 0 ? { horaires: horairesParsed } : {}),
+        collectiviteCompetente:
+          f.maitreOuvrage || epciGestion?.nom || communeImpl.epciNom || "",
+        gestionnaire: f.gestionnaire || f.maitreOuvrage || "",
+        rattachement: "confirme",
+        motifRattachement:
+          "Établissement physiquement implanté sur la commune (ADEME SINOE)",
+        source: "ADEME SINOE",
+        preuves: [
+          `Source : ADEME SINOE (${datasetId})`,
+          `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
+          ...(f.maitreOuvrage
+            ? [`Maître d'ouvrage SINOE : ${f.maitreOuvrage}`]
+            : []),
+          ...(f.gestionnaire ? [`Gestionnaire SINOE : ${f.gestionnaire}`] : []),
+          ...(f.communesDesservies
+            ? [`Périmètre / desserte SINOE : ${f.communesDesservies}`]
+            : []),
+        ],
+      };
+
+      if (!byImplantationInsee.has(communeImpl.code)) {
+        byImplantationInsee.set(communeImpl.code, []);
+      }
+      byImplantationInsee.get(communeImpl.code).push(itemCommune);
+    }
+
+    if (epciGestion?.code) {
+      const itemEpci = {
+        categorie: "Déchèterie",
+        nom: nomInstallation,
+        adresse: adresseComplete,
+        ...(communeImpl
+          ? {
+              implantationCommuneInsee: communeImpl.code,
+              implantationCommuneNom: communeImpl.nom,
+            }
+          : {}),
+        ...(f.communesDesservies
+          ? { perimetreDesserte: f.communesDesservies }
+          : {}),
+        telephone: formatPhoneFr(f.telephone),
+        siteWeb: extractSiteWeb(f.siteWeb),
+        ...(horairesParsed.length > 0 ? { horaires: horairesParsed } : {}),
+        collectiviteCompetente: f.maitreOuvrage || epciGestion.nom,
+        gestionnaire: f.gestionnaire || f.maitreOuvrage || epciGestion.nom,
+        rattachement: "confirme",
+        motifRattachement: `Déchèterie intercommunale rattachée à ${epciGestion.nom} (ADEME SINOE)`,
+        source: "ADEME SINOE",
+        preuves: [
+          `Source : ADEME SINOE (${datasetId})`,
+          `EPCI : ${epciGestion.nom} (${epciGestion.code})`,
+          ...(communeImpl
+            ? [`Implantation : ${communeImpl.nom} (${communeImpl.code})`]
+            : []),
+          ...(f.maitreOuvrage ? [`MOA : ${f.maitreOuvrage}`] : []),
+          ...(f.gestionnaire ? [`Gestionnaire : ${f.gestionnaire}`] : []),
+        ],
+      };
+
+      if (!intercommunauxByEpci.has(epciGestion.code)) {
+        intercommunauxByEpci.set(epciGestion.code, []);
+      }
+      intercommunauxByEpci.get(epciGestion.code).push(itemEpci);
+    }
+  }
+
+  console.log(
+    `ADEME SINOE (${deptCode}) : ${byImplantationInsee.size} communes d'implantation, ${intercommunauxByEpci.size} EPCI alimentés.`
+  );
+  return { byImplantationInsee, intercommunauxByEpci, ok };
+}
+
+// Recherche Entreprises (API officielle gouvernementale SIRENE) :
+// Maisons de santé (SISA/MSP), pharmacies, cabinets médicaux et paramédicaux
 async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   const byImplantationInsee = new Map();
   const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
   let ok = false;
 
-  // Codes NAF / activités santé pertinents :
-  // 47.73Z -> Commerce de détail de produits pharmaceutiques en magasin spécialisé (pharmacies)
-  // 86.10Z, 86.21Z, 86.22C, 86.23Z, 86.90A, 86.90B, 86.90D, 86.90E, 86.90F, 87.*, 88.*
   const queries = [
-    "pharmacie",
-    "maison de sante",
-    "centre de sante",
-    "cabinet medical",
-    "infirmier",
-    "kinesitherapeute",
+    { q: "sana terra", strictNaf: false },
+    { q: "maison de sante", strictNaf: false },
+    { q: "maison medicale", strictNaf: false },
+    { q: "sisa", strictNaf: false },
+    { q: "pole de sante", strictNaf: false },
+    { q: "centre de sante", strictNaf: false },
+    { q: "pharmacie", strictNaf: true },
+    { q: "cabinet medical", strictNaf: true },
+    { q: "infirmier", strictNaf: true },
+    { q: "kinesitherapeute", strictNaf: true },
+    { q: "dentiste", strictNaf: true },
   ];
 
   const seenSiret = new Set();
 
-  for (const q of queries) {
-    for (let page = 1; page <= 5; page++) {
+  for (const itemQuery of queries) {
+    for (let page = 1; page <= 12; page++) {
       try {
         const url = `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(
-          q
+          itemQuery.q
         )}&departement=${encodeURIComponent(deptCode)}&per_page=25&page=${page}`;
         const res = await fetchWithRetry(url, {
           retries: 2,
           timeoutMs: 12000,
-          label: `Recherche Entreprises Santé (${q}, p=${page})`,
+          label: `Recherche Entreprises Santé (${itemQuery.q}, p=${page})`,
         });
         const json = await res.json();
         const results = json.results || [];
@@ -1109,83 +1403,116 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
         ok = true;
 
         for (const ent of results) {
-          const siege = ent.siege || {};
-          const insee = cleanText(siege.commune || "");
-          const cp = cleanText(siege.code_postal || "");
-          const commune =
-            communesByCode.get(insee) ||
-            resolveCommuneImplantation(
-              {
-                insee,
-                cp,
-                commune: cleanText(siege.libelle_commune || ""),
-              },
-              communesBase,
-              deptCode
+          const allEtabs = [
+            ...(ent.siege ? [ent.siege] : []),
+            ...(Array.isArray(ent.matching_etablissements)
+              ? ent.matching_etablissements
+              : []),
+          ];
+
+          for (const etab of allEtabs) {
+            const insee = cleanText(etab.commune || "");
+            const cp = cleanText(etab.code_postal || "");
+            if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) {
+              continue;
+            }
+
+            const commune =
+              communesByCode.get(insee) ||
+              resolveCommuneImplantation(
+                {
+                  insee,
+                  cp,
+                  commune: cleanText(etab.libelle_commune || ""),
+                },
+                communesBase,
+                deptCode
+              );
+            if (!commune) continue;
+
+            const nomEnseigne = cleanText(
+              (Array.isArray(etab.liste_enseignes) && etab.liste_enseignes[0]) ||
+                etab.nom_commercial ||
+                ent.nom_complet ||
+                ent.nom_raison_sociale ||
+                ""
             );
-          if (!commune) continue;
+            const naf = cleanText(
+              etab.activite_principale || ent.activite_principale || ""
+            );
+            const natureJuridique = cleanText(ent.nature_juridique || "");
+            const normName = normalizeKeyPart(nomEnseigne);
 
-          const nomEnseigne = cleanText(
-            Array.isArray(siege.liste_enseignes) && siege.liste_enseignes[0]
-              ? siege.liste_enseignes[0]
-              : ent.nom_complet || ent.nom_raison_sociale || ""
-          );
-          const naf = cleanText(siege.activite_principale || ent.activite_principale || "");
+            // Une SISA (nature juridique 6599 ou mention SISA / Maison de santé / Sana Terra)
+            // peut avoir un NAF 86.21Z, 86.90F, 68.20B ou 82.11Z
+            const isSisaOrMsp =
+              natureJuridique === "6599" ||
+              normName.includes("sisa") ||
+              normName.includes("maison de sante") ||
+              normName.includes("maison medicale") ||
+              normName.includes("pole de sante") ||
+              normName.includes("sana terra");
 
-          // Garde uniquement les activités de santé / pharmacie / médico-social
-          const isHealthNaf =
-            naf === "47.73Z" ||
-            naf.startsWith("86.") ||
-            naf.startsWith("87.") ||
-            naf.startsWith("88.");
-          if (!isHealthNaf) continue;
+            const isHealthNaf =
+              naf === "47.73Z" ||
+              naf.startsWith("86.") ||
+              naf.startsWith("87.") ||
+              naf.startsWith("88.");
 
-          const siret = cleanText(siege.siret || ent.siren || "");
-          if (siret && seenSiret.has(siret)) continue;
-          if (siret) seenSiret.add(siret);
+            if (itemQuery.strictNaf && !isHealthNaf && !isSisaOrMsp) continue;
+            if (!itemQuery.strictNaf && !isHealthNaf && !isSisaOrMsp) continue;
 
-          const adresse = cleanText(
-            siege.adresse ||
-              [
-                siege.numero_voie,
-                siege.type_voie,
-                siege.libelle_voie,
-                cp || commune.codePostal,
-                commune.nom,
-              ]
-                .filter(Boolean)
-                .join(" ")
-          );
+            const siret = cleanText(etab.siret || ent.siren || "");
+            if (siret && seenSiret.has(siret)) continue;
+            if (siret) seenSiret.add(siret);
 
-          const item = {
-            categorie: "Santé & urgences",
-            nom: nomEnseigne || `Structure de santé - ${commune.nom}`,
-            adresse,
-            implantationCommuneInsee: commune.code,
-            implantationCommuneNom: commune.nom,
-            telephone: "",
-            siteWeb: "",
-            rattachement: "confirme",
-            motifRattachement:
-              "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE / Recherche Entreprises)",
-            source: "Recherche Entreprises (SIRENE)",
-            preuves: [
-              "Source : API Recherche Entreprises (SIRENE)",
-              `Commune d'implantation : ${commune.nom} (${commune.code})`,
-              ...(naf ? [`Code NAF : ${naf}`] : []),
-              ...(siret ? [`SIRET : ${siret}`] : []),
-            ],
-          };
+            const adresse = cleanText(
+              etab.adresse ||
+                [
+                  etab.numero_voie,
+                  etab.type_voie,
+                  etab.libelle_voie,
+                  cp || commune.codePostal,
+                  commune.nom,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+            );
 
-          if (!byImplantationInsee.has(commune.code)) {
-            byImplantationInsee.set(commune.code, []);
+            const item = {
+              categorie: "Santé & urgences",
+              nom: nomEnseigne || `Structure de santé - ${commune.nom}`,
+              adresse,
+              implantationCommuneInsee: commune.code,
+              implantationCommuneNom: commune.nom,
+              telephone: "",
+              siteWeb: "",
+              rattachement: "confirme",
+              motifRattachement: isSisaOrMsp
+                ? "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)"
+                : "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
+              source: "Recherche Entreprises (SIRENE)",
+              preuves: [
+                "Source : API Recherche Entreprises (SIRENE)",
+                `Commune d'implantation : ${commune.nom} (${commune.code})`,
+                ...(naf ? [`Code NAF : ${naf}`] : []),
+                ...(natureJuridique === "6599"
+                  ? ["Statut : SISA (Maison de santé pluridisciplinaire)"]
+                  : []),
+                ...(siret ? [`SIRET : ${siret}`] : []),
+              ],
+            };
+
+            if (!byImplantationInsee.has(commune.code)) {
+              byImplantationInsee.set(commune.code, []);
+            }
+            byImplantationInsee.get(commune.code).push(item);
           }
-          byImplantationInsee.get(commune.code).push(item);
         }
 
         if (results.length < 25) break;
       } catch (err) {
-        console.warn(`Recherche Entreprises (${q}) : ${err.message}`);
+        console.warn(`Recherche Entreprises (${itemQuery.q}) : ${err.message}`);
         break;
       }
     }
@@ -1340,9 +1667,9 @@ out center tags;
   ];
 
   const endpoints = [
+    "https://overpass.private.coffee/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://lz4.overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
   ];
 
   let elements = [];
@@ -1352,7 +1679,7 @@ out center tags;
         const res = await fetch(endpoint, {
           method: "POST",
           headers: {
-            Accept: "application/json",
+            Accept: "*/*",
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
             "User-Agent": "ToutPresTerritoire/0.1 (contact@sanaterrastudio.org)",
           },
@@ -1680,9 +2007,10 @@ async function main() {
     };
   });
 
-  const [spRes, posteRes, santeRes, osmRes] = await Promise.all([
+  const [spRes, posteRes, sinoeRes, santeRes, osmRes] = await Promise.all([
     fetchServicesPublics(deptCode, communesBase),
     fetchLaPostePointsContact(deptCode, communesBase),
+    fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog),
     fetchSanteRechercheEntreprises(deptCode, communesBase),
     fetchOsmServices(deptCode, communesBase, epcisCatalog),
   ]);
@@ -1692,6 +2020,7 @@ async function main() {
       const merged = [
         ...(spRes.byImplantationInsee.get(c.code) || []),
         ...(posteRes.byImplantationInsee.get(c.code) || []),
+        ...(sinoeRes.byImplantationInsee.get(c.code) || []),
         ...(santeRes.byImplantationInsee.get(c.code) || []),
         ...(osmRes.byImplantationInsee.get(c.code) || []),
       ];
@@ -1751,6 +2080,7 @@ async function main() {
   for (const [epciKey, epciEntry] of epcisCatalog.entries()) {
     const code = epciEntry.code || epciKey;
     const combinedInterco = [
+      ...(sinoeRes.intercommunauxByEpci.get(code) || []),
       ...(spRes.intercommunauxByEpci.get(code) || []),
       ...(osmRes.intercommunauxByEpci.get(code) || []),
     ];
@@ -1790,7 +2120,7 @@ async function main() {
 
   await writeJsonAtomic(outputPath, payload, {
     hasReliableSource:
-      spRes.ok || posteRes.ok || santeRes.ok || osmRes.ok,
+      spRes.ok || posteRes.ok || sinoeRes.ok || santeRes.ok || osmRes.ok,
   });
 
   const temoin = communes.find((c) => c.insee === "80415");
