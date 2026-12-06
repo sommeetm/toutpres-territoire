@@ -471,6 +471,58 @@ async function fetchServicesPublicsByDepartement(deptCode, communesBase = []) {
   return servicesByInsee;
 }
 
+function extractSinoeFields(row) {
+  const entries = Object.entries(row || {});
+  let dept = "";
+  let cp = "";
+  let insee = "";
+  let commune = "";
+  let nom = "";
+  let adresse = "";
+  let maitreOuvrage = "";
+  let telephone = "";
+  let siteWeb = "";
+
+  for (const [key, val] of entries) {
+    if (val === null || val === undefined) continue;
+    const k = normalizeKeyPart(key);
+    const s = typeof val === "string" ? val.trim() : String(val);
+
+    if (!dept && (k.includes("dept") || k.includes("departement"))) {
+      dept = s;
+    }
+    if (!cp && (k.includes("postal") || k === "cp")) {
+      cp = s;
+    }
+    if (!insee && k.includes("insee")) {
+      insee = s;
+    }
+    if (!commune && (k.includes("commune") || k.includes("ville"))) {
+      commune = s;
+    }
+    if (
+      !nom &&
+      (k.includes("service") || k.includes("inst") || k.includes("nom") || k.includes("libelle"))
+    ) {
+      nom = s;
+    }
+    if (!adresse && k.includes("adress")) {
+      adresse = s;
+    }
+    if (!maitreOuvrage && (k.includes("moa") || k.includes("maitre"))) {
+      maitreOuvrage = s;
+    }
+    if (!telephone && (k.includes("tel") || k.includes("phone"))) {
+      telephone = s;
+    }
+    if (!siteWeb && (k.includes("site") || k.includes("url") || k.includes("web"))) {
+      siteWeb = s;
+    }
+  }
+
+  return { dept, cp, insee, commune, nom, adresse, maitreOuvrage, telephone, siteWeb };
+}
+
 function findTargetCommune(row, communesBase, deptCode) {
   const inseeRaw = String(
     row.C_INSEE ?? row.code_insee ?? row.code_insee_commune ?? row.INSEE ?? ""
@@ -572,23 +624,23 @@ function attachSharedEquipmentsToCommunes(sharedEntries, communesBase) {
   return byInsee;
 }
 
-async function fetchSinoeDepartmentLines(deptCode) {
+async function fetchSinoeDepartmentLines() {
   const collected = [];
   const pageSize = 500;
 
-  for (let page = 1; page <= 10; page++) {
-    const qs = encodeURIComponent(`C_DEPT:${deptCode} OR C_POSTAL:${deptCode}*`);
-    const url = `https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-dma/lines?size=${pageSize}&page=${page}&qs=${qs}`;
+  for (let page = 1; page <= 20; page++) {
+    const url = `https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-dma/lines?size=${pageSize}&page=${page}`;
     const res = await fetchWithRetry(url, {
       retries: 3,
       timeoutMs: 25000,
-      label: `ADEME SINOE DMA (${deptCode}, page=${page})`,
+      label: `ADEME SINOE DMA (page=${page})`,
     });
     const json = await res.json();
     const results = json.results || [];
     if (results.length === 0) break;
     collected.push(...results);
-    if (collected.length >= (json.total ?? results.length)) break;
+    const total = json.total ?? json.count ?? Infinity;
+    if (collected.length >= total) break;
   }
 
   return collected;
@@ -598,74 +650,68 @@ async function fetchSharedDecheteries(deptCode, communesBase = [], servicesByIns
   const sharedEntries = [];
   const unmatchedRows = [];
 
+  // 1. Tentative dynamique sur ADEME SINOE DMA (isolée pour ne jamais bloquer les autres sources)
   try {
-    const lines = await fetchSinoeDepartmentLines(deptCode);
+    const allLines = await fetchSinoeDepartmentLines();
+    const cpPrefixRegex = new RegExp(`^${deptCode}\\d{3}$`);
+
+    const lines = allLines.filter((row) => {
+      const f = extractSinoeFields(row);
+      const normComm = normalizeKeyPart(f.commune);
+      const hasCommuneInDept =
+        Boolean(normComm) && communesBase.some((c) => normalizeKeyPart(c.nom) === normComm);
+      return (
+        f.dept === deptCode ||
+        f.insee.startsWith(deptCode) ||
+        cpPrefixRegex.test(f.cp) ||
+        hasCommuneInDept
+      );
+    });
 
     for (const row of lines) {
-      const nomInstallation = String(
-        row.N_SERVICE ?? row.NOM_INST ?? row.nom_installation ?? row.nom ?? ""
-      ).trim();
-      const communeNomRaw = String(
-        row.L_COMMUNE ?? row.nom_commune ?? row.commune ?? ""
-      ).trim();
-      const cp = String(row.C_POSTAL ?? row.code_postal ?? "").trim();
-      const adresseVoie = String(row.L_ADRESSE ?? row.adresse ?? "").trim();
-      const maitreOuvrage = String(row.N_MOA ?? row.maitre_ouvrage ?? "").trim();
+      const f = extractSinoeFields(row);
+      const targetCommune = findTargetCommune(
+        {
+          C_INSEE: f.insee,
+          L_COMMUNE: f.commune,
+          C_POSTAL: f.cp,
+          N_SERVICE: f.nom,
+          L_ADRESSE: f.adresse,
+        },
+        communesBase,
+        deptCode
+      );
 
-      const targetCommune = findTargetCommune(row, communesBase, deptCode);
       if (!targetCommune) {
         unmatchedRows.push({
-          nom: nomInstallation,
-          commune: communeNomRaw,
-          cp,
-          moa: maitreOuvrage,
+          nom: f.nom,
+          commune: f.commune,
+          cp: f.cp,
+          moa: f.maitreOuvrage,
         });
         continue;
       }
 
-      const labelNom = nomInstallation
-        ? maitreOuvrage && !nomInstallation.toLowerCase().includes(maitreOuvrage.toLowerCase())
-          ? `${nomInstallation} (${maitreOuvrage})`
-          : nomInstallation
-        : `Déchèterie de ${targetCommune.nom}${maitreOuvrage ? ` (${maitreOuvrage})` : ""}`;
+      const labelNom = f.nom
+        ? f.maitreOuvrage && !f.nom.toLowerCase().includes(f.maitreOuvrage.toLowerCase())
+          ? `${f.nom} (${f.maitreOuvrage})`
+          : f.nom
+        : `Déchèterie de ${targetCommune.nom}${f.maitreOuvrage ? ` (${f.maitreOuvrage})` : ""}`;
 
-      const adresseComplete = [adresseVoie, cp || targetCommune.codePostal, targetCommune.nom]
+      const adresseComplete = [f.adresse, f.cp || targetCommune.codePostal, targetCommune.nom]
         .filter(Boolean)
         .join(" ");
 
-      const item = {
-        categorie: "Déchèterie",
-        nom: labelNom,
-        adresse: adresseComplete,
-        telephone: formatPhoneFr(row.TEL ?? row.TELEPHONE ?? row.telephone ?? ""),
-        siteWeb: extractSiteWeb(row.SITE_WEB ?? row.URL ?? row.site_internet ?? ""),
-      };
-
       sharedEntries.push({
         communeImplantation: targetCommune,
-        item,
+        item: {
+          categorie: "Déchèterie",
+          nom: labelNom,
+          adresse: adresseComplete,
+          telephone: formatPhoneFr(f.telephone),
+          siteWeb: extractSiteWeb(f.siteWeb),
+        },
       });
-    }
-
-    // Complément dynamique depuis les services publics déjà récupérés classés en "Déchèterie"
-    for (const [insee, svcList] of servicesByInsee.entries()) {
-      const comm = communesBase.find((c) => c.code === insee);
-      if (!comm) continue;
-      for (const s of svcList) {
-        if (normalizeKeyPart(s.categorie) === "decheterie") {
-          sharedEntries.push({
-            communeImplantation: comm,
-            item: {
-              categorie: "Déchèterie",
-              nom: s.nom,
-              adresse: s.adresse,
-              telephone: s.telephone || "",
-              siteWeb: s.siteWeb || "",
-              ...(Array.isArray(s.horaires) && s.horaires.length > 0 ? { horaires: s.horaires } : {}),
-            },
-          });
-        }
-      }
     }
 
     if (unmatchedRows.length > 0) {
@@ -674,16 +720,36 @@ async function fetchSharedDecheteries(deptCode, communesBase = [], servicesByIns
         JSON.stringify(unmatchedRows)
       );
     }
-
-    const byInsee = attachSharedEquipmentsToCommunes(sharedEntries, communesBase);
-    console.log(
-      `Déchèteries (${deptCode}) : ${sharedEntries.length} entrée(s) rattachée(s) à ${byInsee.size} commune(s).`
-    );
-    return byInsee;
   } catch (err) {
-    console.warn(`Erreur lors de la récupération des déchèteries (${deptCode}) :`, err.message);
-    return new Map();
+    console.warn(`ADEME SINOE DMA indisponible (${deptCode}) : ${err.message}`);
   }
+
+  // 2. Complément dynamique depuis les services publics déjà récupérés classés en "Déchèterie"
+  for (const [insee, svcList] of servicesByInsee.entries()) {
+    const comm = communesBase.find((c) => c.code === insee);
+    if (!comm) continue;
+    for (const s of svcList) {
+      if (normalizeKeyPart(s.categorie) === "decheterie") {
+        sharedEntries.push({
+          communeImplantation: comm,
+          item: {
+            categorie: "Déchèterie",
+            nom: s.nom,
+            adresse: s.adresse,
+            telephone: s.telephone || "",
+            siteWeb: s.siteWeb || "",
+            ...(Array.isArray(s.horaires) && s.horaires.length > 0 ? { horaires: s.horaires } : {}),
+          },
+        });
+      }
+    }
+  }
+
+  const byInsee = attachSharedEquipmentsToCommunes(sharedEntries, communesBase);
+  console.log(
+    `Déchèteries (${deptCode}) : ${sharedEntries.length} entrée(s) rattachée(s) à ${byInsee.size} commune(s).`
+  );
+  return byInsee;
 }
 
 async function main() {
