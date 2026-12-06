@@ -58,19 +58,6 @@ interface TerritoirePayload {
   communes: CommuneTerritoire[];
 }
 
-const VILLES_REPERES = [
-  "Amiens",
-  "Abbeville",
-  "Albert",
-  "Péronne",
-  "Doullens",
-  "Montdidier",
-  "Roye",
-  "Ham",
-  "Rue",
-  "Saint-Valery-sur-Somme",
-];
-
 const RAYONS_KM = [
   { value: 0, label: "Sur place" },
   { value: 10, label: "< 10 km" },
@@ -347,13 +334,6 @@ export default function TerritoireSommePage() {
       .catch((e) => setError(e.message));
   }, []);
 
-  const repereCommunes = useMemo(() => {
-    if (!data) return [];
-    return VILLES_REPERES.map((name) =>
-      data.communes.find((c) => c.nom.toLowerCase() === name.toLowerCase())
-    ).filter((c): c is CommuneTerritoire => Boolean(c));
-  }, [data]);
-
   const commune = useMemo(() => {
     if (!data) return null;
     return data.communes.find((c) => c.id === selectedId) ?? data.communes[0] ?? null;
@@ -368,7 +348,6 @@ export default function TerritoireSommePage() {
       .slice(0, 8);
   }, [data, communeQuery]);
 
-  // Calcul des services autour de la commune active (sur place + rayon km)
   const { localServices, nearbyServices, nearestFallbackServices } = useMemo(() => {
     if (!data || !commune) {
       return { localServices: [], nearbyServices: [], nearestFallbackServices: [] };
@@ -416,8 +395,6 @@ export default function TerritoireSommePage() {
         ? allWithDistance.filter((s) => !s.isSameCommune && s.distanceKm <= radiusKm).slice(0, 30)
         : [];
 
-    // Si aucun résultat dans le rayon choisi (ex. déchèterie ou France Services plus loin),
-    // on propose automatiquement les 4 plus proches dans le département
     const fallback =
       local.length === 0 && nearby.length === 0 ? allWithDistance.slice(0, 4) : [];
 
@@ -450,7 +427,6 @@ export default function TerritoireSommePage() {
     if (nearest) {
       setSelectedId(nearest.id);
       setCommuneQuery("");
-      // En ruralité, élargir automatiquement à 15 km lors d'une géolocalisation
       if (radiusKm === 0) setRadiusKm(15);
       setGeoInfo(
         sourceLabel
@@ -568,7 +544,6 @@ export default function TerritoireSommePage() {
 
         {data && commune && (
           <>
-            {/* PANNEAU DE RECHERCHE À 2 ENTRÉES : 1. COMMUNE + RAYON | 2. SERVICE */}
             <section className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-4 sm:p-6 shadow-xl space-y-5">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* ÉTAPE 1 : OÙ (Commune ou Géolocalisation) */}
@@ -589,7 +564,7 @@ export default function TerritoireSommePage() {
                         type="text"
                         value={communeQuery}
                         onChange={(e) => setCommuneQuery(e.target.value)}
-                        placeholder="Changer de commune ou code postal..."
+                        placeholder="Rechercher une commune ou un code postal..."
                         className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#13273B] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#31C6FF]"
                       />
                       {communeQuery && (
@@ -615,7 +590,6 @@ export default function TerritoireSommePage() {
                     </button>
                   </div>
 
-                  {/* Suggestions de communes */}
                   {communeSuggestions.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {communeSuggestions.map((c) => (
@@ -631,7 +605,6 @@ export default function TerritoireSommePage() {
                     </div>
                   )}
 
-                  {/* Sélecteur de rayon de proximité */}
                   <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
                     <span className="text-[11px] font-semibold text-slate-300">
                       Périmètre :
@@ -699,7 +672,6 @@ export default function TerritoireSommePage() {
                     )}
                   </div>
 
-                  {/* Pilules de catégories rapides */}
                   <div className="flex flex-wrap gap-1.5">
                     {QUICK_CATEGORIES.map((cat) => {
                       const active = selectedCategory === cat.id;
@@ -733,30 +705,6 @@ export default function TerritoireSommePage() {
                   {geoError}
                 </p>
               )}
-
-              {/* Villes repères compactes */}
-              <div className="pt-1 border-t border-white/10 flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">
-                  Villes repères :
-                </span>
-                {repereCommunes.map((c) => {
-                  const active = c.id === commune.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => handleSelectCommune(c.id)}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
-                        active
-                          ? "bg-[#31C6FF] text-[#07111F]"
-                          : "bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
-                      }`}
-                    >
-                      {c.nom}
-                    </button>
-                  );
-                })}
-              </div>
             </section>
 
             {/* RÉSULTATS : 1. SUR PLACE DANS LA COMMUNE */}
@@ -799,7 +747,7 @@ export default function TerritoireSommePage() {
                 )}
               </article>
 
-              {/* RÉSULTATS : 2. À PROXIMITÉ (DANS LE RAYON CHOISI) */}
+              {/* RÉSULTATS : 2. À PROXIMITÉ */}
               {radiusKm > 0 && nearbyServices.length > 0 && (
                 <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -833,7 +781,7 @@ export default function TerritoireSommePage() {
                 </article>
               )}
 
-              {/* REPLI INTELLIGENT : PLUS PROCHES DANS LE DÉPARTEMENT SI RIEN DANS LE RAYON */}
+              {/* REPLI INTELLIGENT : PLUS PROCHES DANS LE DÉPARTEMENT */}
               {nearestFallbackServices.length > 0 && (
                 <article className="rounded-3xl bg-[#13273B] border border-[#E8CE91]/35 p-5 sm:p-6 shadow-xl space-y-4">
                   <div>
