@@ -115,7 +115,7 @@ function formatHeureCourte(val) {
   return mm === "00" ? `${hh}h00` : `${hh}h${mm}`;
 }
 
-function extractHoraires(raw) {
+function extractHoraires(raw, debugOnce = false) {
   if (!raw) return [];
 
   let parsed = raw;
@@ -133,6 +133,10 @@ function extractHoraires(raw) {
     }
   }
 
+  if (debugOnce) {
+    console.log("Exemple brut plage_ouverture :", JSON.stringify(parsed).slice(0, 500));
+  }
+
   const lines = [];
 
   const pushEntry = (entry) => {
@@ -147,19 +151,27 @@ function extractHoraires(raw) {
       return;
     }
     if (typeof entry === "object") {
-      const jourRaw =
-        entry.jour_debut ||
-        entry.nom_jour ||
-        entry.jour ||
-        entry.jours ||
-        entry.jour_semaine ||
-        entry.libelle_jour ||
-        entry.libelle ||
-        entry.day ||
-        "";
+      const keys = Object.keys(entry);
+      const dayKey = keys.find((k) =>
+        [
+          "jour_debut",
+          "nom_jour",
+          "jour",
+          "jours",
+          "jour_semaine",
+          "libelle_jour",
+          "day",
+          "libelle",
+        ].includes(k.toLowerCase())
+      );
+      const dayEndKey = keys.find((k) => k.toLowerCase() === "jour_fin");
 
-      const jourDebut = Array.isArray(jourRaw) ? jourRaw.join(", ") : String(jourRaw || "").trim();
-      const jourFinRaw = entry.jour_fin ? String(entry.jour_fin).trim() : "";
+      const jourDebutRaw = dayKey ? entry[dayKey] : "";
+      const jourDebut = Array.isArray(jourDebutRaw)
+        ? jourDebutRaw.join(", ")
+        : String(jourDebutRaw || "").trim();
+
+      const jourFinRaw = dayEndKey ? String(entry[dayEndKey] || "").trim() : "";
       const jourFin = jourFinRaw && jourFinRaw !== jourDebut ? `au ${jourFinRaw}` : "";
       const jour = [jourDebut, jourFin].filter(Boolean).join(" ");
 
@@ -284,6 +296,7 @@ async function fetchCommunes80() {
 async function fetchServicesPublics80() {
   const servicesByInsee = new Map();
   let servicesWithHoraires = 0;
+  let loggedSample = false;
   const limit = 100;
   let offset = 0;
   let total = Infinity;
@@ -340,7 +353,12 @@ async function fetchServicesPublics80() {
         pivotType = "";
       }
 
-      const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
+      const rawHoraires = r.plage_ouverture ?? r.ouverture;
+      const shouldDebug = !loggedSample && Boolean(rawHoraires);
+      const horaires = extractHoraires(rawHoraires, shouldDebug);
+      if (shouldDebug && horaires.length > 0) {
+        loggedSample = true;
+      }
       if (horaires.length > 0) servicesWithHoraires++;
 
       const item = {
