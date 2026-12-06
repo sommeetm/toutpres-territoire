@@ -1,17 +1,23 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
-const PROXIMITY_FALLBACK_KM = 10;
+const DEFAULT_DEPT_CODE =
+  process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
+const PROXIMITY_FALLBACK_KM = Number(process.env.PROXIMITY_FALLBACK_KM || 10);
+const MAX_SERVICES_PER_COMMUNE = Number(process.env.MAX_SERVICES_PER_COMMUNE || 40);
 
-// Cas particuliers manuels (optionnel) :
-// Clé = code INSEE de la commune ("80xxx")
-// addNames : sous-chaînes de noms de déchèteries à forcer
-// removeNames : sous-chaînes de noms de déchèteries à exclure
-const OVERRIDES_DECHETERIES = {
+// Surcharges génériques optionnelles :
+// Clé = code INSEE de la commune cible
+// addNames : sous-chaînes de noms de services/équipements à rattacher
+// removeNames : sous-chaînes de noms à exclure
+const OVERRIDES_SERVICES = {
   // Exemple :
-  // "80134": { addNames: ["moreuil", "ailly"], removeNames: [] },
+  // "80134": { addNames: [], removeNames: [] },
 };
+
+function getOutputPath(deptCode) {
+  return path.join(process.cwd(), "public", "data", `territoire-${deptCode}.json`);
+}
 
 function slugify(str) {
   return String(str || "")
@@ -56,15 +62,18 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function getSecteurFromCoords(lat, lon) {
-  if (lon < 1.75 && lat > 50.08) return "Baie de Somme & Marquenterre";
-  if (lon < 1.78 && lat <= 50.08) return "Vimeu & Côte Picarde";
-  if (lon < 2.08 && lat >= 49.98) return "Ponthieu – Abbevillois";
-  if (lat >= 50.08 && lon >= 2.08 && lon < 2.55) return "Doullennais & Val de Nièvre";
-  if (lat >= 49.93 && lon >= 2.52 && lon < 2.82) return "Pays du Coquelicot (Albert)";
-  if (lon >= 2.82 && lat >= 49.82) return "Haute Somme (Péronne – Ham)";
-  if (lon >= 2.42 && lat < 49.82) return "Santerre (Roye – Montdidier)";
-  return "Amiénois & Vallée de la Somme";
+function getSecteurFromCoords(lat, lon, deptCode) {
+  if (deptCode === "80") {
+    if (lon < 1.75 && lat > 50.08) return "Baie de Somme & Marquenterre";
+    if (lon < 1.78 && lat <= 50.08) return "Vimeu & Côte Picarde";
+    if (lon < 2.08 && lat >= 49.98) return "Ponthieu – Abbevillois";
+    if (lat >= 50.08 && lon >= 2.08 && lon < 2.55) return "Doullennais & Val de Nièvre";
+    if (lat >= 49.93 && lon >= 2.52 && lon < 2.82) return "Pays du Coquelicot (Albert)";
+    if (lon >= 2.82 && lat >= 49.82) return "Haute Somme (Péronne – Ham)";
+    if (lon >= 2.42 && lat < 49.82) return "Santerre (Roye – Montdidier)";
+    return "Amiénois & Vallée de la Somme";
+  }
+  return `Territoire ${deptCode}`;
 }
 
 function normalizeServiceCategory(pivot, nom = "") {
@@ -233,9 +242,9 @@ function extractSiteWeb(raw) {
   return "";
 }
 
-function cleanServicesList(services, maxItems = 40) {
+function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
   const seenExact = new Set();
-  const seenDecheterieName = new Set();
+  const seenEquipmentName = new Set();
   const out = [];
 
   for (const s of services || []) {
@@ -257,9 +266,9 @@ function cleanServicesList(services, maxItems = 40) {
     if (seenExact.has(exactKey)) continue;
 
     if (normCat === "decheterie") {
-      const dechKey = `${normCat}|${normNom}`;
-      if (seenDecheterieName.has(dechKey)) continue;
-      seenDecheterieName.add(dechKey);
+      const equipKey = `${normCat}|${normNom}`;
+      if (seenEquipmentName.has(equipKey)) continue;
+      seenEquipmentName.add(equipKey);
     }
 
     seenExact.add(exactKey);
@@ -298,10 +307,10 @@ async function fetchWithRetry(url, { retries = 4, timeoutMs = 25000, label = "AP
   throw lastError;
 }
 
-async function readExistingServicesByInsee() {
+async function readExistingServicesByInsee(outputPath) {
   const existing = new Map();
   try {
-    const raw = await fs.readFile(OUTPUT_PATH, "utf-8");
+    const raw = await fs.readFile(outputPath, "utf-8");
     const json = JSON.parse(raw);
     for (const c of json.communes || []) {
       if (!c?.insee || !Array.isArray(c.services)) continue;
@@ -313,17 +322,17 @@ async function readExistingServicesByInsee() {
   return existing;
 }
 
-async function readExistingCommunesFallback() {
+async function readExistingCommunesFallback(outputPath) {
   try {
-    const raw = await fs.readFile(OUTPUT_PATH, "utf-8");
+    const raw = await fs.readFile(outputPath, "utf-8");
     const json = JSON.parse(raw);
     if (!Array.isArray(json.communes) || json.communes.length === 0) return null;
     return json.communes.map((c) => ({
       code: c.insee,
       nom: c.nom,
-      codesPostaux: c.codePostal ? [c.codePostal] : ["80000"],
+      codesPostaux: c.codePostal ? [c.codePostal] : [`${json.departement?.code || "00"}000`],
       population: c.population || 0,
-      centre: { coordinates: [c.lon ?? 2.3, c.lat ?? 49.9] },
+      centre: { coordinates: [c.lon ?? 2.3, c.lat ?? 46.6] },
       epci: c.epciCode ? { code: c.epciCode, nom: c.epciNom || "" } : null,
     }));
   } catch {
@@ -331,18 +340,33 @@ async function readExistingCommunesFallback() {
   }
 }
 
-async function fetchCommunes80() {
-  const url =
-    "https://geo.api.gouv.fr/departements/80/communes?fields=nom,code,codesPostaux,population,centre,epci&format=json";
+async function fetchDepartementInfo(deptCode) {
+  const url = `https://geo.api.gouv.fr/departements/${encodeURIComponent(deptCode)}?fields=nom,code`;
+  try {
+    const res = await fetchWithRetry(url, {
+      retries: 3,
+      timeoutMs: 20000,
+      label: `geo.api.gouv.fr (dept ${deptCode})`,
+    });
+    return res.json();
+  } catch {
+    return { code: deptCode, nom: `Département ${deptCode}` };
+  }
+}
+
+async function fetchCommunesByDepartement(deptCode, outputPath) {
+  const url = `https://geo.api.gouv.fr/departements/${encodeURIComponent(
+    deptCode
+  )}/communes?fields=nom,code,codesPostaux,population,centre,epci&format=json`;
   try {
     const res = await fetchWithRetry(url, {
       retries: 4,
       timeoutMs: 25000,
-      label: "geo.api.gouv.fr",
+      label: `geo.api.gouv.fr (communes ${deptCode})`,
     });
     return res.json();
   } catch (err) {
-    const fallback = await readExistingCommunesFallback();
+    const fallback = await readExistingCommunesFallback(outputPath);
     if (fallback) {
       console.warn(
         `geo.api.gouv.fr indisponible (${err.message}) : repli sur ${fallback.length} communes existantes.`
@@ -353,7 +377,7 @@ async function fetchCommunes80() {
   }
 }
 
-async function fetchServicesPublics80(communesBase = []) {
+async function fetchServicesPublicsByDepartement(deptCode, communesBase = []) {
   const servicesByInsee = new Map();
   let servicesWithHoraires = 0;
   const limit = 100;
@@ -361,14 +385,14 @@ async function fetchServicesPublics80(communesBase = []) {
   let total = Infinity;
 
   while (offset < total && offset < 5000) {
-    const where = encodeURIComponent('startswith(code_insee_commune, "80")');
+    const where = encodeURIComponent(`startswith(code_insee_commune, "${deptCode}")`);
     const url = `https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where=${where}&limit=${limit}&offset=${offset}`;
     let json;
     try {
       const res = await fetchWithRetry(url, {
         retries: 3,
         timeoutMs: 25000,
-        label: `Annuaire service-public (offset=${offset})`,
+        label: `Annuaire service-public (${deptCode}, offset=${offset})`,
       });
       json = await res.json();
     } catch (err) {
@@ -398,7 +422,8 @@ async function fetchServicesPublics80(communesBase = []) {
 
       let targetInsee = insee;
       if (!targetInsee && adresseTexte) {
-        const cpMatch = adresseTexte.match(/\b(80\d{3})\b/);
+        const cpRegex = new RegExp(`\\b(${deptCode}\\d{3})\\b`);
+        const cpMatch = adresseTexte.match(cpRegex);
         if (cpMatch) {
           const foundByCp = communesBase.find((c) =>
             (c.codesPostaux || [c.codePostal]).includes(cpMatch[1])
@@ -450,15 +475,20 @@ async function fetchServicesPublics80(communesBase = []) {
   }
 
   console.log(
-    `Annuaire service-public : ${servicesByInsee.size} communes (dont ${servicesWithHoraires} services avec horaires).`
+    `Annuaire service-public (${deptCode}) : ${servicesByInsee.size} communes (dont ${servicesWithHoraires} services avec horaires).`
   );
   return servicesByInsee;
 }
 
-function findTargetCommuneForDecheterie(row, communesBase) {
-  const communeNomRaw = String(row.L_COMMUNE || "").trim();
-  const cp = String(row.C_POSTAL || "").trim();
-  const nomInstallation = String(row.N_SERVICE || row.NOM_INST || "").trim();
+function findTargetCommune(row, communesBase, deptCode) {
+  const communeNomRaw = String(
+    row.L_COMMUNE ?? row.nom_commune ?? row.commune ?? ""
+  ).trim();
+  const cp = String(row.C_POSTAL ?? row.code_postal ?? "").trim();
+  const nomInstallation = String(
+    row.N_SERVICE ?? row.NOM_INST ?? row.nom_installation ?? row.nom ?? ""
+  ).trim();
+
   const normCommune = normalizeKeyPart(communeNomRaw);
   const normInst = normalizeKeyPart(nomInstallation);
 
@@ -476,7 +506,7 @@ function findTargetCommuneForDecheterie(row, communesBase) {
     if (sameCpPartial) return sameCpPartial;
   }
 
-  if (cp) {
+  if (cp && cp.startsWith(deptCode)) {
     const byCp = communesBase.find((c) => (c.codesPostaux || [c.codePostal]).includes(cp));
     if (byCp) return byCp;
   }
@@ -492,36 +522,42 @@ function findTargetCommuneForDecheterie(row, communesBase) {
   return null;
 }
 
-function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
+/**
+ * Rattache les équipements partagés (ex. déchèteries) aux communes :
+ * 1) Communes partageant le même epciCode que la commune d'implantation
+ * 2) Proximité (<= PROXIMITY_FALLBACK_KM) uniquement pour les communes sans équipement dans leur EPCI
+ * 3) Surcharges manuelles éventuelles (OVERRIDES_SERVICES)
+ */
+function attachSharedEquipmentsToCommunes(sharedEntries, communesBase) {
   const byInsee = new Map();
   const addForCommune = (insee, item) => {
     if (!byInsee.has(insee)) byInsee.set(insee, []);
     byInsee.get(insee).push(item);
   };
 
-  // 1. Rattachement principal par EPCI de la commune d'implantation
-  const decheteriesByEpci = new Map();
-  for (const entry of decheteriesInstallations) {
+  // 1. Rattachement intercommunal par EPCI
+  const entriesByEpci = new Map();
+  for (const entry of sharedEntries) {
     const epci = entry.communeImplantation.epciCode;
     if (!epci) continue;
-    if (!decheteriesByEpci.has(epci)) decheteriesByEpci.set(epci, []);
-    decheteriesByEpci.get(epci).push(entry);
+    if (!entriesByEpci.has(epci)) entriesByEpci.set(epci, []);
+    entriesByEpci.get(epci).push(entry);
   }
 
   for (const c of communesBase) {
-    if (c.epciCode && decheteriesByEpci.has(c.epciCode)) {
-      for (const entry of decheteriesByEpci.get(c.epciCode)) {
+    if (c.epciCode && entriesByEpci.has(c.epciCode)) {
+      for (const entry of entriesByEpci.get(c.epciCode)) {
         addForCommune(c.code, entry.item);
       }
     }
   }
 
-  // 2. Proximité (<= 10 km) UNIQUEMENT pour les communes sans déchèterie dans leur EPCI
+  // 2. Secours par proximité uniquement si la commune n'a aucun équipement dans son EPCI
   for (const c of communesBase) {
-    const currentList = byInsee.get(c.code) || [];
-    if (currentList.length > 0) continue;
+    const current = byInsee.get(c.code) || [];
+    if (current.length > 0) continue;
 
-    for (const entry of decheteriesInstallations) {
+    for (const entry of sharedEntries) {
       const dist = distanceKm(
         c.lat,
         c.lon,
@@ -534,8 +570,8 @@ function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
     }
   }
 
-  // 3. Exceptions manuelles
-  for (const [insee, rule] of Object.entries(OVERRIDES_DECHETERIES)) {
+  // 3. Surcharges manuelles génériques
+  for (const [insee, rule] of Object.entries(OVERRIDES_SERVICES)) {
     const removeSubs = (rule.removeNames || []).map((s) => normalizeKeyPart(s));
     const addSubs = (rule.addNames || []).map((s) => normalizeKeyPart(s));
 
@@ -546,7 +582,7 @@ function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
       );
     }
     if (addSubs.length > 0) {
-      for (const entry of decheteriesInstallations) {
+      for (const entry of sharedEntries) {
         const normNom = normalizeKeyPart(entry.item.nom);
         if (addSubs.some((sub) => normNom.includes(sub))) {
           list.push(entry.item);
@@ -559,56 +595,50 @@ function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
   return byInsee;
 }
 
-/**
- * Récupère les déchèteries de la Somme (80) depuis ADEME SINOE DMA
- * et les rattache aux communes selon l'EPCI, un secours <= 10 km si aucun EPCI couvert,
- * et les éventuelles exceptions manuelles.
- */
-async function fetchDecheteriesSinoe80(communesBase = []) {
-  const installations = [];
+async function fetchSharedDecheteries(deptCode, communesBase = [], servicesByInsee = new Map()) {
+  const sharedEntries = [];
   const unmatchedRows = [];
 
   try {
-    const url =
-      "https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-dma/lines?size=500";
-    const res = await fetchWithRetry(url, {
-      retries: 3,
-      timeoutMs: 25000,
-      label: "ADEME SINOE DMA",
-    });
-
-    const json = await res.json();
-    const allLines = json.results || [];
-
-    const lines = allLines.filter((row) => {
-      const dept = String(row.C_DEPT ?? row.code_departement ?? row.dept ?? "").trim();
-      const cp = String(row.C_POSTAL ?? row.code_postal ?? "").trim();
-      return dept === "80" || /^80\d{3}$/.test(cp);
-    });
-
-    if (lines.length > 0) {
-      console.log("Champs SINOE DMA détectés :", Object.keys(lines[0]).join(", "));
+    const collectedRows = [];
+    const pageSize = 200;
+    for (let page = 1; page <= 5; page++) {
+      const url = `https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-dma/lines?size=${pageSize}&page=${page}&q=${encodeURIComponent(
+        deptCode
+      )}`;
+      const res = await fetchWithRetry(url, {
+        retries: 3,
+        timeoutMs: 25000,
+        label: `ADEME SINOE DMA (${deptCode}, page=${page})`,
+      });
+      const json = await res.json();
+      const results = json.results || [];
+      if (results.length === 0) break;
+      collectedRows.push(...results);
+      if (collectedRows.length >= (json.total ?? results.length)) break;
     }
 
+    const cpPrefixRegex = new RegExp(`^${deptCode}\\d{3}$`);
+    const lines = collectedRows.filter((row) => {
+      const dept = String(row.C_DEPT ?? row.code_departement ?? row.dept ?? "").trim();
+      const cp = String(row.C_POSTAL ?? row.code_postal ?? "").trim();
+      const comm = normalizeKeyPart(row.L_COMMUNE ?? row.nom_commune ?? row.commune ?? "");
+      const hasCommuneInDept = communesBase.some((c) => normalizeKeyPart(c.nom) === comm);
+      return dept === deptCode || cpPrefixRegex.test(cp) || hasCommuneInDept;
+    });
+
     for (const row of lines) {
-      const normalizedRow = {
-        ...row,
-        L_COMMUNE: row.L_COMMUNE ?? row.nom_commune ?? row.commune ?? "",
-        C_POSTAL: row.C_POSTAL ?? row.code_postal ?? "",
-        N_SERVICE: row.N_SERVICE ?? row.NOM_INST ?? row.nom_installation ?? row.nom ?? "",
-        L_ADRESSE: row.L_ADRESSE ?? row.adresse ?? "",
-        N_MOA: row.N_MOA ?? row.maitre_ouvrage ?? "",
-        TEL: row.TEL ?? row.TELEPHONE ?? row.telephone ?? "",
-        SITE_WEB: row.SITE_WEB ?? row.URL ?? row.site_internet ?? "",
-      };
+      const nomInstallation = String(
+        row.N_SERVICE ?? row.NOM_INST ?? row.nom_installation ?? row.nom ?? ""
+      ).trim();
+      const communeNomRaw = String(
+        row.L_COMMUNE ?? row.nom_commune ?? row.commune ?? ""
+      ).trim();
+      const cp = String(row.C_POSTAL ?? row.code_postal ?? "").trim();
+      const adresseVoie = String(row.L_ADRESSE ?? row.adresse ?? "").trim();
+      const maitreOuvrage = String(row.N_MOA ?? row.maitre_ouvrage ?? "").trim();
 
-      const nomInstallation = String(normalizedRow.N_SERVICE).trim();
-      const communeNomRaw = String(normalizedRow.L_COMMUNE).trim();
-      const cp = String(normalizedRow.C_POSTAL).trim();
-      const adresseVoie = String(normalizedRow.L_ADRESSE).trim();
-      const maitreOuvrage = String(normalizedRow.N_MOA).trim();
-
-      const targetCommune = findTargetCommuneForDecheterie(normalizedRow, communesBase);
+      const targetCommune = findTargetCommune(row, communesBase, deptCode);
       if (!targetCommune) {
         unmatchedRows.push({
           nom: nomInstallation,
@@ -633,46 +663,73 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
         categorie: "Déchèterie",
         nom: labelNom,
         adresse: adresseComplete,
-        telephone: formatPhoneFr(normalizedRow.TEL),
-        siteWeb: extractSiteWeb(normalizedRow.SITE_WEB),
+        telephone: formatPhoneFr(row.TEL ?? row.TELEPHONE ?? row.telephone ?? ""),
+        siteWeb: extractSiteWeb(row.SITE_WEB ?? row.URL ?? row.site_internet ?? ""),
       };
 
-      installations.push({
+      sharedEntries.push({
         communeImplantation: targetCommune,
         item,
       });
     }
 
+    // Complément depuis les services publics déjà récupérés classés en "Déchèterie"
+    for (const [insee, svcList] of servicesByInsee.entries()) {
+      const comm = communesBase.find((c) => c.code === insee);
+      if (!comm) continue;
+      for (const s of svcList) {
+        if (normalizeKeyPart(s.categorie) === "decheterie") {
+          sharedEntries.push({
+            communeImplantation: comm,
+            item: {
+              categorie: "Déchèterie",
+              nom: s.nom,
+              adresse: s.adresse,
+              telephone: s.telephone || "",
+              siteWeb: s.siteWeb || "",
+              ...(Array.isArray(s.horaires) && s.horaires.length > 0 ? { horaires: s.horaires } : {}),
+            },
+          });
+        }
+      }
+    }
+
     if (unmatchedRows.length > 0) {
       console.warn(
-        `ADEME SINOE DMA : ${unmatchedRows.length} ligne(s) non rattachée(s) :`,
+        `ADEME SINOE DMA (${deptCode}) : ${unmatchedRows.length} ligne(s) non rattachée(s) :`,
         JSON.stringify(unmatchedRows)
       );
     }
 
-    const byInsee = buildDecheteriesByInsee(installations, communesBase);
+    const byInsee = attachSharedEquipmentsToCommunes(sharedEntries, communesBase);
     console.log(
-      `ADEME SINOE DMA : ${installations.length} installation(s) rattachée(s) à ${byInsee.size} commune(s) dans le 80.`
+      `Déchèteries (${deptCode}) : ${sharedEntries.length} entrée(s) rattachée(s) à ${byInsee.size} commune(s).`
     );
     return byInsee;
   } catch (err) {
-    console.warn("Erreur lors de la récupération ADEME SINOE DMA :", err.message);
+    console.warn(`Erreur lors de la récupération des déchèteries (${deptCode}) :`, err.message);
     return new Map();
   }
 }
 
 async function main() {
-  console.log("Mise à jour des données territoriales de la Somme (80)...");
-  const [rawCommunes, existingByInsee] = await Promise.all([
-    fetchCommunes80(),
-    readExistingServicesByInsee(),
+  const deptCode = String(DEFAULT_DEPT_CODE).trim();
+  const outputPath = getOutputPath(deptCode);
+
+  console.log(`Mise à jour des données territoriales (département ${deptCode})...`);
+  const [deptInfo, rawCommunes, existingByInsee] = await Promise.all([
+    fetchDepartementInfo(deptCode),
+    fetchCommunesByDepartement(deptCode, outputPath),
+    readExistingServicesByInsee(outputPath),
   ]);
 
   const communesBase = rawCommunes.map((c) => {
     const lon = c.centre?.coordinates?.[0] ?? 2.3;
-    const lat = c.centre?.coordinates?.[1] ?? 49.9;
+    const lat = c.centre?.coordinates?.[1] ?? 46.6;
     const codesPostaux =
-      Array.isArray(c.codesPostaux) && c.codesPostaux.length > 0 ? c.codesPostaux : ["80000"];
+      Array.isArray(c.codesPostaux) && c.codesPostaux.length > 0
+        ? c.codesPostaux
+        : [`${deptCode}000`];
     return {
       code: c.code,
       nom: c.nom,
@@ -686,21 +743,19 @@ async function main() {
     };
   });
 
-  const [servicesByInsee, decheteriesByInsee] = await Promise.all([
-    fetchServicesPublics80(communesBase),
-    fetchDecheteriesSinoe80(communesBase),
-  ]);
+  const servicesByInsee = await fetchServicesPublicsByDepartement(deptCode, communesBase);
+  const sharedByInsee = await fetchSharedDecheteries(deptCode, communesBase, servicesByInsee);
 
   const communes = communesBase
     .map((c) => {
       const prevServices = existingByInsee.get(c.code) || [];
       const mergedRaw = [
-        ...(decheteriesByInsee.get(c.code) || []),
+        ...(sharedByInsee.get(c.code) || []),
         ...(servicesByInsee.get(c.code) || []),
         ...prevServices,
       ];
 
-      const cleanedServices = cleanServicesList(mergedRaw, 40);
+      const cleanedServices = cleanServicesList(mergedRaw, MAX_SERVICES_PER_COMMUNE);
 
       const services =
         cleanedServices.length > 0
@@ -711,7 +766,7 @@ async function main() {
                 nom: `Mairie de ${c.nom}`,
                 adresse: `${c.codePostal} ${c.nom}`,
                 telephone: "",
-                siteWeb: `https://lannuaire.service-public.gouv.fr/hauts-de-france/somme/mairie-${c.code}-01`,
+                siteWeb: "",
               },
             ]);
 
@@ -723,7 +778,7 @@ async function main() {
         epciCode: c.epciCode,
         epciNom: c.epciNom,
         population: c.population,
-        secteur: getSecteurFromCoords(c.lat, c.lon),
+        secteur: getSecteurFromCoords(c.lat, c.lon, deptCode),
         lat: c.lat,
         lon: c.lon,
         marches: [],
@@ -735,16 +790,16 @@ async function main() {
   const payload = {
     updatedAt: new Date().toISOString(),
     departement: {
-      code: "80",
-      nom: "Somme",
+      code: deptInfo.code || deptCode,
+      nom: deptInfo.nom || `Département ${deptCode}`,
       totalCommunes: communes.length,
     },
     communes,
   };
 
-  await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-  await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2), "utf-8");
-  console.log(`Fichier généré : ${communes.length} communes enregistrées.`);
+  await fs.mkdir(path.dirname(outputPath), { recursive: true });
+  await fs.writeFile(outputPath, JSON.stringify(payload, null, 2), "utf-8");
+  console.log(`Fichier généré (${outputPath}) : ${communes.length} communes enregistrées.`);
 }
 
 main().catch((err) => {
