@@ -3,20 +3,6 @@ import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
 
-// Datasets publics / data.gouv.fr / OpenDataSoft (interrogés dynamiquement avec repli non-bloquant)
-const EXTERNAL_SERVICE_FEEDS = [
-  // Déchèteries / points de collecte (OpenDataSoft / data.economie.gouv.fr)
-  {
-    url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/lieux-de-collecte-dechets-menagers/records?where=startswith(code_postal%2C%2280%22)&limit=100",
-    defaultCategorie: "Déchèterie",
-  },
-  // Équipements de santé & proximité (API ODS / santé / équipements publics)
-  {
-    url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/finess-etablissements/records?where=startswith(departement%2C%2280%22)&limit=100",
-    defaultCategorie: "Santé & urgences",
-  },
-];
-
 function slugify(str) {
   return String(str || "")
     .normalize("NFD")
@@ -48,18 +34,6 @@ function formatPhoneFr(raw) {
   return String(raw).replace(/\s+/g, " ").trim();
 }
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 function getSecteurFromCoords(lat, lon) {
   if (lon < 1.75 && lat > 50.08) return "Baie de Somme & Marquenterre";
   if (lon < 1.78 && lat <= 50.08) return "Vimeu & Côte Picarde";
@@ -71,7 +45,7 @@ function getSecteurFromCoords(lat, lon) {
   return "Amiénois & Vallée de la Somme";
 }
 
-function normalizeServiceCategory(pivot, nom = "", fallbackCat = "Service public") {
+function normalizeServiceCategory(pivot, nom = "") {
   const p = `${pivot || ""} ${nom || ""}`.toLowerCase();
   if (p.includes("decheter") || p.includes("déchèter") || p.includes("recycl")) {
     return "Déchèterie";
@@ -103,7 +77,7 @@ function normalizeServiceCategory(pivot, nom = "", fallbackCat = "Service public
   if (p.includes("bibliotheque") || p.includes("mediatheque") || p.includes("culture")) {
     return "Bibliothèque & culture";
   }
-  return fallbackCat || "Service public";
+  return "Service public";
 }
 
 function formatHeureCourte(val) {
@@ -115,7 +89,7 @@ function formatHeureCourte(val) {
   return mm === "00" ? `${hh}h00` : `${hh}h${mm}`;
 }
 
-function extractHoraires(raw, debugOnce = false) {
+function extractHoraires(raw) {
   if (!raw) return [];
 
   let parsed = raw;
@@ -129,12 +103,8 @@ function extractHoraires(raw, debugOnce = false) {
         .split(/\n|;|\|/)
         .map((s) => s.trim())
         .filter(Boolean)
-        .slice(0, 10);
+        .slice(0, 12);
     }
-  }
-
-  if (debugOnce) {
-    console.log("Exemple brut plage_ouverture :", JSON.stringify(parsed).slice(0, 500));
   }
 
   const lines = [];
@@ -151,28 +121,28 @@ function extractHoraires(raw, debugOnce = false) {
       return;
     }
     if (typeof entry === "object") {
-      const keys = Object.keys(entry);
-      const dayKey = keys.find((k) =>
-        [
-          "jour_debut",
-          "nom_jour",
-          "jour",
-          "jours",
-          "jour_semaine",
-          "libelle_jour",
-          "day",
-          "libelle",
-        ].includes(k.toLowerCase())
-      );
-      const dayEndKey = keys.find((k) => k.toLowerCase() === "jour_fin");
+      const jourDebutRaw =
+        entry.nom_jour_debut ??
+        entry.jour_debut ??
+        entry.nom_jour ??
+        entry.jour ??
+        entry.jours ??
+        entry.jour_semaine ??
+        entry.libelle_jour ??
+        entry.day ??
+        "";
 
-      const jourDebutRaw = dayKey ? entry[dayKey] : "";
+      const jourFinRaw = entry.nom_jour_fin ?? entry.jour_fin ?? "";
+
       const jourDebut = Array.isArray(jourDebutRaw)
         ? jourDebutRaw.join(", ")
         : String(jourDebutRaw || "").trim();
 
-      const jourFinRaw = dayEndKey ? String(entry[dayEndKey] || "").trim() : "";
-      const jourFin = jourFinRaw && jourFinRaw !== jourDebut ? `au ${jourFinRaw}` : "";
+      const jourFinStr = Array.isArray(jourFinRaw)
+        ? jourFinRaw.join(", ")
+        : String(jourFinRaw || "").trim();
+
+      const jourFin = jourFinStr && jourFinStr !== jourDebut ? `au ${jourFinStr}` : "";
       const jour = [jourDebut, jourFin].filter(Boolean).join(" ");
 
       const h1Debut = formatHeureCourte(
@@ -210,7 +180,7 @@ function extractHoraires(raw, debugOnce = false) {
     pushEntry(parsed);
   }
 
-  return Array.from(new Set(lines)).slice(0, 10);
+  return Array.from(new Set(lines)).slice(0, 12);
 }
 
 function extractSiteWeb(raw) {
@@ -296,7 +266,6 @@ async function fetchCommunes80() {
 async function fetchServicesPublics80() {
   const servicesByInsee = new Map();
   let servicesWithHoraires = 0;
-  let loggedSample = false;
   const limit = 100;
   let offset = 0;
   let total = Infinity;
@@ -353,12 +322,7 @@ async function fetchServicesPublics80() {
         pivotType = "";
       }
 
-      const rawHoraires = r.plage_ouverture ?? r.ouverture;
-      const shouldDebug = !loggedSample && Boolean(rawHoraires);
-      const horaires = extractHoraires(rawHoraires, shouldDebug);
-      if (shouldDebug && horaires.length > 0) {
-        loggedSample = true;
-      }
+      const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
       if (horaires.length > 0) servicesWithHoraires++;
 
       const item = {
@@ -383,140 +347,24 @@ async function fetchServicesPublics80() {
   return servicesByInsee;
 }
 
-async function fetchExternalFeeds80(communesList) {
-  const extraByInsee = new Map();
-  let totalAdded = 0;
-
-  for (const feed of EXTERNAL_SERVICE_FEEDS) {
-    try {
-      const res = await fetch(feed.url, {
-        headers: { Accept: "application/json", "User-Agent": "toutpres-territoire/1.0" },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!res.ok) {
-        console.warn(`Flux externe (${feed.defaultCategorie}) HTTP ${res.status}`);
-        continue;
-      }
-
-      const json = await res.json();
-      const rows = Array.isArray(json.results) ? json.results : [];
-      let feedAdded = 0;
-
-      for (const r of rows) {
-        const nom = String(
-          r.nom || r.rs || r.raison_sociale || r.nom_etablissement || r.libelle || ""
-        ).trim();
-        if (!nom) continue;
-
-        const cp = String(r.code_postal || r.cp || "").trim();
-        const inseeRaw = String(r.code_insee || r.insee || r.code_commune || "").trim();
-        const lat = Number(r.lat ?? r.latitude ?? r.geom?.lat ?? r.coordonnees?.lat);
-        const lon = Number(r.lon ?? r.longitude ?? r.geom?.lon ?? r.coordonnees?.lon);
-
-        let target = null;
-        if (inseeRaw) {
-          target = communesList.find((c) => c.code === inseeRaw) || null;
-        }
-        if (!target && Number.isFinite(lat) && Number.isFinite(lon)) {
-          let bestDist = Infinity;
-          for (const c of communesList) {
-            const d = distanceKm(lat, lon, c.lat, c.lon);
-            if (d < bestDist) {
-              bestDist = d;
-              target = c;
-            }
-          }
-          if (bestDist > 20) target = null;
-        }
-        if (!target && cp) {
-          target = communesList.find((c) => c.codePostal === cp) || null;
-        }
-        if (!target) continue;
-
-        const adresse = String(
-          r.adresse ||
-            [r.num_voie, r.voie, r.adresse_1, cp || target.codePostal, r.commune || target.nom]
-              .filter(Boolean)
-              .join(" ")
-        ).trim();
-
-        const item = {
-          categorie: normalizeServiceCategory(r.type || r.categorie || "", nom, feed.defaultCategorie),
-          nom,
-          adresse,
-          telephone: formatPhoneFr(r.telephone || r.tel || ""),
-          siteWeb: extractSiteWeb(r.site_web || r.url || r.website || ""),
-          horaires: extractHoraires(r.horaires || r.plage_ouverture || r.opening_hours),
-        };
-
-        if (!extraByInsee.has(target.code)) extraByInsee.set(target.code, []);
-        extraByInsee.get(target.code).push(item);
-        feedAdded++;
-      }
-
-      totalAdded += feedAdded;
-      console.log(`Flux (${feed.defaultCategorie}) : ${feedAdded} services ajoutés.`);
-    } catch (err) {
-      console.warn(`Flux externe (${feed.defaultCategorie}) ignoré : ${err.message}`);
-    }
-  }
-
-  console.log(`Total services complémentaires : ${totalAdded} sur ${extraByInsee.size} communes.`);
-  return extraByInsee;
-}
-
 async function main() {
   console.log("Mise à jour des données territoriales de la Somme (80)...");
-  const [rawCommunes, existingByInsee] = await Promise.all([
+  const [rawCommunes, servicesByInsee, existingByInsee] = await Promise.all([
     fetchCommunes80(),
+    fetchServicesPublics80(),
     readExistingServicesByInsee(),
   ]);
 
-  const communesBase = rawCommunes.map((c) => {
-    const lon = c.centre?.coordinates?.[0] ?? 2.3;
-    const lat = c.centre?.coordinates?.[1] ?? 49.9;
-    const cp = c.codesPostaux?.[0] || "80000";
-    return {
-      code: c.code,
-      nom: c.nom,
-      codePostal: cp,
-      population: c.population || 0,
-      lat: Number(lat.toFixed(5)),
-      lon: Number(lon.toFixed(5)),
-    };
-  });
-
-  const [servicesByInsee, extraByInsee] = await Promise.all([
-    fetchServicesPublics80(),
-    fetchExternalFeeds80(communesBase),
-  ]);
-
-  const communes = communesBase
+  const communes = rawCommunes
     .map((c) => {
+      const lon = c.centre?.coordinates?.[0] ?? 2.3;
+      const lat = c.centre?.coordinates?.[1] ?? 49.9;
+      const cp = c.codesPostaux?.[0] || "80000";
+
       const prevServices = existingByInsee.get(c.code) || [];
-      const mergedRaw = [
-        ...(extraByInsee.get(c.code) || []),
-        ...(servicesByInsee.get(c.code) || []),
-        ...prevServices,
-      ];
+      const mergedRaw = [...(servicesByInsee.get(c.code) || []), ...prevServices];
 
-      // On préserve les horaires déjà connus si un nouveau fetch n'en renvoie pas pour le même service
-      const prevHorairesByKey = new Map();
-      for (const ps of prevServices) {
-        if (Array.isArray(ps?.horaires) && ps.horaires.length > 0) {
-          const k = `${normalizeKeyPart(ps.categorie)}|${normalizeKeyPart(ps.nom)}`;
-          prevHorairesByKey.set(k, ps.horaires);
-        }
-      }
-
-      const enrichedRaw = mergedRaw.map((s) => {
-        if (Array.isArray(s.horaires) && s.horaires.length > 0) return s;
-        const k = `${normalizeKeyPart(s.categorie)}|${normalizeKeyPart(s.nom)}`;
-        const fallbackH = prevHorairesByKey.get(k);
-        return fallbackH ? { ...s, horaires: fallbackH } : s;
-      });
-
-      const cleanedServices = cleanServicesList(enrichedRaw, 25);
+      const cleanedServices = cleanServicesList(mergedRaw, 25);
 
       const services =
         cleanedServices.length > 0
@@ -525,7 +373,7 @@ async function main() {
               {
                 categorie: "Mairie & démarches",
                 nom: `Mairie de ${c.nom}`,
-                adresse: `${c.codePostal} ${c.nom}`,
+                adresse: `${cp} ${c.nom}`,
                 telephone: "",
                 siteWeb: `https://lannuaire.service-public.gouv.fr/hauts-de-france/somme/mairie-${c.code}-01`,
               },
@@ -535,11 +383,11 @@ async function main() {
         id: `${slugify(c.nom)}-${c.code}`,
         insee: c.code,
         nom: c.nom,
-        codePostal: c.codePostal,
-        population: c.population,
-        secteur: getSecteurFromCoords(c.lat, c.lon),
-        lat: c.lat,
-        lon: c.lon,
+        codePostal: cp,
+        population: c.population || 0,
+        secteur: getSecteurFromCoords(lat, lon),
+        lat: Number(lat.toFixed(5)),
+        lon: Number(lon.toFixed(5)),
         marches: [],
         services,
       };
