@@ -33,6 +33,8 @@ interface CommuneTerritoire {
   insee: string;
   nom: string;
   codePostal: string;
+  epciCode?: string;
+  epciNom?: string;
   population: number;
   secteur: string;
   lat: number;
@@ -44,8 +46,10 @@ interface NearbyServiceItem extends ServiceItem {
   communeId: string;
   communeNom: string;
   codePostal: string;
+  epciNom?: string;
   distanceKm: number;
   isSameCommune: boolean;
+  isSameEpci: boolean;
 }
 
 interface TerritoirePayload {
@@ -260,8 +264,13 @@ function ServiceCard({
             type="button"
             onClick={() => onSelectCommune(srv.communeId)}
             title={`Centrer sur ${srv.communeNom}`}
-            className="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#1E4A5F]/80 hover:bg-[#31C6FF] hover:text-[#07111F] border border-[#31C6FF]/35 text-[#9BE3FF] transition cursor-pointer"
+            className={`shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full border transition cursor-pointer ${
+              srv.isSameEpci
+                ? "bg-amber-500/20 hover:bg-[#E8CE91] hover:text-[#07111F] border-amber-300/40 text-amber-200"
+                : "bg-[#1E4A5F]/80 hover:bg-[#31C6FF] hover:text-[#07111F] border-[#31C6FF]/35 text-[#9BE3FF]"
+            }`}
           >
+            {srv.isSameEpci ? "Même EPCI • " : ""}
             {srv.communeNom} • {formatDistance(srv.distanceKm)}
           </button>
         )}
@@ -328,7 +337,6 @@ export default function TerritoireSommePage() {
       })
       .then((json: TerritoirePayload) => {
         setData(json);
-        // Aucune commune sélectionnée par défaut au chargement
       })
       .catch((e) => setError(e.message));
   }, []);
@@ -358,7 +366,6 @@ export default function TerritoireSommePage() {
     return true;
   };
 
-  // Recherche départementale lorsqu'aucune commune n'est encore sélectionnée
   const departmentWideServices = useMemo<NearbyServiceItem[]>(() => {
     if (!data || commune) return [];
     const hasFilter = selectedCategory !== "ALL" || serviceQuery.trim().length >= 2;
@@ -373,23 +380,27 @@ export default function TerritoireSommePage() {
           communeId: c.id,
           communeNom: c.nom,
           codePostal: c.codePostal,
+          epciNom: c.epciNom,
           distanceKm: 0,
           isSameCommune: false,
+          isSameEpci: false,
         });
       }
     }
     return matches.slice(0, 30);
   }, [data, commune, selectedCategory, serviceQuery]);
 
-  const { localServices, nearbyServices, nearestFallbackServices } = useMemo(() => {
+  const { localServices, epciOrNearbyServices, nearestFallbackServices } = useMemo(() => {
     if (!data || !commune) {
-      return { localServices: [], nearbyServices: [], nearestFallbackServices: [] };
+      return { localServices: [], epciOrNearbyServices: [], nearestFallbackServices: [] };
     }
 
     const allWithDistance: NearbyServiceItem[] = [];
 
     for (const c of data.communes) {
       const isSame = c.id === commune.id;
+      const isSameEpci =
+        !isSame && Boolean(commune.epciCode) && Boolean(c.epciCode) && commune.epciCode === c.epciCode;
       const dist = isSame ? 0 : distanceKm(commune.lat, commune.lon, c.lat, c.lon);
 
       for (const srv of c.services) {
@@ -399,14 +410,18 @@ export default function TerritoireSommePage() {
           communeId: c.id,
           communeNom: c.nom,
           codePostal: c.codePostal,
+          epciNom: c.epciNom,
           distanceKm: dist,
           isSameCommune: isSame,
+          isSameEpci,
         });
       }
     }
 
+    // Priorité : sur place -> même intercommunalité (EPCI) -> distance croissante
     allWithDistance.sort((a, b) => {
       if (a.isSameCommune !== b.isSameCommune) return a.isSameCommune ? -1 : 1;
+      if (a.isSameEpci !== b.isSameEpci) return a.isSameEpci ? -1 : 1;
       if (Math.abs(a.distanceKm - b.distanceKm) > 0.2) return a.distanceKm - b.distanceKm;
       return a.nom.localeCompare(b.nom, "fr");
     });
@@ -414,7 +429,9 @@ export default function TerritoireSommePage() {
     const local = allWithDistance.filter((s) => s.isSameCommune);
     const nearby =
       radiusKm > 0
-        ? allWithDistance.filter((s) => !s.isSameCommune && s.distanceKm <= radiusKm).slice(0, 30)
+        ? allWithDistance
+            .filter((s) => !s.isSameCommune && (s.isSameEpci || s.distanceKm <= radiusKm))
+            .slice(0, 30)
         : [];
 
     const fallback =
@@ -422,7 +439,7 @@ export default function TerritoireSommePage() {
 
     return {
       localServices: local,
-      nearbyServices: nearby,
+      epciOrNearbyServices: nearby,
       nearestFallbackServices: fallback,
     };
   }, [data, commune, selectedCategory, serviceQuery, radiusKm]);
@@ -554,7 +571,7 @@ export default function TerritoireSommePage() {
               Services utiles &amp; démarches autour de chez vous
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Recherchez une commune ou utilisez la géolocalisation pour voir les services sur place et à proximité parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme.
+              Recherchez une commune ou utilisez la géolocalisation pour voir les services sur place et de votre intercommunalité parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme.
             </p>
           </div>
         </div>
@@ -579,7 +596,7 @@ export default function TerritoireSommePage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* ÉTAPE 1 : OÙ */}
                 <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-[#31C6FF] flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5" /> 1. Votre commune
                     </span>
@@ -602,6 +619,12 @@ export default function TerritoireSommePage() {
                       </span>
                     )}
                   </div>
+
+                  {commune?.epciNom && (
+                    <p className="text-[11px] text-slate-300">
+                      Intercommunalité : <strong className="text-white">{commune.epciNom}</strong>
+                    </p>
+                  )}
 
                   <div className="flex flex-col sm:flex-row gap-2">
                     <div className="relative flex-1">
@@ -744,7 +767,7 @@ export default function TerritoireSommePage() {
 
               {geoInfo && (
                 <p className="text-xs font-bold text-emerald-100 bg-[#092B23]/80 border border-emerald-300/35 rounded-2xl px-3.5 py-2.5">
-                  {geoInfo} • Affichage des services sur place et dans un rayon de {radiusKm} km.
+                  {geoInfo} • Services sur place et de votre intercommunalité / alentours.
                 </p>
               )}
 
@@ -755,19 +778,17 @@ export default function TerritoireSommePage() {
               )}
             </section>
 
-            {/* ÉTAT INITIAL : AUCUNE COMMUNE CHOISIE ET AUCUN FILTRE SERVICE ACTIF */}
             {!commune && departmentWideServices.length === 0 && (
               <section className="rounded-3xl bg-[#13273B]/80 border border-white/15 p-6 sm:p-8 text-center space-y-2">
                 <p className="text-base font-black text-white">
                   Commencez par saisir une commune ou cliquer sur « Me géolocaliser »
                 </p>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                  Vous verrez alors les services sur place (y compris les mairies de quartier lorsqu&apos;elles existent) ainsi que les services des communes voisines.
+                  Vous verrez les services sur place ainsi que ceux rattachés à votre intercommunalité et aux communes voisines.
                 </p>
               </section>
             )}
 
-            {/* RÉSULTATS DIRECTS PAR SERVICE QUAND AUCUNE COMMUNE N'EST SÉLECTIONNÉE */}
             {!commune && departmentWideServices.length > 0 && (
               <section className="rounded-3xl bg-[#13273B] border border-white/15 p-5 sm:p-6 shadow-xl space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -776,7 +797,7 @@ export default function TerritoireSommePage() {
                     {departmentWideServices.length === 30 ? "+" : ""})
                   </h2>
                   <span className="text-xs text-slate-300">
-                    Cliquez sur une commune pour voir la proximité autour d&apos;elle
+                    Cliquez sur une commune pour voir son intercommunalité
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -791,7 +812,6 @@ export default function TerritoireSommePage() {
               </section>
             )}
 
-            {/* RÉSULTATS POUR LA COMMUNE SÉLECTIONNÉE */}
             {commune && (
               <section className="space-y-6">
                 <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
@@ -802,7 +822,7 @@ export default function TerritoireSommePage() {
                       </div>
                       <div>
                         <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                          Sur place • {commune.secteur}
+                          Sur place • {commune.epciNom || commune.secteur}
                         </p>
                         <h2 className="text-xl font-black text-white">
                           À {commune.nom} ({commune.codePostal})
@@ -827,12 +847,12 @@ export default function TerritoireSommePage() {
                   ) : (
                     <p className="text-xs text-slate-200/90 bg-[#091524]/35 rounded-2xl px-4 py-3 border border-white/10">
                       Aucun service correspondant directement sur la commune de {commune.nom}.
-                      {radiusKm > 0 && " Consultez les services de proximité ci-dessous."}
+                      {radiusKm > 0 && " Consultez les services de votre intercommunalité ci-dessous."}
                     </p>
                   )}
                 </article>
 
-                {radiusKm > 0 && nearbyServices.length > 0 && (
+                {radiusKm > 0 && epciOrNearbyServices.length > 0 && (
                   <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2.5">
@@ -841,20 +861,21 @@ export default function TerritoireSommePage() {
                         </div>
                         <div>
                           <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
-                            Intercommunalité &amp; alentours • Rayon de {radiusKm} km
+                            {commune.epciNom ? `${commune.epciNom} • ` : ""}
+                            Rayon de {radiusKm} km
                           </p>
                           <h2 className="text-lg sm:text-xl font-black text-white">
-                            Services à proximité de {commune.nom}
+                            Services rattachés &amp; à proximité de {commune.nom}
                           </h2>
                         </div>
                       </div>
                       <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
-                        Triés par distance
+                        Priorité intercommunalité
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {nearbyServices.map((srv, idx) => (
+                      {epciOrNearbyServices.map((srv, idx) => (
                         <ServiceCard
                           key={`nearby-${srv.communeId}-${idx}`}
                           srv={srv}
@@ -869,7 +890,7 @@ export default function TerritoireSommePage() {
                   <article className="rounded-3xl bg-[#13273B] border border-[#E8CE91]/35 p-5 sm:p-6 shadow-xl space-y-4">
                     <div>
                       <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
-                        Aucun résultat dans un rayon de {radiusKm} km
+                        Aucun résultat dans ce périmètre
                       </p>
                       <h2 className="text-lg font-black text-white">
                         Les plus proches dans la Somme depuis {commune.nom}
