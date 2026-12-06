@@ -756,6 +756,107 @@ async function enrichMissingAddressesWithBan(communes) {
   );
 }
 
+// Enrichit les adresses de déchèteries sans rue (ex. SINOE "80110 Moreuil")
+// via une recherche BAN ciblée ("déchèterie <commune>")
+const banSearchCache = new Map();
+
+async function searchBanForDecheterieAddress(communeNom, codePostal = "") {
+  const key = `${normalizeKeyPart(communeNom)}|${codePostal}`;
+  if (banSearchCache.has(key)) return banSearchCache.get(key);
+
+  try {
+    const q = encodeURIComponent(
+      `decheterie ${communeNom} ${codePostal}`.trim()
+    );
+    const url = `https://api-adresse.data.gouv.fr/search/?q=${q}&limit=5`;
+    const res = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) {
+      banSearchCache.set(key, "");
+      return "";
+    }
+    const json = await res.json();
+    const feats = json?.features || [];
+    for (const f of feats) {
+      const props = f.properties || {};
+      const normCity = normalizeKeyPart(props.city || "");
+      if (normCity !== normalizeKeyPart(communeNom)) continue;
+      const label = cleanText(props.label || "");
+      if (hasStreetInAddress(label, communeNom, codePostal)) {
+        banSearchCache.set(key, label);
+        return label;
+      }
+    }
+    banSearchCache.set(key, "");
+    return "";
+  } catch {
+    banSearchCache.set(key, "");
+    return "";
+  }
+}
+
+async function enrichDecheterieAddresses(communes, epcis) {
+  let updated = 0;
+
+  for (const comm of communes) {
+    for (const srv of comm.services || []) {
+      if (
+        normalizeCategoryKey(srv.categorie) === "decheterie" &&
+        !hasStreetInAddress(
+          srv.adresse,
+          srv.implantationCommuneNom || comm.nom,
+          comm.codePostal
+        )
+      ) {
+        const targetCommune = srv.implantationCommuneNom || comm.nom;
+        const foundAddr = await searchBanForDecheterieAddress(
+          targetCommune,
+          comm.codePostal
+        );
+        if (foundAddr) {
+          srv.adresse = foundAddr;
+          srv.preuves = Array.from(
+            new Set([
+              ...(srv.preuves || []),
+              "Adresse déchèterie précisée via BAN",
+            ])
+          );
+          updated += 1;
+        }
+      }
+    }
+  }
+
+  for (const epci of Object.values(epcis || {})) {
+    for (const srv of epci.servicesIntercommunaux || []) {
+      if (
+        normalizeCategoryKey(srv.categorie) === "decheterie" &&
+        !hasStreetInAddress(srv.adresse, srv.implantationCommuneNom || "")
+      ) {
+        const targetCommune = srv.implantationCommuneNom || "";
+        if (!targetCommune) continue;
+        const foundAddr = await searchBanForDecheterieAddress(targetCommune, "");
+        if (foundAddr) {
+          srv.adresse = foundAddr;
+          srv.preuves = Array.from(
+            new Set([
+              ...(srv.preuves || []),
+              "Adresse déchèterie précisée via BAN",
+            ])
+          );
+          updated += 1;
+        }
+      }
+    }
+  }
+
+  if (updated > 0) {
+    console.log(`Adresses déchèteries précisées via BAN : ${updated}.`);
+  }
+}
+
 async function fetchDepartementInfo(deptCode) {
   const url = `https://geo.api.gouv.fr/departements/${encodeURIComponent(
     deptCode
@@ -1140,7 +1241,6 @@ function extractSinoeFields(row) {
     )
       out.commune = s;
 
-    // Ignore strict numeric IDs (ex. "4479", "5415") when looking for installation name
     if (
       !out.nom &&
       !isPureNumericCode(s) &&
@@ -1396,12 +1496,29 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
-// Détermine si une entité SIRENE / Santé est une structure pertinente (Maison de santé / SISA / Pharmacie / Soins)
-// et exclut les praticiens individuels hors périmètre (ex. 86.90D), haltes-garderies (88.91A) ou locations immobilières (68.20B)
-function evaluateHealthSireneEntity({ nomEnseigne, naf, natureJuridique }) {
+// Évalue si un établissement SIRENE relève réellement de la catégorie "Santé & urgences"
+// en conservant SANA TERRA / maisons de santé / SISA / soins / pharmacies,
+// tout en excluant les adresses immobilières (68.20B), praticiens hors périmètre (86.90D) et haltes-garderies (88.91A)
+function evaluateHealthSireneEntity({ nomEnseigne, adresse, naf, natureJuridique }) {
   const normName = normalizeKeyPart(nomEnseigne);
+  const normAddr = normalizeKeyPart(adresse);
   const cleanNaf = cleanText(naf);
   const cleanNj = cleanText(natureJuridique);
+
+  // Exclusions explicites des faux positifs :
+  // - Location immobilière / ancienne mairie (68.20B ou libellé/adresse "MAIRIE 3 RUE DE L'EGLISE")
+  // - Praticiens individuels hors soins directs (86.90D)
+  // - Haltes-garderies / crèches (88.91A)
+  if (
+    cleanNaf === "68.20B" ||
+    cleanNaf === "86.90D" ||
+    cleanNaf === "88.91A" ||
+    normName.includes("halte garderie") ||
+    normName.includes("creche") ||
+    (normName === "maison medicale" && normAddr.includes("mairie"))
+  ) {
+    return { keep: false, isSisaOrMsp: false };
+  }
 
   const isExplicitMspOrSisa =
     cleanNj === "6599" ||
@@ -1413,23 +1530,10 @@ function evaluateHealthSireneEntity({ nomEnseigne, naf, natureJuridique }) {
     normName.includes("pole de sante") ||
     normName.includes("centre de sante");
 
-  // Exclusions explicites des faux positifs observés
-  if (
-    cleanNaf === "88.91A" ||
-    cleanNaf === "86.90D" ||
-    normName.includes("halte garderie") ||
-    normName.includes("creche")
-  ) {
-    return { keep: false, isSisaOrMsp: false };
-  }
-
-  // Si c'est une SISA / Maison de santé / Sana Terra, on conserve impérativement
-  // même si le code NAF est 66.19A / 86.21Z / 86.90F / etc.
   if (isExplicitMspOrSisa) {
     return { keep: true, isSisaOrMsp: true };
   }
 
-  // Sinon, on garde uniquement les activités sanitaires / pharmacies / soins directs
   const allowedNafs = new Set([
     "47.73Z", // Pharmacie
     "86.10Z", // Établissement hospitalier
@@ -1527,18 +1631,6 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
               etab.activite_principale || ent.activite_principale || ""
             );
             const natureJuridique = cleanText(ent.nature_juridique || "");
-
-            const evalResult = evaluateHealthSireneEntity({
-              nomEnseigne,
-              naf,
-              natureJuridique,
-            });
-            if (!evalResult.keep) continue;
-
-            const siret = cleanText(etab.siret || ent.siren || "");
-            if (siret && seenSiret.has(siret)) continue;
-            if (siret) seenSiret.add(siret);
-
             const adresse = cleanText(
               etab.adresse ||
                 [
@@ -1551,6 +1643,18 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
                   .filter(Boolean)
                   .join(" ")
             );
+
+            const evalResult = evaluateHealthSireneEntity({
+              nomEnseigne,
+              adresse,
+              naf,
+              natureJuridique,
+            });
+            if (!evalResult.keep) continue;
+
+            const siret = cleanText(etab.siret || ent.siren || "");
+            if (siret && seenSiret.has(siret)) continue;
+            if (siret) seenSiret.add(siret);
 
             const item = {
               categorie: "Santé & urgences",
@@ -1889,6 +1993,110 @@ out center tags;
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
+// Enrichit téléphone / horaires / site web des structures de santé via l'annuaire Santé.fr (API recherche publique)
+async function enrichHealthContactDetails(communes) {
+  let enrichedCount = 0;
+  const targets = [];
+
+  for (const comm of communes) {
+    for (const srv of comm.services || []) {
+      if (
+        srv.categorie === "Santé & urgences" &&
+        (!srv.telephone || !srv.siteWeb || !srv.horaires?.length)
+      ) {
+        targets.push({ comm, srv });
+      }
+    }
+  }
+
+  const uniqueCommuneQueries = Array.from(
+    new Map(
+      targets.map(({ comm, srv }) => [
+        `${comm.code}|${normalizeKeyPart(srv.nom).slice(0, 24)}`,
+        { comm, srv },
+      ])
+    ).values()
+  ).slice(0, 180);
+
+  const santeByCommune = new Map();
+
+  for (const { comm, srv } of uniqueCommuneQueries) {
+    if (santeByCommune.has(comm.code)) continue;
+    try {
+      const q = encodeURIComponent(`${srv.nom} ${comm.codePostal} ${comm.nom}`);
+      const url = `https://www.sante.fr/api/v1/search?q=${q}`;
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "ToutPresTerritoire/0.1 (contact@sanaterrastudio.org)",
+        },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const items = Array.isArray(json?.results)
+        ? json.results
+        : Array.isArray(json?.data)
+        ? json.data
+        : [];
+      if (items.length > 0) {
+        santeByCommune.set(comm.code, items);
+      }
+    } catch {
+      // Silencieux si l'endpoint Santé.fr n'est pas accessible
+    }
+  }
+
+  for (const { comm, srv } of targets) {
+    const candidates = santeByCommune.get(comm.code) || [];
+    const srvNorm = normalizeKeyPart(srv.nom);
+    const match = candidates.find((c) => {
+      const candNorm = normalizeKeyPart(
+        c?.title || c?.name || c?.libelle || c?.nom || ""
+      );
+      return (
+        candNorm &&
+        (candNorm.includes(srvNorm) ||
+          srvNorm.includes(candNorm) ||
+          (srvNorm.includes("sana terra") && candNorm.includes("sana terra")))
+      );
+    });
+    if (!match) continue;
+
+    const tel = formatPhoneFr(
+      match.phone || match.telephone || match.tel || ""
+    );
+    const web = extractSiteWeb(match.website || match.url || match.site || "");
+    const hours = extractHoraires(
+      match.opening_hours || match.horaires || match.plages_ouverture || ""
+    );
+
+    let changed = false;
+    if (!srv.telephone && tel) {
+      srv.telephone = tel;
+      changed = true;
+    }
+    if (!srv.siteWeb && web) {
+      srv.siteWeb = web;
+      changed = true;
+    }
+    if ((!srv.horaires || srv.horaires.length === 0) && hours.length > 0) {
+      srv.horaires = hours;
+      changed = true;
+    }
+    if (changed) {
+      srv.preuves = Array.from(
+        new Set([...(srv.preuves || []), "Coordonnées/horaires enrichis"])
+      );
+      enrichedCount += 1;
+    }
+  }
+
+  if (enrichedCount > 0) {
+    console.log(`Enrichissement Santé : ${enrichedCount} fiches complétées.`);
+  }
+}
+
 function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
   const bySignature = new Map();
 
@@ -2153,6 +2361,7 @@ async function main() {
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
   await enrichMissingAddressesWithBan(communes);
+  await enrichHealthContactDetails(communes);
 
   const epcis = {};
   for (const [epciKey, epciEntry] of epcisCatalog.entries()) {
@@ -2177,6 +2386,8 @@ async function main() {
       servicesIntercommunaux: cleanedInterco,
     };
   }
+
+  await enrichDecheterieAddresses(communes, epcis);
 
   const expectedCount = EXPECTED_COMMUNES_BY_DEPT[deptCode];
   if (expectedCount && communes.length !== expectedCount) {
