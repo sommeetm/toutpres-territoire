@@ -67,7 +67,7 @@ const RAYONS_KM = [
 
 const QUICK_CATEGORIES = [
   { id: "ALL", label: "Tous les services" },
-  { id: "Mairie & démarches", label: "Mairie" },
+  { id: "Mairie & démarches", label: "Mairie & quartiers" },
   { id: "Déchèterie", label: "Déchèterie" },
   { id: "France Services", label: "France Services" },
   { id: "Gendarmerie & police", label: "Gendarmerie" },
@@ -79,7 +79,7 @@ const QUICK_CATEGORIES = [
 const SYNONYM_GROUPS: string[][] = [
   ["decheterie", "dechetter", "dechets", "dechet", "environnement", "ordures", "recyclage"],
   ["gendarmerie", "commissariat", "police", "securite", "brigade"],
-  ["mairie", "demarches", "etat civil", "hotel de ville"],
+  ["mairie", "quartier", "annexe", "antenne", "demarches", "etat civil", "hotel de ville"],
   ["bibliotheque", "mediatheque", "culture", "livres"],
   ["poste", "courrier", "postal", "colis", "agence postale"],
   ["tourisme", "syndicat d'initiative", "accueil"],
@@ -259,7 +259,7 @@ function ServiceCard({
           <button
             type="button"
             onClick={() => onSelectCommune(srv.communeId)}
-            title={`Basculer sur la commune de ${srv.communeNom}`}
+            title={`Centrer sur ${srv.communeNom}`}
             className="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#1E4A5F]/80 hover:bg-[#31C6FF] hover:text-[#07111F] border border-[#31C6FF]/35 text-[#9BE3FF] transition cursor-pointer"
           >
             {srv.communeNom} • {formatDistance(srv.distanceKm)}
@@ -328,15 +328,14 @@ export default function TerritoireSommePage() {
       })
       .then((json: TerritoirePayload) => {
         setData(json);
-        const amiens = json.communes.find((c) => c.nom === "Amiens") ?? json.communes[0];
-        if (amiens) setSelectedId(amiens.id);
+        // Aucune commune sélectionnée par défaut au chargement
       })
       .catch((e) => setError(e.message));
   }, []);
 
   const commune = useMemo(() => {
-    if (!data) return null;
-    return data.communes.find((c) => c.id === selectedId) ?? data.communes[0] ?? null;
+    if (!data || !selectedId) return null;
+    return data.communes.find((c) => c.id === selectedId) ?? null;
   }, [data, selectedId]);
 
   const communeSuggestions = useMemo(() => {
@@ -348,21 +347,44 @@ export default function TerritoireSommePage() {
       .slice(0, 8);
   }, [data, communeQuery]);
 
+  const matchesServiceFilters = (srv: ServiceItem) => {
+    if (selectedCategory !== "ALL" && srv.categorie !== selectedCategory) {
+      return false;
+    }
+    if (serviceQuery.trim().length > 0) {
+      const haystack = normalizeSearch(`${srv.categorie} ${srv.nom} ${srv.adresse}`);
+      return matchesQueryTokens(haystack, serviceQuery);
+    }
+    return true;
+  };
+
+  // Recherche départementale lorsqu'aucune commune n'est encore sélectionnée
+  const departmentWideServices = useMemo<NearbyServiceItem[]>(() => {
+    if (!data || commune) return [];
+    const hasFilter = selectedCategory !== "ALL" || serviceQuery.trim().length >= 2;
+    if (!hasFilter) return [];
+
+    const matches: NearbyServiceItem[] = [];
+    for (const c of data.communes) {
+      for (const srv of c.services) {
+        if (!matchesServiceFilters(srv)) continue;
+        matches.push({
+          ...srv,
+          communeId: c.id,
+          communeNom: c.nom,
+          codePostal: c.codePostal,
+          distanceKm: 0,
+          isSameCommune: false,
+        });
+      }
+    }
+    return matches.slice(0, 30);
+  }, [data, commune, selectedCategory, serviceQuery]);
+
   const { localServices, nearbyServices, nearestFallbackServices } = useMemo(() => {
     if (!data || !commune) {
       return { localServices: [], nearbyServices: [], nearestFallbackServices: [] };
     }
-
-    const matchesFilters = (srv: ServiceItem) => {
-      if (selectedCategory !== "ALL" && srv.categorie !== selectedCategory) {
-        return false;
-      }
-      if (serviceQuery.trim().length > 0) {
-        const haystack = normalizeSearch(`${srv.categorie} ${srv.nom} ${srv.adresse}`);
-        return matchesQueryTokens(haystack, serviceQuery);
-      }
-      return true;
-    };
 
     const allWithDistance: NearbyServiceItem[] = [];
 
@@ -371,7 +393,7 @@ export default function TerritoireSommePage() {
       const dist = isSame ? 0 : distanceKm(commune.lat, commune.lon, c.lat, c.lon);
 
       for (const srv of c.services) {
-        if (!matchesFilters(srv)) continue;
+        if (!matchesServiceFilters(srv)) continue;
         allWithDistance.push({
           ...srv,
           communeId: c.id,
@@ -409,6 +431,15 @@ export default function TerritoireSommePage() {
     setSelectedId(id);
     setCommuneQuery("");
     setGeoInfo(null);
+  }
+
+  function handleResetAll() {
+    setSelectedId("");
+    setCommuneQuery("");
+    setServiceQuery("");
+    setSelectedCategory("ALL");
+    setGeoInfo(null);
+    setGeoError(null);
   }
 
   function selectNearestCommune(lat: number, lon: number, sourceLabel?: string) {
@@ -523,7 +554,7 @@ export default function TerritoireSommePage() {
               Services utiles &amp; démarches autour de chez vous
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Choisissez votre commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme et découvrez les services sur place et dans les communes voisines.
+              Recherchez une commune ou utilisez la géolocalisation pour voir les services sur place et à proximité parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme.
             </p>
           </div>
         </div>
@@ -542,19 +573,34 @@ export default function TerritoireSommePage() {
           </div>
         )}
 
-        {data && commune && (
+        {data && (
           <>
             <section className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-4 sm:p-6 shadow-xl space-y-5">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* ÉTAPE 1 : OÙ (Commune ou Géolocalisation) */}
+                {/* ÉTAPE 1 : OÙ */}
                 <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-[#31C6FF] flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5" /> 1. Votre commune
                     </span>
-                    <span className="text-[11px] font-bold text-[#E8CE91]">
-                      {commune.nom} ({commune.codePostal})
-                    </span>
+                    {commune ? (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-bold text-[#E8CE91]">
+                          {commune.nom} ({commune.codePostal})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleResetAll}
+                          className="text-[11px] font-bold text-slate-300 hover:text-white underline cursor-pointer"
+                        >
+                          Réinitialiser
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-slate-400">
+                        Aucune commune choisie
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2">
@@ -605,33 +651,35 @@ export default function TerritoireSommePage() {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                    <span className="text-[11px] font-semibold text-slate-300">
-                      Périmètre :
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {RAYONS_KM.map((r) => {
-                        const active = radiusKm === r.value;
-                        return (
-                          <button
-                            key={r.value}
-                            type="button"
-                            onClick={() => setRadiusKm(r.value)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
-                              active
-                                ? "bg-[#31C6FF] text-[#07111F]"
-                                : "bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
-                            }`}
-                          >
-                            {r.label}
-                          </button>
-                        );
-                      })}
+                  {commune && (
+                    <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                      <span className="text-[11px] font-semibold text-slate-300">
+                        Périmètre :
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {RAYONS_KM.map((r) => {
+                          const active = radiusKm === r.value;
+                          return (
+                            <button
+                              key={r.value}
+                              type="button"
+                              onClick={() => setRadiusKm(r.value)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
+                                active
+                                  ? "bg-[#31C6FF] text-[#07111F]"
+                                  : "bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
+                              }`}
+                            >
+                              {r.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
-                {/* ÉTAPE 2 : QUOI (Recherche de service + catégories) */}
+                {/* ÉTAPE 2 : QUOI */}
                 <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-[#E8CE91] flex items-center gap-1.5">
@@ -657,7 +705,7 @@ export default function TerritoireSommePage() {
                       type="text"
                       value={serviceQuery}
                       onChange={(e) => setServiceQuery(e.target.value)}
-                      placeholder="Ex : déchèterie, gendarmerie, poste, médecin..."
+                      placeholder="Ex : déchèterie, mairie de quartier, gendarmerie, poste..."
                       className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#13273B] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#E8CE91]"
                     />
                     {serviceQuery && (
@@ -707,104 +755,140 @@ export default function TerritoireSommePage() {
               )}
             </section>
 
-            {/* RÉSULTATS : 1. SUR PLACE DANS LA COMMUNE */}
-            <section className="space-y-6">
-              <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
-                      <Building2 className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                        Sur place • {commune.secteur}
-                      </p>
-                      <h2 className="text-xl font-black text-white">
-                        À {commune.nom} ({commune.codePostal})
-                      </h2>
-                    </div>
-                  </div>
-                  <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
-                    {localServices.length} {localServices.length > 1 ? "services" : "service"}
+            {/* ÉTAT INITIAL : AUCUNE COMMUNE CHOISIE ET AUCUN FILTRE SERVICE ACTIF */}
+            {!commune && departmentWideServices.length === 0 && (
+              <section className="rounded-3xl bg-[#13273B]/80 border border-white/15 p-6 sm:p-8 text-center space-y-2">
+                <p className="text-base font-black text-white">
+                  Commencez par saisir une commune ou cliquer sur « Me géolocaliser »
+                </p>
+                <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+                  Vous verrez alors les services sur place (y compris les mairies de quartier lorsqu&apos;elles existent) ainsi que les services des communes voisines.
+                </p>
+              </section>
+            )}
+
+            {/* RÉSULTATS DIRECTS PAR SERVICE QUAND AUCUNE COMMUNE N'EST SÉLECTIONNÉE */}
+            {!commune && departmentWideServices.length > 0 && (
+              <section className="rounded-3xl bg-[#13273B] border border-white/15 p-5 sm:p-6 shadow-xl space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h2 className="text-lg sm:text-xl font-black text-white">
+                    Services trouvés dans la Somme ({departmentWideServices.length}
+                    {departmentWideServices.length === 30 ? "+" : ""})
+                  </h2>
+                  <span className="text-xs text-slate-300">
+                    Cliquez sur une commune pour voir la proximité autour d&apos;elle
                   </span>
                 </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {departmentWideServices.map((srv, idx) => (
+                    <ServiceCard
+                      key={`dept-${srv.communeId}-${idx}`}
+                      srv={srv}
+                      onSelectCommune={handleSelectCommune}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
 
-                {localServices.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {localServices.map((srv, idx) => (
-                      <ServiceCard
-                        key={`local-${idx}`}
-                        srv={srv}
-                        onSelectCommune={handleSelectCommune}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-200/90 bg-[#091524]/35 rounded-2xl px-4 py-3 border border-white/10">
-                    Aucun service correspondant directement sur la commune de {commune.nom}.
-                    {radiusKm > 0 && " Consultez les services de proximité ci-dessous."}
-                  </p>
-                )}
-              </article>
-
-              {/* RÉSULTATS : 2. À PROXIMITÉ */}
-              {radiusKm > 0 && nearbyServices.length > 0 && (
-                <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
+            {/* RÉSULTATS POUR LA COMMUNE SÉLECTIONNÉE */}
+            {commune && (
+              <section className="space-y-6">
+                <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2.5 rounded-2xl bg-[#167D67]/30 border border-emerald-300/30 text-emerald-300">
-                        <Sparkles className="w-5 h-5" />
+                      <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
+                        <Building2 className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
-                          Intercommunalité &amp; alentours • Rayon de {radiusKm} km
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
+                          Sur place • {commune.secteur}
                         </p>
-                        <h2 className="text-lg sm:text-xl font-black text-white">
-                          Services à proximité de {commune.nom}
+                        <h2 className="text-xl font-black text-white">
+                          À {commune.nom} ({commune.codePostal})
                         </h2>
                       </div>
                     </div>
-                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
-                      Triés par distance
+                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
+                      {localServices.length} {localServices.length > 1 ? "services" : "service"}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {nearbyServices.map((srv, idx) => (
-                      <ServiceCard
-                        key={`nearby-${srv.communeId}-${idx}`}
-                        srv={srv}
-                        onSelectCommune={handleSelectCommune}
-                      />
-                    ))}
-                  </div>
-                </article>
-              )}
-
-              {/* REPLI INTELLIGENT : PLUS PROCHES DANS LE DÉPARTEMENT */}
-              {nearestFallbackServices.length > 0 && (
-                <article className="rounded-3xl bg-[#13273B] border border-[#E8CE91]/35 p-5 sm:p-6 shadow-xl space-y-4">
-                  <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
-                      Aucun résultat dans un rayon de {radiusKm} km
+                  {localServices.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {localServices.map((srv, idx) => (
+                        <ServiceCard
+                          key={`local-${idx}`}
+                          srv={srv}
+                          onSelectCommune={handleSelectCommune}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-200/90 bg-[#091524]/35 rounded-2xl px-4 py-3 border border-white/10">
+                      Aucun service correspondant directement sur la commune de {commune.nom}.
+                      {radiusKm > 0 && " Consultez les services de proximité ci-dessous."}
                     </p>
-                    <h2 className="text-lg font-black text-white">
-                      Les plus proches dans la Somme depuis {commune.nom}
-                    </h2>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {nearestFallbackServices.map((srv, idx) => (
-                      <ServiceCard
-                        key={`fallback-${srv.communeId}-${idx}`}
-                        srv={srv}
-                        onSelectCommune={handleSelectCommune}
-                      />
-                    ))}
-                  </div>
+                  )}
                 </article>
-              )}
-            </section>
+
+                {radiusKm > 0 && nearbyServices.length > 0 && (
+                  <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                      <div className="flex items-center gap-2.5">
+                        <div className="p-2.5 rounded-2xl bg-[#167D67]/30 border border-emerald-300/30 text-emerald-300">
+                          <Sparkles className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                            Intercommunalité &amp; alentours • Rayon de {radiusKm} km
+                          </p>
+                          <h2 className="text-lg sm:text-xl font-black text-white">
+                            Services à proximité de {commune.nom}
+                          </h2>
+                        </div>
+                      </div>
+                      <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
+                        Triés par distance
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {nearbyServices.map((srv, idx) => (
+                        <ServiceCard
+                          key={`nearby-${srv.communeId}-${idx}`}
+                          srv={srv}
+                          onSelectCommune={handleSelectCommune}
+                        />
+                      ))}
+                    </div>
+                  </article>
+                )}
+
+                {nearestFallbackServices.length > 0 && (
+                  <article className="rounded-3xl bg-[#13273B] border border-[#E8CE91]/35 p-5 sm:p-6 shadow-xl space-y-4">
+                    <div>
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
+                        Aucun résultat dans un rayon de {radiusKm} km
+                      </p>
+                      <h2 className="text-lg font-black text-white">
+                        Les plus proches dans la Somme depuis {commune.nom}
+                      </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {nearestFallbackServices.map((srv, idx) => (
+                        <ServiceCard
+                          key={`fallback-${srv.communeId}-${idx}`}
+                          srv={srv}
+                          onSelectCommune={handleSelectCommune}
+                        />
+                      ))}
+                    </div>
+                  </article>
+                )}
+              </section>
+            )}
           </>
         )}
       </main>
