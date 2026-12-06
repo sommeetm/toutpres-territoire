@@ -3,7 +3,7 @@ import path from "node:path";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
-const MAX_SERVICES_PER_COMMUNE = Number(process.env.MAX_SERVICES_PER_COMMUNE || 50);
+const MAX_SERVICES_PER_COMMUNE = Number(process.env.MAX_SERVICES_PER_COMMUNE || 80);
 
 function getOutputPath(deptCode) {
   if (deptCode === "80") {
@@ -46,7 +46,12 @@ function formatPhoneFr(raw) {
 
 function normalizeServiceCategory(pivot, nom = "") {
   const p = normalizeKeyPart(`${pivot || ""} ${nom || ""}`);
-  if (p.includes("decheter") || p.includes("dechetter") || p.includes("recycl")) {
+  if (
+    p.includes("decheter") ||
+    p.includes("dechetter") ||
+    p.includes("recycl") ||
+    p.includes("dechet")
+  ) {
     return "Déchèterie";
   }
   if (p.includes("mairie")) return "Mairie & démarches";
@@ -56,7 +61,9 @@ function normalizeServiceCategory(pivot, nom = "") {
   if (p.includes("gendarmerie") || p.includes("commissariat") || p.includes("police")) {
     return "Gendarmerie & police";
   }
-  if (p.includes("poste") || p.includes("courrier")) return "La Poste";
+  if (p.includes("poste") || p.includes("courrier") || p.includes("postal")) {
+    return "La Poste";
+  }
   if (
     p.includes("hopital") ||
     p.includes("clinique") ||
@@ -221,7 +228,7 @@ async function fetchWithRetry(url, { retries = 3, timeoutMs = 20000, label = "AP
 }
 
 /**
- * 1. Référentiel Géo de l'État : communes (INSEE, CP, EPCI principal, centroïde)
+ * 1. Référentiel Géo de l'État
  */
 async function fetchDepartementInfo(deptCode) {
   const url = `https://geo.api.gouv.fr/departements/${encodeURIComponent(deptCode)}?fields=nom,code`;
@@ -242,8 +249,7 @@ async function fetchCommunesByDepartement(deptCode) {
 }
 
 /**
- * 2. Référentiel Collectivités (BANATIC / DGCL) :
- *    Groupements (EPCI, syndicats) et compétences exercées par commune
+ * 2. Référentiel Collectivités (BANATIC / DGCL)
  */
 async function fetchGroupementsEtCompetences(deptCode) {
   const groupementsByInsee = new Map();
@@ -296,21 +302,15 @@ async function fetchGroupementsEtCompetences(deptCode) {
         });
       }
     }
-
-    console.log(
-      `Référentiel Collectivités (${deptCode}) : ${groupementsCatalog.size} groupement(s) indexé(s).`
-    );
   } catch (err) {
-    console.warn(
-      `Référentiel Collectivités indisponible (${deptCode}) : ${err.message} (utilisation du rattachement EPCI API Géo).`
-    );
+    console.warn(`Référentiel Collectivités (${deptCode}) : ${err.message}`);
   }
 
   return { groupementsByInsee, groupementsCatalog };
 }
 
 /**
- * Extrait les codes INSEE de compétence géographique d'un enregistrement Service-Public
+ * 3. API Annuaire Service-Public + compétence géographique des services locaux
  */
 function extractInseeCompetenceFromServicePublic(record, communesBase) {
   const inseeSet = new Set();
@@ -357,15 +357,11 @@ function extractInseeCompetenceFromServicePublic(record, communesBase) {
   return Array.from(inseeSet).filter((code) => validDeptCodes.has(code));
 }
 
-/**
- * 3. API Annuaire Service-Public + compétence géographique des services locaux
- */
 async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
   const byInsee = new Map();
   const limit = 100;
   let offset = 0;
   let total = Infinity;
-  let countWithGeoScope = 0;
 
   while (offset < total && offset < 5000) {
     const where = encodeURIComponent(`startswith(code_insee_commune, "${deptCode}")`);
@@ -421,8 +417,6 @@ async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
       }
 
       const targetInsees = extractInseeCompetenceFromServicePublic(r, communesBase);
-      if (targetInsees.length > 1) countWithGeoScope++;
-
       const categorie = normalizeServiceCategory(pivotType, r.nom);
       const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
 
@@ -450,17 +444,37 @@ async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
     offset += limit;
   }
 
-  console.log(
-    `Annuaire service-public (${deptCode}) : ${byInsee.size} commune(s) couvertes (${countWithGeoScope} services avec périmètre multi-communes).`
-  );
   return byInsee;
 }
 
 /**
- * 4. ADEME SINOE : interrogation dynamique des déchèteries et vérification
- *    du lien collectivité compétente / gestionnaire / périmètre desservi.
- *    AUCUNE règle de proximité géographique et AUCUN code en dur.
+ * 4. Découverte dynamique des jeux ADEME / SINOE et extraction des déchèteries
  */
+async function discoverAdemeDecheterieDatasets() {
+  const candidates = new Set([
+    "sinoe-(r)-annuaire-des-decheteries-dma",
+    "sinoe-annuaire-des-decheteries",
+  ]);
+
+  try {
+    const res = await fetchWithRetry(
+      "https://data.ademe.fr/data-fair/api/v1/datasets?q=decheterie&size=20",
+      { retries: 2, timeoutMs: 12000, label: "Catalogue ADEME (decheterie)" }
+    );
+    const json = await res.json();
+    for (const ds of json.results || []) {
+      const id = String(ds.id || ds.slug || "").trim();
+      if (id && normalizeKeyPart(`${id} ${ds.title || ""}`).includes("decheter")) {
+        candidates.add(id);
+      }
+    }
+  } catch {
+    // ignore catalog discovery error
+  }
+
+  return Array.from(candidates);
+}
+
 function extractSinoeFields(row) {
   const entries = Object.entries(row || {});
   const out = {
@@ -542,10 +556,7 @@ function resolveCommuneImplantation(fields, communesBase, deptCode) {
 
 async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee) {
   const byInsee = new Map();
-  const datasets = [
-    "sinoe-(r)-annuaire-des-decheteries-dma",
-    "sinoe-annuaire-des-decheteries",
-  ];
+  const datasets = await discoverAdemeDecheterieDatasets();
 
   let allLines = [];
   for (const datasetId of datasets) {
@@ -553,7 +564,9 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
       const pageSize = 500;
       const collected = [];
       for (let page = 1; page <= 20; page++) {
-        const url = `https://data.ademe.fr/data-fair/api/v1/datasets/${datasetId}/lines?size=${pageSize}&page=${page}`;
+        const url = `https://data.ademe.fr/data-fair/api/v1/datasets/${encodeURIComponent(
+          datasetId
+        )}/lines?size=${pageSize}&page=${page}`;
         const res = await fetchWithRetry(url, {
           retries: 2,
           timeoutMs: 20000,
@@ -568,6 +581,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
       }
       if (collected.length > 0) {
         allLines = collected;
+        console.log(`ADEME SINOE : jeu '${datasetId}' chargé (${allLines.length} lignes).`);
         break;
       }
     } catch (err) {
@@ -576,9 +590,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
   }
 
   if (allLines.length === 0) {
-    console.warn(
-      `ADEME SINOE (${deptCode}) : aucune donnée récupérable depuis l'API. Aucun rattachement déchèterie inventé.`
-    );
+    console.warn(`ADEME SINOE (${deptCode}) : aucune donnée récupérable.`);
     return byInsee;
   }
 
@@ -645,9 +657,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
         continue;
       }
 
-      const statut =
-        isImplantation || isExplicitlyServed ? "confirme" : "non_confirme";
-
+      const statut = isImplantation || isExplicitlyServed ? "confirme" : "non_confirme";
       const motif = isImplantation
         ? "Établissement implanté sur la commune (ADEME SINOE)"
         : isExplicitlyServed
@@ -674,9 +684,72 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
     }
   }
 
-  console.log(
-    `ADEME SINOE (${deptCode}) : ${deptLines.length} installation(s) analysée(s), rattachées à ${byInsee.size} commune(s).`
-  );
+  return byInsee;
+}
+
+/**
+ * 5. Complément INSEE Base permanente des équipements (BPE) via data.gouv.fr
+ */
+async function fetchInseeBpeEquipements(deptCode, communesBase) {
+  const byInsee = new Map();
+
+  try {
+    const searchRes = await fetchWithRetry(
+      "https://www.data.gouv.fr/api/1/datasets/?q=base+permanente+des+equipements+bpe&page_size=5",
+      { retries: 2, timeoutMs: 12000, label: "data.gouv.fr (recherche BPE)" }
+    );
+    const searchJson = await searchRes.json();
+    const dataset = (searchJson.data || []).find((d) =>
+      normalizeKeyPart(d.title || "").includes("equipements")
+    );
+
+    const tabularResource = dataset?.resources?.find(
+      (r) => r.format && ["csv", "parquet", "json"].includes(normalizeKeyPart(r.format))
+    );
+
+    if (!tabularResource?.id) {
+      return byInsee;
+    }
+
+    const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+      tabularResource.id
+    )}/data/?DEP__exact=${encodeURIComponent(deptCode)}&page_size=200`;
+    const res = await fetchWithRetry(url, {
+      retries: 2,
+      timeoutMs: 15000,
+      label: `INSEE BPE (${deptCode})`,
+    });
+    const json = await res.json();
+
+    for (const row of json.data || []) {
+      const insee = String(row.DEPCOM || row.CODGEO || row.COM || "").trim();
+      const commune = communesBase.find((c) => c.code === insee);
+      if (!commune) continue;
+
+      const typeEq = String(row.TYPEQU || row.LIB_TYPEQU || row.LIBELLE || "").trim();
+      const nomEq = String(row.NOM || row.LIBELLE || typeEq || "Équipement public").trim();
+      const cat = normalizeServiceCategory(typeEq, nomEq);
+
+      if (cat === "Service public") continue;
+
+      const item = {
+        categorie: cat,
+        nom: nomEq,
+        adresse: `${commune.codePostal} ${commune.nom}`,
+        telephone: "",
+        siteWeb: "",
+        rattachement: "confirme",
+        motifRattachement: "Équipement référencé sur la commune (INSEE BPE)",
+        source: "INSEE BPE",
+      };
+
+      if (!byInsee.has(insee)) byInsee.set(insee, []);
+      byInsee.get(insee).push(item);
+    }
+  } catch (err) {
+    console.warn(`INSEE BPE (${deptCode}) : ${err.message}`);
+  }
+
   return byInsee;
 }
 
@@ -753,9 +826,10 @@ async function main() {
     };
   });
 
-  const [servicesPublicsByInsee, decheteriesByInsee] = await Promise.all([
+  const [servicesPublicsByInsee, decheteriesByInsee, bpeByInsee] = await Promise.all([
     fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase),
     fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee),
+    fetchInseeBpeEquipements(deptCode, communesBase),
   ]);
 
   const communes = communesBase
@@ -763,6 +837,7 @@ async function main() {
       const merged = [
         ...(decheteriesByInsee.get(c.code) || []),
         ...(servicesPublicsByInsee.get(c.code) || []),
+        ...(bpeByInsee.get(c.code) || []),
       ];
 
       const cleaned = cleanServicesList(merged, MAX_SERVICES_PER_COMMUNE);
