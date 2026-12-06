@@ -256,7 +256,6 @@ function cleanServicesList(services, maxItems = 40) {
     const exactKey = `${normCat}|${normNom}|${normAddr}`;
     if (seenExact.has(exactKey)) continue;
 
-    // Évite les doublons de déchèterie ayant le même nom mais une adresse légèrement différente
     if (normCat === "decheterie") {
       const dechKey = `${normCat}|${normNom}`;
       if (seenDecheterieName.has(dechKey)) continue;
@@ -401,7 +400,9 @@ async function fetchServicesPublics80(communesBase = []) {
       if (!targetInsee && adresseTexte) {
         const cpMatch = adresseTexte.match(/\b(80\d{3})\b/);
         if (cpMatch) {
-          const foundByCp = communesBase.find((c) => (c.codesPostaux || [c.codePostal]).includes(cpMatch[1]));
+          const foundByCp = communesBase.find((c) =>
+            (c.codesPostaux || [c.codePostal]).includes(cpMatch[1])
+          );
           if (foundByCp) targetInsee = foundByCp.code;
         }
       }
@@ -559,7 +560,7 @@ function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
 }
 
 /**
- * Récupère les déchèteries actives de la Somme (80) depuis la base officielle ADEME SINOE
+ * Récupère les déchèteries de la Somme (80) depuis ADEME SINOE DMA
  * et les rattache aux communes selon l'EPCI, un secours <= 10 km si aucun EPCI couvert,
  * et les éventuelles exceptions manuelles.
  */
@@ -569,26 +570,45 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
 
   try {
     const url =
-      "https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-actives/lines?size=200&q=80&q_fields=C_DEPT";
+      "https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-dma/lines?size=500";
     const res = await fetchWithRetry(url, {
       retries: 3,
       timeoutMs: 25000,
-      label: "ADEME SINOE",
+      label: "ADEME SINOE DMA",
     });
 
     const json = await res.json();
-    const lines = json.results || [];
+    const allLines = json.results || [];
+
+    const lines = allLines.filter((row) => {
+      const dept = String(row.C_DEPT ?? row.code_departement ?? row.dept ?? "").trim();
+      const cp = String(row.C_POSTAL ?? row.code_postal ?? "").trim();
+      return dept === "80" || /^80\d{3}$/.test(cp);
+    });
+
+    if (lines.length > 0) {
+      console.log("Champs SINOE DMA détectés :", Object.keys(lines[0]).join(", "));
+    }
 
     for (const row of lines) {
-      if (String(row.C_DEPT || "").trim() !== "80") continue;
+      const normalizedRow = {
+        ...row,
+        L_COMMUNE: row.L_COMMUNE ?? row.nom_commune ?? row.commune ?? "",
+        C_POSTAL: row.C_POSTAL ?? row.code_postal ?? "",
+        N_SERVICE: row.N_SERVICE ?? row.NOM_INST ?? row.nom_installation ?? row.nom ?? "",
+        L_ADRESSE: row.L_ADRESSE ?? row.adresse ?? "",
+        N_MOA: row.N_MOA ?? row.maitre_ouvrage ?? "",
+        TEL: row.TEL ?? row.TELEPHONE ?? row.telephone ?? "",
+        SITE_WEB: row.SITE_WEB ?? row.URL ?? row.site_internet ?? "",
+      };
 
-      const nomInstallation = String(row.N_SERVICE || row.NOM_INST || "").trim();
-      const communeNomRaw = String(row.L_COMMUNE || "").trim();
-      const cp = String(row.C_POSTAL || "").trim();
-      const adresseVoie = String(row.L_ADRESSE || "").trim();
-      const maitreOuvrage = String(row.N_MOA || "").trim();
+      const nomInstallation = String(normalizedRow.N_SERVICE).trim();
+      const communeNomRaw = String(normalizedRow.L_COMMUNE).trim();
+      const cp = String(normalizedRow.C_POSTAL).trim();
+      const adresseVoie = String(normalizedRow.L_ADRESSE).trim();
+      const maitreOuvrage = String(normalizedRow.N_MOA).trim();
 
-      const targetCommune = findTargetCommuneForDecheterie(row, communesBase);
+      const targetCommune = findTargetCommuneForDecheterie(normalizedRow, communesBase);
       if (!targetCommune) {
         unmatchedRows.push({
           nom: nomInstallation,
@@ -613,8 +633,8 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
         categorie: "Déchèterie",
         nom: labelNom,
         adresse: adresseComplete,
-        telephone: formatPhoneFr(row.TEL || row.TELEPHONE || ""),
-        siteWeb: extractSiteWeb(row.SITE_WEB || row.URL || ""),
+        telephone: formatPhoneFr(normalizedRow.TEL),
+        siteWeb: extractSiteWeb(normalizedRow.SITE_WEB),
       };
 
       installations.push({
@@ -625,18 +645,18 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
 
     if (unmatchedRows.length > 0) {
       console.warn(
-        `ADEME SINOE : ${unmatchedRows.length} ligne(s) non rattachée(s) à une commune :`,
+        `ADEME SINOE DMA : ${unmatchedRows.length} ligne(s) non rattachée(s) :`,
         JSON.stringify(unmatchedRows)
       );
     }
 
     const byInsee = buildDecheteriesByInsee(installations, communesBase);
     console.log(
-      `ADEME SINOE : ${installations.length} installations actives traitées, rattachées à ${byInsee.size} communes dans la Somme (80).`
+      `ADEME SINOE DMA : ${installations.length} installation(s) rattachée(s) à ${byInsee.size} commune(s) dans le 80.`
     );
     return byInsee;
   } catch (err) {
-    console.warn("Erreur lors de la récupération ADEME SINOE :", err.message);
+    console.warn("Erreur lors de la récupération ADEME SINOE DMA :", err.message);
     return new Map();
   }
 }
@@ -651,9 +671,8 @@ async function main() {
   const communesBase = rawCommunes.map((c) => {
     const lon = c.centre?.coordinates?.[0] ?? 2.3;
     const lat = c.centre?.coordinates?.[1] ?? 49.9;
-    const codesPostaux = Array.isArray(c.codesPostaux) && c.codesPostaux.length > 0
-      ? c.codesPostaux
-      : ["80000"];
+    const codesPostaux =
+      Array.isArray(c.codesPostaux) && c.codesPostaux.length > 0 ? c.codesPostaux : ["80000"];
     return {
       code: c.code,
       nom: c.nom,
