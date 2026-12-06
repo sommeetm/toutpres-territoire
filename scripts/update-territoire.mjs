@@ -1499,30 +1499,41 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
 // Évalue si un établissement SIRENE relève réellement de la catégorie "Santé & urgences"
 // en conservant SANA TERRA / maisons de santé / SISA / soins / pharmacies,
 // tout en excluant les adresses immobilières (68.20B), praticiens hors périmètre (86.90D) et haltes-garderies (88.91A)
-function evaluateHealthSireneEntity({ nomEnseigne, adresse, naf, natureJuridique }) {
+function evaluateHealthSireneEntity({
+  nomEnseigne,
+  adresse,
+  naf,
+  natureJuridique,
+}) {
   const normName = normalizeKeyPart(nomEnseigne);
   const normAddr = normalizeKeyPart(adresse);
-  const cleanNaf = cleanText(naf);
+  const cleanNaf = cleanText(naf).toUpperCase();
   const cleanNj = cleanText(natureJuridique);
 
-  // Exclusions explicites des faux positifs :
-  // - Location immobilière / ancienne mairie (68.20B ou libellé/adresse "MAIRIE 3 RUE DE L'EGLISE")
-  // - Praticiens individuels hors soins directs (86.90D)
-  // - Haltes-garderies / crèches (88.91A)
+  // 1. Rejet immédiat des secteurs non sanitaires (agriculture, entreposage/logistique 52.10B, immobilier 68.x, etc.)
   if (
-    cleanNaf === "68.20B" ||
+    /^(0[1-9]|[1-5]\d|6[0-8]|7\d|8[0-5]|87|88|9\d)\./.test(cleanNaf) &&
+    cleanNaf !== "47.73Z"
+  ) {
+    return { keep: false, isSisaOrMsp: false };
+  }
+
+  // 2. Rejet explicite des faux positifs connus (praticiens hors périmètre, crèches/haltes-garderies, homonymes agricoles/logistique)
+  if (
     cleanNaf === "86.90D" ||
     cleanNaf === "88.91A" ||
-    normName.includes("halte garderie") ||
-    normName.includes("creche") ||
+    /\b(halte garderie|creche|raperie|cooperative|agricole|ferme|exploitation|stockage|entrepot|silo|logistique|transports?)\b/.test(
+      normName
+    ) ||
+    /\b(raperie|cooperative)\b/.test(normAddr) ||
     (normName === "maison medicale" && normAddr.includes("mairie"))
   ) {
     return { keep: false, isSisaOrMsp: false };
   }
 
-  const isExplicitMspOrSisa =
+  // 3. Maisons de santé / MSP / SISA / centres de santé : uniquement si le NAF est compatible avec la santé ou SISA 6599
+  const hasHealthOrSisaContext =
     cleanNj === "6599" ||
-    normName.includes("sana terra") ||
     /\bsisa\b/.test(normName) ||
     /\bmsp\b/.test(normName) ||
     normName.includes("maison de sante") ||
@@ -1530,11 +1541,7 @@ function evaluateHealthSireneEntity({ nomEnseigne, adresse, naf, natureJuridique
     normName.includes("pole de sante") ||
     normName.includes("centre de sante");
 
-  if (isExplicitMspOrSisa) {
-    return { keep: true, isSisaOrMsp: true };
-  }
-
-  const allowedNafs = new Set([
+  const allowedHealthNafs = new Set([
     "47.73Z", // Pharmacie
     "86.10Z", // Établissement hospitalier
     "86.21Z", // Médecine générale
@@ -1546,7 +1553,11 @@ function evaluateHealthSireneEntity({ nomEnseigne, adresse, naf, natureJuridique
     "86.90F", // Autres activités de santé humaine
   ]);
 
-  if (allowedNafs.has(cleanNaf)) {
+  if (hasHealthOrSisaContext && (allowedHealthNafs.has(cleanNaf) || cleanNj === "6599" || !cleanNaf)) {
+    return { keep: true, isSisaOrMsp: true };
+  }
+
+  if (allowedHealthNafs.has(cleanNaf)) {
     return { keep: true, isSisaOrMsp: false };
   }
 
