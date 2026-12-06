@@ -261,6 +261,30 @@ function cleanServicesList(services, maxItems = 40) {
   return out.slice(0, maxItems);
 }
 
+async function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithRetry(url, { retries = 4, timeoutMs = 25000, label = "API" } = {}) {
+  let lastError;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (!res.ok) {
+        throw new Error(`${label} HTTP ${res.status}`);
+      }
+      return res;
+    } catch (err) {
+      lastError = err;
+      console.warn(`${label} : tentative ${attempt}/${retries} échouée (${err.message})`);
+      if (attempt < retries) {
+        await sleep(1500 * attempt);
+      }
+    }
+  }
+  throw lastError;
+}
+
 async function readExistingServicesByInsee() {
   const existing = new Map();
   try {
@@ -276,12 +300,44 @@ async function readExistingServicesByInsee() {
   return existing;
 }
 
+async function readExistingCommunesFallback() {
+  try {
+    const raw = await fs.readFile(OUTPUT_PATH, "utf-8");
+    const json = JSON.parse(raw);
+    if (!Array.isArray(json.communes) || json.communes.length === 0) return null;
+    return json.communes.map((c) => ({
+      code: c.insee,
+      nom: c.nom,
+      codesPostaux: c.codePostal ? [c.codePostal] : ["80000"],
+      population: c.population || 0,
+      centre: { coordinates: [c.lon ?? 2.3, c.lat ?? 49.9] },
+      epci: c.epciCode ? { code: c.epciCode, nom: c.epciNom || "" } : null,
+    }));
+  } catch {
+    return null;
+  }
+}
+
 async function fetchCommunes80() {
   const url =
     "https://geo.api.gouv.fr/departements/80/communes?fields=nom,code,codesPostaux,population,centre,epci&format=json";
-  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`Erreur geo.api.gouv.fr: ${res.status}`);
-  return res.json();
+  try {
+    const res = await fetchWithRetry(url, {
+      retries: 4,
+      timeoutMs: 25000,
+      label: "geo.api.gouv.fr",
+    });
+    return res.json();
+  } catch (err) {
+    const fallback = await readExistingCommunesFallback();
+    if (fallback) {
+      console.warn(
+        `geo.api.gouv.fr indisponible (${err.message}) : repli sur ${fallback.length} communes existantes.`
+      );
+      return fallback;
+    }
+    throw err;
+  }
 }
 
 async function fetchServicesPublics80(communesBase = []) {
@@ -294,12 +350,19 @@ async function fetchServicesPublics80(communesBase = []) {
   while (offset < total && offset < 5000) {
     const where = encodeURIComponent('startswith(code_insee_commune, "80")');
     const url = `https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where=${where}&limit=${limit}&offset=${offset}`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) {
-      console.warn(`Annuaire service-public HTTP ${res.status} à offset=${offset}`);
+    let json;
+    try {
+      const res = await fetchWithRetry(url, {
+        retries: 3,
+        timeoutMs: 25000,
+        label: `Annuaire service-public (offset=${offset})`,
+      });
+      json = await res.json();
+    } catch (err) {
+      console.warn(`Annuaire service-public arrêté à offset=${offset} : ${err.message}`);
       break;
     }
-    const json = await res.json();
+
     total = json.total_count ?? 0;
     const records = json.results ?? [];
     if (records.length === 0) break;
@@ -455,11 +518,11 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
   try {
     const url =
       "https://data.ademe.fr/data-fair/api/v1/datasets/sinoe-(r)-annuaire-des-decheteries-actives/lines?size=200&q=80&q_fields=C_DEPT";
-    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) {
-      console.warn(`ADEME SINOE HTTP ${res.status}`);
-      return new Map();
-    }
+    const res = await fetchWithRetry(url, {
+      retries: 3,
+      timeoutMs: 25000,
+      label: "ADEME SINOE",
+    });
 
     const json = await res.json();
     const lines = json.results || [];
