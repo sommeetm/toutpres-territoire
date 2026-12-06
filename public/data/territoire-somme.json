@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T09:14:49.318Z",
+  "updatedAt": "2026-12-06T09:23:21.756Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -251,6 +251,67 @@
           "siteWeb": "https://littoral-hautsdefrance.cci.fr/",
           "horaires": [
             "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Agence France Travail ABBEVILLE",
+          "adresse": "11 Rue Paul Vimereu 80100 Abbeville",
+          "telephone": "3949",
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil d'Abbeville",
+          "adresse": "5 rue Jean de Ponthieu 80100 Abbeville",
+          "telephone": "36 46",
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ]
+        },
+        {
+          "categorie": "Gendarmerie & police",
+          "nom": "Police municipale - Abbeville",
+          "adresse": "1 place Max-Lejeune 80100 Abbeville",
+          "telephone": "03 22 25 43 38",
+          "siteWeb": "https://www.abbeville.fr/la-mairie/securite/",
+          "horaires": [
+            "Lundi au Vendredi : 07h30 - 19h30",
+            "Samedi : 08h30 - 18h30"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Conseil de prud'hommes d'Abbeville",
+          "adresse": "",
+          "telephone": "03 22 25 37 31",
+          "siteWeb": "https://www.justice.fr/fiche/saisir-conseil-prud-hommes-cph",
+          "horaires": [
+            "Lundi : 09h00 - 11h45 / 14h00 - 16h45",
+            "Mardi : 09h00 - 11h45 / 14h00 - 16h45",
+            "Vendredi : 09h00 - 11h45 / 14h00 - 16h45",
+            "Jeudi : 09h00 - 17h00"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Centre Autonomie Picardie Maritime",
+          "adresse": "2 Rive Droite de la Somme 80100 Abbeville",
+          "telephone": "03 22 97 21 26",
+          "siteWeb": "https://www.somme.fr/les-centres-autonomie/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Trésorerie hospitalière EPSMS-EHPAD 80",
+          "adresse": "44 rue du Soleil-Levant 80107 Abbeville Cedex",
+          "telephone": "03 22 25 36 36",
+          "siteWeb": "https://www.impots.gouv.fr/accueil",
+          "horaires": [
+            "Lundi au Vendredi : 08h45 - 12h30"
           ]
         }
       ]
@@ -1098,6 +1159,142 @@
           "siteWeb": "https://www.ameli.fr",
           "horaires": [
             "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h30"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Agence de l'environnement et de la maîtrise de l'énergie (ADEME) - Direction régionale Hauts-de-France - Site d'Amiens",
+          "adresse": "75 rue de la Vallée Cité administrative 80000 Amiens",
+          "telephone": "03 27 95 89 70",
+          "siteWeb": "https://www.ademe.fr/direction-regionale/hauts-de-france/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 14h00 - 18h00"
+          ]
+        },
+        {
+          "categorie": "France Services",
+          "nom": "France services - Amiens - Est",
+          "adresse": "162 chaussée Jules Ferry 80000 Amiens",
+          "telephone": "03 22 50 47 34",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h00",
+            "Mardi au Vendredi : 09h00 - 12h30 / 13h30 - 17h00"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Point conseil budget - Union départementale des associations familiales (UDAF 80) - Amiens",
+          "adresse": "36 rue du Général Leclerc 80010 Amiens",
+          "telephone": "07 86 86 31 98",
+          "siteWeb": "https://www.udaf80.fr/les-services-aux-familles/point-conseil-budget/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Greta Somme - Agence d'Amiens",
+          "adresse": "70 boulevard Saint-Quentin Cité scolaire 80000 Amiens",
+          "telephone": "03 22 33 23 90",
+          "siteWeb": "https://monavenirpro-hdf.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Association pour l'emploi des cadres (Apec) - Amiens",
+          "adresse": "30 avenue d’Italie Immeuble Montrachet 80000 Amiens",
+          "telephone": "08 09 36 12 12",
+          "siteWeb": "https://www.apec.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 19h00"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Office français de la biodiversité - Direction régionale Hauts-de-France",
+          "adresse": "53 rue de la Vallée 80000 Amiens",
+          "telephone": "07 63 50 98 05",
+          "siteWeb": "https://ofb.gouv.fr/hauts-de-france"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Conseil départemental - Somme",
+          "adresse": "43 rue de la République 80000 Amiens",
+          "telephone": "03 22 71 80 80",
+          "siteWeb": "https://www.somme.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15 / 13h45 - 17h30"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Institut national supérieur du professorat et de l'éducation (Inspé) - Académie d'Amiens",
+          "adresse": "10 rue des Français libres Citadelle 80000 Amiens",
+          "telephone": "03 64 26 84 40",
+          "siteWeb": "https://www.u-picardie.fr/ecole/inspe/"
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Service départemental à la jeunesse, à l'engagement et aux sports (SDJES) - Somme",
+          "adresse": "45 rue Saint Leu 80000 Amiens",
+          "telephone": "03 22 82 38 23",
+          "siteWeb": "https://www.ac-amiens.fr/minihome/direction-des-services-departementaux-de-l-education-nationale-de-la-somme-121431",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 13h30 - 16h00"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Tribunal judiciaire d'Amiens",
+          "adresse": "",
+          "telephone": "03 22 82 35 00",
+          "siteWeb": "http://www.justice.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h30"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Maison d'arrêt d'Amiens",
+          "adresse": "",
+          "telephone": "03 22 66 65 65",
+          "siteWeb": ""
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Commission des chefs de services financiers (CCSF) - Somme",
+          "adresse": "",
+          "telephone": "03 22 71 42 44",
+          "siteWeb": ""
+        },
+        {
+          "categorie": "Gendarmerie & police",
+          "nom": "Commissariat de police d'Amiens - Secteur Centre",
+          "adresse": "23 rue des otages 80000 Amiens",
+          "telephone": "03 64 51 80 00",
+          "siteWeb": "https://www.masecurite.interieur.gouv.fr/fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 14h00 - 17h30"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Centre national de la fonction publique territoriale (CNFPT) - Antenne départementale - Somme-Aisne",
+          "adresse": "16 square Friant-les-Quatre-Chênes 80011 Amiens",
+          "telephone": "03 22 33 78 20",
+          "siteWeb": "https://www.cnfpt.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h15"
+          ]
+        },
+        {
+          "categorie": "Service public",
+          "nom": "Banque de France - Bureau d’accueil et d’information - Amiens",
+          "adresse": "57 rue de la République 80000 Amiens",
+          "telephone": "34 14",
+          "siteWeb": "https://www.banque-france.fr",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 13h30 - 17h00"
           ]
         }
       ]
