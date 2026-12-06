@@ -39,6 +39,9 @@ interface ServiceItem {
   rattachement?: RattachementStatut;
   motifRattachement?: string;
   source?: string;
+  urlSource?: string;
+  dateVerification?: string;
+  fiabilite?: string;
   preuves?: string[];
 }
 
@@ -48,6 +51,7 @@ interface DisplayServiceItem extends ServiceItem {
   communeOrigineInsee: string;
   niveauAffichage: 1 | 2 | 3;
   isIntercommunalManaged?: boolean;
+  distanceDepuisSelectionKm?: number;
 }
 
 interface GroupementTerritoire {
@@ -115,6 +119,29 @@ const SYNONYM_GROUPS: string[][] = [
   ["france services", "msap", "aide aux demarches"],
   ["sante", "urgences", "hopital", "clinique", "maison de sante", "medecin", "pharmacie"],
 ];
+
+function distanceKm(
+  lat1?: number,
+  lon1?: number,
+  lat2?: number,
+  lon2?: number
+): number {
+  if (
+    typeof lat1 !== "number" ||
+    typeof lon1 !== "number" ||
+    typeof lat2 !== "number" ||
+    typeof lon2 !== "number"
+  ) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 function normalizeSearch(str: string): string {
   return String(str || "")
@@ -503,6 +530,10 @@ export default function TerritoireSommePage() {
       if (!matchesServiceFilters(srv)) continue;
       const implInsee = srv.implantationCommuneInsee || "";
       const implCommune = implInsee ? communeByInsee.get(implInsee) : undefined;
+      const distKm = implCommune
+        ? distanceKm(commune.lat, commune.lon, implCommune.lat, implCommune.lon)
+        : Number.POSITIVE_INFINITY;
+
       intercoItems.push({
         ...srv,
         implantationCommuneInsee: implInsee,
@@ -512,8 +543,16 @@ export default function TerritoireSommePage() {
         communeOrigineInsee: implInsee || commune.insee,
         niveauAffichage: 3,
         isIntercommunalManaged: true,
+        distanceDepuisSelectionKm: distKm,
       });
     }
+
+    intercoItems.sort((a, b) => {
+      const dA = a.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
+      const dB = b.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
+      if (dA !== dB) return dA - dB;
+      return a.nom.localeCompare(b.nom, "fr");
+    });
 
     // Niveau 1 : services physiquement implantés dans la commune sélectionnée
     const directItems: DisplayServiceItem[] = [];
@@ -529,19 +568,26 @@ export default function TerritoireSommePage() {
         communeOrigineInsee: commune.insee,
         niveauAffichage: 1,
         isIntercommunalManaged: intercoKeys.has(getServiceCanonicalKey(srv, i)),
+        distanceDepuisSelectionKm: 0,
       });
     }
 
     // Niveau 2 : services physiquement implantés dans les autres communes du même EPCI
-    // Règle de non-répétition : un établissement géré/organisé par l'EPCI et implanté
-    // dans une commune voisine apparaît uniquement au Niveau 3 (pas au Niveau 2).
+    // Triés des communes les plus proches aux plus éloignées depuis la commune sélectionnée
     const voisineItems: DisplayServiceItem[] = [];
     if (commune.epciCode) {
-      const epciCommunes = data.communes.filter(
-        (c) => c.insee !== commune.insee && c.epciCode === commune.epciCode
-      );
+      const epciCommunes = data.communes
+        .filter((c) => c.insee !== commune.insee && c.epciCode === commune.epciCode)
+        .map((c) => ({
+          commune: c,
+          distKm: distanceKm(commune.lat, commune.lon, c.lat, c.lon),
+        }))
+        .sort((a, b) => {
+          if (a.distKm !== b.distKm) return a.distKm - b.distKm;
+          return a.commune.nom.localeCompare(b.commune.nom, "fr");
+        });
 
-      for (const otherCommune of epciCommunes) {
+      for (const { commune: otherCommune, distKm } of epciCommunes) {
         for (let i = 0; i < (otherCommune.services || []).length; i++) {
           const srv = otherCommune.services[i];
           const key = getServiceCanonicalKey(srv, i);
@@ -557,10 +603,20 @@ export default function TerritoireSommePage() {
             communeOrigineInsee: otherCommune.insee,
             niveauAffichage: 2,
             isIntercommunalManaged: false,
+            distanceDepuisSelectionKm: distKm,
           });
         }
       }
     }
+
+    voisineItems.sort((a, b) => {
+      const dA = a.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
+      const dB = b.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
+      if (dA !== dB) return dA - dB;
+      const commCmp = a.communeOrigineNom.localeCompare(b.communeOrigineNom, "fr");
+      if (commCmp !== 0) return commCmp;
+      return a.nom.localeCompare(b.nom, "fr");
+    });
 
     return {
       communeServices: dedupeDisplayServices(directItems),
@@ -591,14 +647,7 @@ export default function TerritoireSommePage() {
     let minDist = Infinity;
 
     for (const c of data.communes) {
-      const dLat = ((c.lat - lat) * Math.PI) / 180;
-      const dLon = ((c.lon - lon) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos((lat * Math.PI) / 180) *
-          Math.cos((c.lat * Math.PI) / 180) *
-          Math.sin(dLon / 2) ** 2;
-      const d = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const d = distanceKm(lat, lon, c.lat, c.lon);
       if (d < minDist) {
         minDist = d;
         nearest = c;
