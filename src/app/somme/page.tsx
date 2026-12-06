@@ -390,9 +390,19 @@ export default function TerritoireSommePage() {
     return matches.slice(0, 30);
   }, [data, commune, selectedCategory, serviceQuery]);
 
-  const { localServices, epciOrNearbyServices, nearestFallbackServices } = useMemo(() => {
+  const {
+    localServices,
+    epciOrNearbyServices,
+    nearestFallbackServices,
+    isStrictEpciDecheterieMode,
+  } = useMemo(() => {
     if (!data || !commune) {
-      return { localServices: [], epciOrNearbyServices: [], nearestFallbackServices: [] };
+      return {
+        localServices: [],
+        epciOrNearbyServices: [],
+        nearestFallbackServices: [],
+        isStrictEpciDecheterieMode: false,
+      };
     }
 
     const allWithDistance: NearbyServiceItem[] = [];
@@ -400,7 +410,10 @@ export default function TerritoireSommePage() {
     for (const c of data.communes) {
       const isSame = c.id === commune.id;
       const isSameEpci =
-        !isSame && Boolean(commune.epciCode) && Boolean(c.epciCode) && commune.epciCode === c.epciCode;
+        !isSame &&
+        Boolean(commune.epciCode) &&
+        Boolean(c.epciCode) &&
+        commune.epciCode === c.epciCode;
       const dist = isSame ? 0 : distanceKm(commune.lat, commune.lon, c.lat, c.lon);
 
       for (const srv of c.services) {
@@ -427,12 +440,21 @@ export default function TerritoireSommePage() {
     });
 
     const local = allWithDistance.filter((s) => s.isSameCommune);
-    const nearby =
-      radiusKm > 0
-        ? allWithDistance
-            .filter((s) => !s.isSameCommune && (s.isSameEpci || s.distanceKm <= radiusKm))
-            .slice(0, 30)
-        : [];
+    const epciMatches = allWithDistance.filter((s) => !s.isSameCommune && s.isSameEpci);
+
+    const isDecheterieQuery =
+      selectedCategory === "Déchèterie" || normalizeSearch(serviceQuery).includes("decheter");
+
+    const hasEpciDecheterie =
+      isDecheterieQuery && (local.length > 0 || epciMatches.length > 0);
+
+    const nearby = hasEpciDecheterie
+      ? epciMatches
+      : radiusKm > 0
+      ? allWithDistance
+          .filter((s) => !s.isSameCommune && (s.isSameEpci || s.distanceKm <= radiusKm))
+          .slice(0, 30)
+      : [];
 
     const fallback =
       local.length === 0 && nearby.length === 0 ? allWithDistance.slice(0, 4) : [];
@@ -441,6 +463,7 @@ export default function TerritoireSommePage() {
       localServices: local,
       epciOrNearbyServices: nearby,
       nearestFallbackServices: fallback,
+      isStrictEpciDecheterieMode: hasEpciDecheterie,
     };
   }, [data, commune, selectedCategory, serviceQuery, radiusKm]);
 
@@ -847,12 +870,13 @@ export default function TerritoireSommePage() {
                   ) : (
                     <p className="text-xs text-slate-200/90 bg-[#091524]/35 rounded-2xl px-4 py-3 border border-white/10">
                       Aucun service correspondant directement sur la commune de {commune.nom}.
-                      {radiusKm > 0 && " Consultez les services de votre intercommunalité ci-dessous."}
+                      {(radiusKm > 0 || isStrictEpciDecheterieMode) &&
+                        " Consultez les services de votre intercommunalité ci-dessous."}
                     </p>
                   )}
                 </article>
 
-                {radiusKm > 0 && epciOrNearbyServices.length > 0 && (
+                {epciOrNearbyServices.length > 0 && (
                   <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2.5">
@@ -861,16 +885,19 @@ export default function TerritoireSommePage() {
                         </div>
                         <div>
                           <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
-                            {commune.epciNom ? `${commune.epciNom} • ` : ""}
-                            Rayon de {radiusKm} km
+                            {isStrictEpciDecheterieMode
+                              ? `Rattachement intercommunal • ${commune.epciNom || "Votre EPCI"}`
+                              : `${commune.epciNom ? `${commune.epciNom} • ` : ""}Rayon de ${radiusKm} km`}
                           </p>
                           <h2 className="text-lg sm:text-xl font-black text-white">
-                            Services rattachés &amp; à proximité de {commune.nom}
+                            {isStrictEpciDecheterieMode
+                              ? `Déchèterie(s) dont dépend ${commune.nom}`
+                              : `Services rattachés & à proximité de ${commune.nom}`}
                           </h2>
                         </div>
                       </div>
                       <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
-                        Priorité intercommunalité
+                        {isStrictEpciDecheterieMode ? "Compétence EPCI" : "Priorité intercommunalité"}
                       </span>
                     </div>
 
