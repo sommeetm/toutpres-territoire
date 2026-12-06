@@ -4,7 +4,7 @@ import path from "node:path";
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
 const MAX_SERVICES_PER_COMMUNE = Number(
-  process.env.MAX_SERVICES_PER_COMMUNE || 80
+  process.env.MAX_SERVICES_PER_COMMUNE || 120
 );
 const ALLOW_INCOMPLETE_WRITE = process.env.FORCE_INCOMPLETE_WRITE === "1";
 const EXPECTED_COMMUNES_BY_DEPT = {
@@ -63,6 +63,45 @@ function formatPhoneFr(raw) {
   return cleanText(raw);
 }
 
+const BPE_CODE_LABELS = {
+  A206: { categorie: "La Poste", label: "Bureau de poste" },
+  A207: { categorie: "La Poste", label: "Relais poste" },
+  A208: { categorie: "La Poste", label: "Agence postale communale" },
+  F307: { categorie: "Bibliothèque & culture", label: "Bibliothèque / Médiathèque" },
+  F312: { categorie: "Bibliothèque & culture", label: "Lieu d'exposition et médiation culturelle" },
+  F313: { categorie: "Bibliothèque & culture", label: "Espace culturel" },
+  G104: { categorie: "Tourisme & accueil", label: "Office de tourisme" },
+  D101: { categorie: "Santé & urgences", label: "Établissement de santé (court séjour)" },
+  D106: { categorie: "Santé & urgences", label: "Service d'urgences" },
+  D107: { categorie: "Santé & urgences", label: "Maternité" },
+  D108: { categorie: "Santé & urgences", label: "Centre de santé" },
+  D113: { categorie: "Santé & urgences", label: "Maison de santé pluridisciplinaire" },
+  D201: { categorie: "Santé & urgences", label: "Médecin généraliste" },
+  D232: { categorie: "Santé & urgences", label: "Infirmier" },
+  D233: { categorie: "Santé & urgences", label: "Masseur-kinésithérapeute" },
+  D221: { categorie: "Santé & urgences", label: "Chirurgien-dentiste" },
+  D301: { categorie: "Santé & urgences", label: "Pharmacie" },
+  D302: { categorie: "Santé & urgences", label: "Laboratoire d'analyses médicales" },
+};
+
+function mapBpeCodeOrLabel(typequRaw, libelleRaw = "") {
+  const code = cleanText(typequRaw).toUpperCase();
+  if (BPE_CODE_LABELS[code]) {
+    return BPE_CODE_LABELS[code];
+  }
+  if (/^D[123]\d{2}$/.test(code)) {
+    return {
+      categorie: "Santé & urgences",
+      label: cleanText(libelleRaw) || `Équipement de santé (${code})`,
+    };
+  }
+  const cat = normalizeServiceCategory(typequRaw, libelleRaw);
+  return {
+    categorie: cat,
+    label: cleanText(libelleRaw) || cleanText(typequRaw) || "Équipement public",
+  };
+}
+
 function normalizeServiceCategory(pivot, nom = "") {
   const p = normalizeKeyPart(`${pivot || ""} ${nom || ""}`);
 
@@ -95,6 +134,10 @@ function normalizeServiceCategory(pivot, nom = "") {
     p.includes("sante") ||
     p.includes("urgence") ||
     p.includes("medical") ||
+    p.includes("medecin") ||
+    p.includes("infirmier") ||
+    p.includes("kinesitherapeute") ||
+    p.includes("dentiste") ||
     p.includes("pharmacie")
   ) {
     return "Santé & urgences";
@@ -131,9 +174,6 @@ function buildServiceId(srv, fallbackIndex = 0) {
   const addrKey = normalizeKeyPart(srv.adresse);
   const inseeKey = cleanText(srv.implantationCommuneInsee) || "sans-insee";
 
-  // Si l'adresse ou l'INSEE d'implantation est absent, on inclut les discriminants
-  // disponibles (téléphone, siteWeb, source, index) pour ne jamais fusionner
-  // deux établissements distincts par erreur.
   const discriminants = [catKey, nomKey, inseeKey];
   if (addrKey) {
     discriminants.push(addrKey);
@@ -312,6 +352,9 @@ async function fetchWithRetry(
   throw lastError;
 }
 
+/**
+ * 1. Référentiel Géo de l'État
+ */
 async function fetchDepartementInfo(deptCode) {
   const url = `https://geo.api.gouv.fr/departements/${encodeURIComponent(
     deptCode
@@ -345,6 +388,9 @@ async function fetchCommunesByDepartement(deptCode) {
   return data;
 }
 
+/**
+ * 2. Référentiel Collectivités (BANATIC / DGCL)
+ */
 async function fetchGroupementsEtCompetences(deptCode) {
   const groupementsByInsee = new Map();
   const groupementsCatalog = new Map();
@@ -415,6 +461,9 @@ async function fetchGroupementsEtCompetences(deptCode) {
   return { groupementsByInsee, groupementsCatalog, ok };
 }
 
+/**
+ * 3. API Annuaire Service-Public (implantation physique + organismes EPCI explicites)
+ */
 function extractDesserteInseeFromServicePublic(record, validDeptCodes) {
   const inseeSet = new Set();
   const rawZone =
@@ -589,7 +638,7 @@ async function fetchServicesPublics(deptCode, communesBase) {
           "Établissement implanté sur la commune (Annuaire Service-Public)",
         source: "Annuaire Service-Public",
         preuves: [
-          `Source : Annuaire Service-Public`,
+          "Source : Annuaire Service-Public",
           `Code INSEE d'implantation : ${implantationInsee}`,
           ...(pivotType ? [`Pivot : ${pivotType}`] : []),
           ...(desserteInsees.length > 0
@@ -624,9 +673,254 @@ async function fetchServicesPublics(deptCode, communesBase) {
     offset += limit;
   }
 
+  console.log(
+    `Annuaire Service-Public : ${byImplantationInsee.size} communes alimentées.`
+  );
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
+/**
+ * 4. Points de contact La Poste (bureaux de poste, agences postales communales, relais poste)
+ */
+async function fetchLaPostePointsContact(deptCode, communesBase) {
+  const byImplantationInsee = new Map();
+  const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
+  let ok = false;
+
+  try {
+    const pageSize = 500;
+    const qs = encodeURIComponent(
+      `code_insee:${deptCode}* OR code_postal:${deptCode}*`
+    );
+    for (let page = 1; page <= 10; page++) {
+      const url = `https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont/lines?qs=${qs}&size=${pageSize}&page=${page}`;
+      const res = await fetchWithRetry(url, {
+        retries: 2,
+        timeoutMs: 15000,
+        label: `La Poste Points de contact (${deptCode}, page=${page})`,
+      });
+      const json = await res.json();
+      const results = json.results || [];
+      if (results.length === 0) break;
+      ok = true;
+
+      for (const r of results) {
+        const insee = cleanText(r.code_insee || r.code_insee_commune || "");
+        const communeImpl =
+          communesByCode.get(insee) ||
+          resolveCommuneImplantation(
+            {
+              insee,
+              cp: cleanText(r.code_postal || ""),
+              commune: cleanText(r.localite || r.commune || ""),
+            },
+            communesBase,
+            deptCode
+          );
+        if (!communeImpl) continue;
+
+        const libelle =
+          cleanText(r.libelle_du_site || r.caracteristique_du_site || "") ||
+          `Point de contact La Poste - ${communeImpl.nom}`;
+        const adresse = cleanText(
+          [
+            r.adresse,
+            r.complement_d_adresse,
+            r.code_postal || communeImpl.codePostal,
+            r.localite || communeImpl.nom,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        );
+        const typeSite = cleanText(r.caracteristique_du_site || "");
+        const tel = formatPhoneFr(r.numero_de_telephone || r.telephone || "");
+
+        const item = {
+          categorie: "La Poste",
+          nom: libelle,
+          adresse,
+          implantationCommuneInsee: communeImpl.code,
+          implantationCommuneNom: communeImpl.nom,
+          telephone: tel,
+          siteWeb: "https://localiser.laposte.fr/",
+          rattachement: "confirme",
+          motifRattachement:
+            "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
+          source: "Open Data La Poste",
+          preuves: [
+            "Source : Open Data La Poste (laposte-poincont)",
+            `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
+            ...(typeSite ? [`Type de point de contact : ${typeSite}`] : []),
+          ],
+        };
+
+        if (!byImplantationInsee.has(communeImpl.code)) {
+          byImplantationInsee.set(communeImpl.code, []);
+        }
+        byImplantationInsee.get(communeImpl.code).push(item);
+      }
+
+      if (results.length < pageSize) break;
+    }
+  } catch (err) {
+    console.warn(`Open Data La Poste (${deptCode}) : ${err.message}`);
+  }
+
+  console.log(
+    `Open Data La Poste : ${byImplantationInsee.size} communes alimentées.`
+  );
+  return { byImplantationInsee, ok };
+}
+
+/**
+ * 5. Base des lieux et équipements culturels Basilic (Ministère de la Culture)
+ */
+async function fetchBasilicCulture(deptCode, communesBase, epcisCatalog) {
+  const byImplantationInsee = new Map();
+  const intercommunauxByEpci = new Map();
+  const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
+  let ok = false;
+
+  try {
+    const searchRes = await fetchWithRetry(
+      "https://www.data.gouv.fr/api/1/datasets/base-des-lieux-et-equipements-culturels-basilic/",
+      {
+        retries: 2,
+        timeoutMs: 12000,
+        label: "data.gouv.fr (métadonnées Basilic)",
+      }
+    );
+    const dataset = await searchRes.json();
+    const tabularResource = (dataset.resources || []).find(
+      (r) =>
+        r.format &&
+        ["csv", "parquet", "json"].includes(normalizeKeyPart(r.format))
+    );
+
+    if (!tabularResource?.id) {
+      return { byImplantationInsee, intercommunauxByEpci, ok: false };
+    }
+
+    const pageSize = 500;
+    for (let page = 1; page <= 20; page++) {
+      const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+        tabularResource.id
+      )}/data/?N_Département__exact=${encodeURIComponent(
+        deptCode
+      )}&page_size=${pageSize}&page=${page}`;
+      const res = await fetchWithRetry(url, {
+        retries: 2,
+        timeoutMs: 15000,
+        label: `Basilic Culture (${deptCode}, page=${page})`,
+      });
+      const json = await res.json();
+      const rows = json.data || [];
+      if (rows.length === 0) break;
+      ok = true;
+
+      for (const row of rows) {
+        const typeLieu = cleanText(
+          row.Type_équipement_ou_lieu ?? row.type_equipement_ou_lieu ?? ""
+        );
+        const normType = normalizeKeyPart(typeLieu);
+        // On cible les bibliothèques, médiathèques, lieux de lecture/spectacle/musées
+        if (
+          !normType.includes("bibliotheque") &&
+          !normType.includes("mediatheque") &&
+          !normType.includes("musee") &&
+          !normType.includes("theatre") &&
+          !normType.includes("cinema") &&
+          !normType.includes("conservatoire")
+        ) {
+          continue;
+        }
+
+        const insee = cleanText(
+          row.Code_Insee ?? row.code_insee ?? row.CODGEO ?? ""
+        );
+        const communeImpl = communesByCode.get(insee);
+        if (!communeImpl) continue;
+
+        const nomLieu =
+          cleanText(row.Nom ?? row.nom ?? "") ||
+          `${typeLieu || "Équipement culturel"} - ${communeImpl.nom}`;
+        const adresse = cleanText(
+          [
+            row.Adresse ?? row.adresse ?? row.Adresse_postale ?? "",
+            row.Code_postal ?? row.code_postal ?? communeImpl.codePostal,
+            communeImpl.nom,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        );
+        const reseauBib = cleanText(
+          row.Nom_du_réseau_de_bibliothèques ??
+            row.nom_du_reseau_de_bibliotheques ??
+            ""
+        );
+
+        const item = {
+          categorie: "Bibliothèque & culture",
+          nom: nomLieu,
+          adresse,
+          implantationCommuneInsee: communeImpl.code,
+          implantationCommuneNom: communeImpl.nom,
+          ...(reseauBib ? { perimetreDesserte: `Réseau : ${reseauBib}` } : {}),
+          telephone: formatPhoneFr(row.Téléphone ?? row.telephone ?? ""),
+          siteWeb: extractSiteWeb(row.Site_internet ?? row.site_internet ?? ""),
+          rattachement: "confirme",
+          motifRattachement:
+            "Lieu ou équipement culturel physiquement implanté sur la commune (Ministère de la Culture - Basilic)",
+          source: "Ministère de la Culture (Basilic)",
+          preuves: [
+            `Source : Base Basilic (ressource ${tabularResource.id})`,
+            `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
+            ...(typeLieu ? [`Type : ${typeLieu}`] : []),
+            ...(reseauBib ? [`Réseau déclaré : ${reseauBib}`] : []),
+          ],
+        };
+
+        if (!byImplantationInsee.has(communeImpl.code)) {
+          byImplantationInsee.set(communeImpl.code, []);
+        }
+        byImplantationInsee.get(communeImpl.code).push(item);
+
+        // Si le réseau de bibliothèques correspond explicitement à un EPCI
+        const matchedEpci = reseauBib
+          ? matchEpciFromLabel(reseauBib, epcisCatalog, communeImpl)
+          : null;
+        if (matchedEpci?.code) {
+          if (!intercommunauxByEpci.has(matchedEpci.code)) {
+            intercommunauxByEpci.set(matchedEpci.code, []);
+          }
+          intercommunauxByEpci.get(matchedEpci.code).push({
+            ...item,
+            collectiviteCompetente: matchedEpci.nom,
+            gestionnaire: reseauBib,
+            motifRattachement: `Équipement rattaché au réseau intercommunal "${reseauBib}" (Ministère de la Culture - Basilic)`,
+            preuves: [
+              ...item.preuves,
+              `EPCI identifié : ${matchedEpci.nom} (${matchedEpci.code})`,
+            ],
+          });
+        }
+      }
+
+      if (rows.length < pageSize) break;
+    }
+  } catch (err) {
+    console.warn(`Basilic Culture (${deptCode}) : ${err.message}`);
+  }
+
+  console.log(
+    `Basilic Culture : ${byImplantationInsee.size} communes alimentées.`
+  );
+  return { byImplantationInsee, intercommunauxByEpci, ok };
+}
+
+/**
+ * 6. ADEME / SINOE Déchèteries (pagination complète + séparation implantation vs gestion EPCI)
+ */
 async function discoverAdemeDecheterieDatasets() {
   const candidates = new Set([
     "sinoe-(r)-annuaire-des-decheteries-dma",
@@ -783,11 +1077,7 @@ function matchEpciFromLabel(label, epcisCatalog, communeFallback = null) {
   return null;
 }
 
-async function fetchSinoeDecheteries(
-  deptCode,
-  communesBase,
-  epcisCatalog
-) {
+async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   const byImplantationInsee = new Map();
   const intercommunauxByEpci = new Map();
   const datasets = await discoverAdemeDecheterieDatasets();
@@ -798,7 +1088,7 @@ async function fetchSinoeDecheteries(
     try {
       const pageSize = 500;
       const collected = [];
-      for (let page = 1; page <= 40; page++) {
+      for (let page = 1; page <= 100; page++) {
         const url = `https://data.ademe.fr/data-fair/api/v1/datasets/${encodeURIComponent(
           datasetId
         )}/lines?size=${pageSize}&page=${page}`;
@@ -877,7 +1167,6 @@ async function fetchSinoeDecheteries(
     const epciGest = matchEpciFromLabel(f.gestionnaire, epcisCatalog, communeImpl);
     const epciGestion = epciMoa || epciGest;
 
-    // 1. Implantation physique : uniquement si une commune d'implantation est résolue
     if (communeImpl) {
       const itemCommune = {
         categorie: "Déchèterie",
@@ -914,8 +1203,6 @@ async function fetchSinoeDecheteries(
       byImplantationInsee.get(communeImpl.code).push(itemCommune);
     }
 
-    // 2. Gestion / organisation intercommunale : uniquement si un EPCI est identifié
-    // comme maître d'ouvrage ou gestionnaire dans la source SINOE.
     if (epciGestion?.code) {
       const isDirectEpciGestion = Boolean(epciMoa || epciGest);
       const itemEpci = {
@@ -961,40 +1248,52 @@ async function fetchSinoeDecheteries(
     }
   }
 
+  console.log(
+    `ADEME SINOE : ${byImplantationInsee.size} communes d'implantation, ${intercommunauxByEpci.size} EPCI alimentés.`
+  );
   return { byImplantationInsee, intercommunauxByEpci, ok: true };
 }
 
+/**
+ * 7. INSEE Base permanente des équipements (BPE) avec mapping exact des codes TYPEQU
+ */
 async function fetchInseeBpeEquipements(deptCode, communesBase) {
   const byImplantationInsee = new Map();
   const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
   let ok = false;
 
   try {
-    const searchRes = await fetchWithRetry(
-      "https://www.data.gouv.fr/api/1/datasets/?q=base+permanente+des+equipements+bpe&page_size=5",
-      {
-        retries: 2,
-        timeoutMs: 12000,
-        label: "data.gouv.fr (recherche BPE)",
-      }
-    );
-    const searchJson = await searchRes.json();
-    const dataset = (searchJson.data || []).find((d) =>
-      normalizeKeyPart(d.title || "").includes("equipements")
-    );
+    const datasetSlugs = [
+      "bpe-base-permanente-des-equipements",
+      "base-permanente-des-equipements-2",
+      "base-permanente-des-equipements",
+    ];
+    let tabularResource = null;
 
-    const tabularResource = dataset?.resources?.find(
-      (r) =>
-        r.format &&
-        ["csv", "parquet", "json"].includes(normalizeKeyPart(r.format))
-    );
+    for (const slug of datasetSlugs) {
+      try {
+        const res = await fetchWithRetry(
+          `https://www.data.gouv.fr/api/1/datasets/${slug}/`,
+          { retries: 1, timeoutMs: 10000, label: `data.gouv.fr (${slug})` }
+        );
+        const ds = await res.json();
+        tabularResource = (ds.resources || []).find(
+          (r) =>
+            r.format &&
+            ["csv", "parquet", "json"].includes(normalizeKeyPart(r.format))
+        );
+        if (tabularResource?.id) break;
+      } catch {
+        // try next dataset slug
+      }
+    }
 
     if (!tabularResource?.id) {
       return { byImplantationInsee, ok: false };
     }
 
     const pageSize = 500;
-    for (let page = 1; page <= 25; page++) {
+    for (let page = 1; page <= 40; page++) {
       const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
         tabularResource.id
       )}/data/?DEP__exact=${encodeURIComponent(
@@ -1011,34 +1310,53 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
       ok = true;
 
       for (const row of rows) {
-        const insee = cleanText(row.DEPCOM || row.CODGEO || row.COM || "");
+        const insee = cleanText(
+          row.DEPCOM ?? row.depcom ?? row.CODGEO ?? row.codgeo ?? row.COM ?? ""
+        );
         const commune = communesByCode.get(insee);
         if (!commune) continue;
 
         const typeEq = cleanText(
-          row.TYPEQU || row.LIB_TYPEQU || row.LIBELLE || ""
+          row.TYPEQU ?? row.typequ ?? ""
         );
+        const libTypeEq = cleanText(
+          row.LIB_TYPEQU ?? row.lib_typequ ?? row.LIBELLE ?? row.libelle ?? ""
+        );
+        const mapped = mapBpeCodeOrLabel(typeEq, libTypeEq);
+
+        // On ne conserve dans BPE que les catégories de proximité ciblées
+        if (mapped.categorie === "Service public") continue;
+
         const nomEq =
-          cleanText(row.NOM || row.LIBELLE || typeEq || "") ||
-          "Équipement public";
-        const cat = normalizeServiceCategory(typeEq, nomEq);
+          cleanText(row.NOM ?? row.nom ?? "") ||
+          `${mapped.label} - ${commune.nom}`;
+
+        const adresseEq = cleanText(
+          [
+            row.ADRESSE ?? row.adresse ?? "",
+            commune.codePostal,
+            commune.nom,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        );
 
         const item = {
-          categorie: cat,
+          categorie: mapped.categorie,
           nom: nomEq,
-          adresse: `${commune.codePostal} ${commune.nom}`,
+          adresse: adresseEq,
           implantationCommuneInsee: commune.code,
           implantationCommuneNom: commune.nom,
           telephone: "",
           siteWeb: "",
           rattachement: "confirme",
           motifRattachement:
-            "Équipement physiquement implanté sur la commune (INSEE BPE)",
+            "Équipement de proximité référencé sur la commune (INSEE BPE)",
           source: "INSEE BPE",
           preuves: [
             `Source : INSEE BPE (ressource ${tabularResource.id})`,
             `Commune d'implantation (DEPCOM) : ${commune.nom} (${commune.code})`,
-            ...(typeEq ? [`Type équipement : ${typeEq}`] : []),
+            ...(typeEq ? [`Code TYPEQU BPE : ${typeEq}`] : []),
           ],
         };
 
@@ -1054,6 +1372,9 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
     console.warn(`INSEE BPE (${deptCode}) : ${err.message}`);
   }
 
+  console.log(
+    `INSEE BPE : ${byImplantationInsee.size} communes alimentées.`
+  );
   return { byImplantationInsee, ok };
 }
 
@@ -1067,7 +1388,9 @@ function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
     const categorie = cleanText(s.categorie) || "Service public";
     const nom = cleanText(s.nom) || "Service public";
     const adresse = cleanText(s.adresse);
-    const idService = cleanText(s.idService) || buildServiceId({ ...s, categorie, nom, adresse }, i);
+    const idService =
+      cleanText(s.idService) ||
+      buildServiceId({ ...s, categorie, nom, adresse }, i);
 
     if (seenIds.has(idService)) continue;
     seenIds.add(idService);
@@ -1245,17 +1568,23 @@ async function main() {
     };
   });
 
-  const [spRes, sinoeRes, bpeRes] = await Promise.all([
+  const [spRes, posteRes, basilicRes, sinoeRes, bpeRes] = await Promise.all([
     fetchServicesPublics(deptCode, communesBase),
+    fetchLaPostePointsContact(deptCode, communesBase),
+    fetchBasilicCulture(deptCode, communesBase, epcisCatalog),
     fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog),
     fetchInseeBpeEquipements(deptCode, communesBase),
   ]);
 
   const communes = communesBase
     .map((c) => {
+      // Ordre de priorité : sources détaillées (Service-Public, La Poste, Basilic, SINOE)
+      // complétées par la BPE INSEE
       const merged = [
-        ...(sinoeRes.byImplantationInsee.get(c.code) || []),
         ...(spRes.byImplantationInsee.get(c.code) || []),
+        ...(posteRes.byImplantationInsee.get(c.code) || []),
+        ...(basilicRes.byImplantationInsee.get(c.code) || []),
+        ...(sinoeRes.byImplantationInsee.get(c.code) || []),
         ...(bpeRes.byImplantationInsee.get(c.code) || []),
       ];
 
@@ -1286,10 +1615,7 @@ async function main() {
                 motifRattachement:
                   "Commune officielle référencée dans l'API Géo (implantation par défaut en l'absence d'autre source)",
                 source: "API Géo",
-                preuves: [
-                  "Source : API Géo",
-                  `Code INSEE : ${c.code}`,
-                ],
+                preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
               },
             ];
 
@@ -1316,6 +1642,7 @@ async function main() {
     const code = epciEntry.code || epciKey;
     const combinedInterco = [
       ...(sinoeRes.intercommunauxByEpci.get(code) || []),
+      ...(basilicRes.intercommunauxByEpci.get(code) || []),
       ...(spRes.intercommunauxByEpci.get(code) || []),
     ];
     epcis[code] = {
@@ -1347,7 +1674,8 @@ async function main() {
   };
 
   await writeJsonAtomic(outputPath, payload, {
-    hasReliableSource: spRes.ok || sinoeRes.ok || bpeRes.ok,
+    hasReliableSource:
+      spRes.ok || posteRes.ok || basilicRes.ok || sinoeRes.ok || bpeRes.ok,
   });
   console.log(
     `Fichier généré (${outputPath}) : ${communes.length} communes enregistrées.`
