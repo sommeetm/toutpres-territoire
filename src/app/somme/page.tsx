@@ -17,6 +17,7 @@ import {
   Search,
   ShieldCheck,
   AlertTriangle,
+  Sparkles,
   X,
 } from "lucide-react";
 
@@ -34,6 +35,14 @@ interface ServiceItem {
   rattachement?: RattachementStatut;
   motifRattachement?: string;
   source?: string;
+}
+
+interface DisplayServiceItem extends ServiceItem {
+  communeOrigineNom: string;
+  communeOrigineCp: string;
+  communeOrigineInsee: string;
+  isDirectCommune: boolean;
+  isSameEpci: boolean;
 }
 
 interface GroupementTerritoire {
@@ -153,10 +162,10 @@ function matchesQueryTokens(haystack: string, rawQuery: string): boolean {
   });
 }
 
-function dedupeServices(items: ServiceItem[]): ServiceItem[] {
+function dedupeDisplayServices(items: DisplayServiceItem[]): DisplayServiceItem[] {
   const seenExact = new Set<string>();
   const seenDecheterieName = new Set<string>();
-  const out: ServiceItem[] = [];
+  const out: DisplayServiceItem[] = [];
 
   for (const item of items) {
     const catKey = normalizeCategoryKey(item.categorie);
@@ -255,7 +264,7 @@ function HorairesAccordion({ horaires }: { horaires?: string[] }) {
   );
 }
 
-function ServiceCard({ srv }: { srv: ServiceItem }) {
+function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
   const cleanUrl = normalizeExternalUrl(srv.siteWeb);
   const directionsUrl = buildDirectionsUrl(srv.nom, srv.adresse);
   const statut = srv.rattachement || "inconnu";
@@ -267,7 +276,11 @@ function ServiceCard({ srv }: { srv: ServiceItem }) {
           {srv.categorie}
         </span>
 
-        {statut === "confirme" ? (
+        {srv.isSameEpci && !srv.isDirectCommune ? (
+          <span className="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200">
+            Intercommunalité • {srv.communeOrigineNom}
+          </span>
+        ) : statut === "confirme" ? (
           <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200">
             <ShieldCheck className="w-3 h-3" /> Rattachement confirmé
           </span>
@@ -400,11 +413,54 @@ export default function TerritoireSommePage() {
     return true;
   };
 
-  const communeServices = useMemo<ServiceItem[]>(() => {
-    if (!commune) return [];
-    const filtered = (commune.services || []).filter(matchesServiceFilters);
-    return dedupeServices(filtered);
-  }, [commune, selectedCategory, serviceQuery]);
+  const { directServices, epciServices } = useMemo(() => {
+    if (!data || !commune) {
+      return {
+        directServices: [] as DisplayServiceItem[],
+        epciServices: [] as DisplayServiceItem[],
+      };
+    }
+
+    const direct: DisplayServiceItem[] = [];
+    const fromEpci: DisplayServiceItem[] = [];
+
+    for (const srv of commune.services || []) {
+      if (!matchesServiceFilters(srv)) continue;
+      direct.push({
+        ...srv,
+        communeOrigineNom: commune.nom,
+        communeOrigineCp: commune.codePostal,
+        communeOrigineInsee: commune.insee,
+        isDirectCommune: true,
+        isSameEpci: false,
+      });
+    }
+
+    if (commune.epciCode) {
+      const epciCommunes = data.communes.filter(
+        (c) => c.insee !== commune.insee && c.epciCode === commune.epciCode
+      );
+
+      for (const otherCommune of epciCommunes) {
+        for (const srv of otherCommune.services || []) {
+          if (!matchesServiceFilters(srv)) continue;
+          fromEpci.push({
+            ...srv,
+            communeOrigineNom: otherCommune.nom,
+            communeOrigineCp: otherCommune.codePostal,
+            communeOrigineInsee: otherCommune.insee,
+            isDirectCommune: false,
+            isSameEpci: true,
+          });
+        }
+      }
+    }
+
+    return {
+      directServices: dedupeDisplayServices(direct),
+      epciServices: dedupeDisplayServices(fromEpci),
+    };
+  }, [data, commune, selectedCategory, serviceQuery]);
 
   function handleSelectCommune(id: string) {
     setSelectedId(id);
@@ -532,10 +588,10 @@ export default function TerritoireSommePage() {
               <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique • Somme (80)
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Services rattachés à votre commune
+              Services rattachés à votre commune et à votre intercommunalité
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Sélectionnez une commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme pour consulter les services publics et équipements dont le rattachement ou la compétence est établi par les données officielles.
+              Sélectionnez une commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme pour consulter les services présents sur la commune et ceux de sa communauté de communes.
             </p>
           </div>
         </div>
@@ -585,7 +641,7 @@ export default function TerritoireSommePage() {
 
                   {commune?.epciNom && (
                     <p className="text-[11px] text-slate-300">
-                      EPCI : <strong className="text-white">{commune.epciNom}</strong>
+                      Communauté de communes / EPCI : <strong className="text-white">{commune.epciNom}</strong>
                     </p>
                   )}
 
@@ -726,52 +782,85 @@ export default function TerritoireSommePage() {
             {!commune && (
               <section className="rounded-3xl bg-[#13273B]/80 border border-white/15 p-6 sm:p-8 text-center space-y-2">
                 <p className="text-base font-black text-white">
-                  Sélectionnez une commune pour afficher les services qui lui sont rattachés
+                  Sélectionnez une commune pour afficher les services de la commune et de son intercommunalité
                 </p>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                  Le rattachement repose sur la commune (code INSEE), ses groupements / compétences et les périmètres établis dans les données officielles — jamais sur la simple proximité kilométrique.
+                  Vous verrez d&apos;abord les services de la commune sélectionnée, puis ceux rattachés à sa communauté de communes (EPCI).
                 </p>
               </section>
             )}
 
             {commune && (
-              <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
-                      <Building2 className="w-5 h-5" />
+              <section className="space-y-6">
+                <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
+                          Commune {commune.insee} • {commune.epciNom || "EPCI non précisé"}
+                        </p>
+                        <h2 className="text-xl font-black text-white">
+                          Sur la commune de {commune.nom} ({commune.codePostal})
+                        </h2>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                        Commune {commune.insee} • {commune.epciNom || "EPCI non précisé"}
-                      </p>
-                      <h2 className="text-xl font-black text-white">
-                        Services rattachés à {commune.nom} ({commune.codePostal})
-                      </h2>
-                    </div>
+                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
+                      {directServices.length} {directServices.length > 1 ? "résultats" : "résultat"}
+                    </span>
                   </div>
-                  <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
-                    {communeServices.length} {communeServices.length > 1 ? "résultats" : "résultat"}
-                  </span>
-                </div>
 
-                {communeServices.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {communeServices.map((srv, idx) => (
-                      <ServiceCard key={`srv-${commune.insee}-${idx}`} srv={srv} />
-                    ))}
+                  {directServices.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {directServices.map((srv, idx) => (
+                        <ServiceCard key={`direct-${commune.insee}-${idx}`} srv={srv} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl bg-[#091524]/45 border border-white/10 p-4 text-xs text-slate-200/90">
+                      Aucun service correspondant directement implanté sur {commune.nom}. Consultez les services de l&apos;intercommunalité ci-dessous.
+                    </div>
+                  )}
+                </article>
+
+                <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2.5 rounded-2xl bg-[#167D67]/30 border border-emerald-300/30 text-emerald-300">
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                          Communauté de communes • {commune.epciNom || "EPCI non précisé"}
+                        </p>
+                        <h2 className="text-lg sm:text-xl font-black text-white">
+                          Services rattachés à l&apos;intercommunalité de {commune.nom}
+                        </h2>
+                      </div>
+                    </div>
+                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
+                      {epciServices.length} {epciServices.length > 1 ? "résultats" : "résultat"}
+                    </span>
                   </div>
-                ) : (
-                  <div className="rounded-2xl bg-[#091524]/45 border border-white/10 p-4 text-xs text-slate-200/90 space-y-1">
-                    <p className="font-bold text-white">
-                      Aucun service ou équipement rattaché confirmé dans les données officielles pour ce critère.
-                    </p>
-                    <p>
-                      L&apos;information est inconnue ou non confirmée pour la commune de {commune.nom} ({commune.insee}) ; aucun résultat hors périmètre n&apos;est ajouté par proximité.
-                    </p>
-                  </div>
-                )}
-              </article>
+
+                  {epciServices.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {epciServices.map((srv, idx) => (
+                        <ServiceCard
+                          key={`epci-${commune.insee}-${srv.communeOrigineInsee}-${idx}`}
+                          srv={srv}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl bg-[#091524]/45 border border-white/10 p-4 text-xs text-slate-200/90">
+                      Aucun service ou équipement intercommunal trouvé dans les données officielles pour ce critère ({commune.epciNom || "EPCI non renseigné"}).
+                    </div>
+                  )}
+                </article>
+              </section>
             )}
           </>
         )}
