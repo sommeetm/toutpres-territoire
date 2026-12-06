@@ -93,6 +93,7 @@ function findDeptColumn(columns = []) {
     "code departement",
     "num_dep",
     "numdep",
+    "code_dept",
   ];
   for (const col of columns) {
     const k = normalizeKeyPart(col);
@@ -200,7 +201,11 @@ function normalizeServiceCategory(pivot, nom = "") {
     p.includes("kinesitherapeute") ||
     p.includes("dentiste") ||
     p.includes("pharmacie") ||
-    p.includes("officine")
+    p.includes("officine") ||
+    p.includes("sage femme") ||
+    p.includes("orthophoniste") ||
+    p.includes("podologue") ||
+    p.includes("psychologue")
   ) {
     return "Santé & urgences";
   }
@@ -214,6 +219,7 @@ function normalizeServiceCategory(pivot, nom = "") {
   if (
     p.includes("bibliotheque") ||
     p.includes("mediatheque") ||
+    p.includes("ludotheque") ||
     p.includes("culture")
   ) {
     return "Bibliothèque & culture";
@@ -250,23 +256,14 @@ function getDedupeSignature(srv) {
   if (catKey === "la poste") {
     const cleanPoste = nomNorm
       .replace(commNorm, "")
-      .replace(/\b(la poste|poste|annexe|agence postale|communale|bureau de|relais|mairie|ap|rp)\b/g, "")
+      .replace(
+        /\b(la poste|poste|annexe|agence postale|communale|bureau de|relais|mairie|ap|rp)\b/g,
+        ""
+      )
       .replace(/\s+/g, " ")
       .trim();
     if (!cleanPoste) {
       return `poste-commune|${inseeKey}`;
-    }
-  }
-
-  // Unifie les médiathèques / bibliothèques génériques sur la même commune
-  if (catKey === "bibliotheque & culture") {
-    const cleanBib = nomNorm
-      .replace(commNorm, "")
-      .replace(/\b(bibliotheque|mediatheque|municipale|communale|intercommunale|lecture publique)\b/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!cleanBib) {
-      return `bib-commune|${inseeKey}`;
     }
   }
 
@@ -280,6 +277,8 @@ function getDedupeSignature(srv) {
     return `decheterie|${inseeKey}|${cleanDech || "principale"}`;
   }
 
+  // Pour les autres catégories (Bibliothèque & culture, Santé & urgences, etc.),
+  // on conserve un identifiant distinct par établissement nommé
   const cleanNom = nomNorm
     .replace(commNorm, "")
     .replace(/\b(de|du|des|d|l|le|la|les)\b/g, "")
@@ -297,6 +296,7 @@ function buildServiceId(srv, fallbackIndex = 0) {
 function scoreServiceCompleteness(srv) {
   let score = 0;
   const sourceNorm = normalizeKeyPart(srv.source);
+  const nomNorm = normalizeKeyPart(srv.nom);
 
   // Priorité aux sources officielles sur les sources complémentaires
   if (sourceNorm.includes("service public")) score += 40;
@@ -305,16 +305,15 @@ function scoreServiceCompleteness(srv) {
   else if (sourceNorm.includes("sinoe")) score += 35;
   else if (sourceNorm.includes("finess")) score += 32;
   else if (sourceNorm.includes("bpe")) score += 25;
-  else if (sourceNorm.includes("openstreetmap")) score += 10;
+  else if (sourceNorm.includes("openstreetmap")) score += 15;
+
+  // Préfère un nom explicite (ex. "Médiathèque", "Pharmacie Bertoux-Forestier")
+  if (nomNorm && !/^(service public|equipement public|etablissement de sante)$/.test(nomNorm)) {
+    score += 12;
+  }
 
   // Bonus important si l'adresse contient une vraie rue / numéro
-  if (
-    hasStreetInAddress(
-      srv.adresse,
-      srv.implantationCommuneNom,
-      ""
-    )
-  ) {
+  if (hasStreetInAddress(srv.adresse, srv.implantationCommuneNom, "")) {
     score += 30;
   } else if (cleanText(srv.adresse)) {
     score += 5;
@@ -329,6 +328,26 @@ function scoreServiceCompleteness(srv) {
   return score;
 }
 
+function isGenericOrFallbackName(nom, communeNom = "") {
+  const n = normalizeKeyPart(nom);
+  const c = normalizeKeyPart(communeNom);
+  if (!n) return true;
+  const withoutCommune = c ? normalizeKeyPart(n.replace(c, "")) : n;
+  return [
+    "mairie",
+    "la poste",
+    "poste",
+    "bibliotheque",
+    "mediatheque",
+    "bibliotheque mediatheque",
+    "pharmacie",
+    "cabinet medical",
+    "medecin",
+    "service public",
+    "equipement public",
+  ].includes(withoutCommune);
+}
+
 function mergeTwoServices(primary, secondary) {
   const bestAddress = hasStreetInAddress(
     primary.adresse,
@@ -338,6 +357,12 @@ function mergeTwoServices(primary, secondary) {
     : hasStreetInAddress(secondary.adresse, secondary.implantationCommuneNom)
     ? secondary.adresse
     : primary.adresse || secondary.adresse;
+
+  const bestNom =
+    isGenericOrFallbackName(primary.nom, primary.implantationCommuneNom) &&
+    !isGenericOrFallbackName(secondary.nom, secondary.implantationCommuneNom)
+      ? secondary.nom
+      : primary.nom || secondary.nom;
 
   const bestHoraires =
     primary.horaires && primary.horaires.length > 0
@@ -353,6 +378,7 @@ function mergeTwoServices(primary, secondary) {
   return {
     ...secondary,
     ...primary,
+    nom: bestNom,
     adresse: bestAddress,
     telephone: primary.telephone || secondary.telephone || "",
     siteWeb: primary.siteWeb || secondary.siteWeb || "",
@@ -388,7 +414,9 @@ const OSM_DAY_MAP = {
 function translateOsmDayToken(token) {
   const clean = cleanText(token).toLowerCase();
   if (OSM_DAY_MAP[clean]) return OSM_DAY_MAP[clean];
-  const rangeMatch = clean.match(/^(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)$/);
+  const rangeMatch = clean.match(
+    /^(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)$/
+  );
   if (rangeMatch) {
     return `${OSM_DAY_MAP[rangeMatch[1]]} au ${OSM_DAY_MAP[rangeMatch[2]]}`;
   }
@@ -413,7 +441,6 @@ function parseOsmOpeningHours(raw) {
   for (const rule of rules) {
     const low = rule.toLowerCase();
 
-    // Ignorer les fermetures jours fériés ou dates ponctuelles passées
     if (
       low.startsWith("ph ") ||
       low === "ph off" ||
@@ -743,11 +770,11 @@ async function enrichMissingAddressesWithBan(communes) {
 
   for (const comm of communes) {
     for (const srv of comm.services || []) {
-      if (attempts >= 250) break;
       if (
         !hasStreetInAddress(srv.adresse, comm.nom, comm.codePostal) &&
         typeof srv._lat === "number" &&
-        typeof srv._lon === "number"
+        typeof srv._lon === "number" &&
+        attempts < 400
       ) {
         attempts += 1;
         const banAddr = await reverseGeocodeBan(
@@ -1767,20 +1794,29 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
   let ok = false;
 
   try {
-    const res = await fetchWithRetry(
-      "https://www.data.gouv.fr/api/1/datasets/?q=finess%20etablissements&page_size=8",
-      { retries: 2, timeoutMs: 12000, label: "data.gouv.fr (recherche FINESS)" }
-    );
-    const json = await res.json();
+    const queries = [
+      "finess%20etablissements",
+      "finess%20structures",
+      "finess%20sante",
+    ];
     let tabularResource = null;
 
-    for (const ds of json.data || []) {
-      for (const r of ds.resources || []) {
-        const fmt = normalizeKeyPart(r.format || "");
-        if (r.id && ["csv", "parquet", "json"].includes(fmt)) {
-          tabularResource = r;
-          break;
+    for (const q of queries) {
+      const res = await fetchWithRetry(
+        `https://www.data.gouv.fr/api/1/datasets/?q=${q}&page_size=10`,
+        { retries: 2, timeoutMs: 12000, label: `data.gouv.fr (${q})` }
+      );
+      const json = await res.json();
+
+      for (const ds of json.data || []) {
+        for (const r of ds.resources || []) {
+          const fmt = normalizeKeyPart(r.format || "");
+          if (r.id && ["csv", "parquet", "json"].includes(fmt)) {
+            tabularResource = r;
+            break;
+          }
         }
+        if (tabularResource) break;
       }
       if (tabularResource) break;
     }
@@ -1792,17 +1828,16 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
     const columns = await getTabularColumns(tabularResource.id, "FINESS");
     const deptCol = findDeptColumn(columns);
 
-    if (!deptCol) {
-      return { byImplantationInsee, ok: false };
-    }
-
     const pageSize = 500;
-    for (let page = 1; page <= 25; page++) {
+    for (let page = 1; page <= 30; page++) {
+      const filterParam = deptCol
+        ? `&${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
+            deptCode
+          )}`
+        : "";
       const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
         tabularResource.id
-      )}/data/?${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
-        deptCode
-      )}&page_size=${pageSize}&page=${page}`;
+      )}/data/?page_size=${pageSize}&page=${page}${filterParam}`;
       const rRes = await fetchWithRetry(url, {
         retries: 2,
         timeoutMs: 15000,
@@ -1822,12 +1857,24 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
             row.DEPCOM ??
             ""
         );
+        const cp = cleanText(row.code_postal ?? row.cp ?? row.CP ?? "");
+        const depVal = cleanText(
+          deptCol ? row[deptCol] : row.departement ?? row.dep ?? ""
+        );
+        if (
+          depVal !== deptCode &&
+          !insee.startsWith(deptCode) &&
+          !cp.startsWith(deptCode)
+        ) {
+          continue;
+        }
+
         const commune =
           communesByCode.get(insee) ||
           resolveCommuneImplantation(
             {
               insee,
-              cp: cleanText(row.code_postal ?? row.cp ?? ""),
+              cp,
               commune: cleanText(row.commune_libelle ?? row.ville ?? ""),
             },
             communesBase,
@@ -1836,12 +1883,18 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
         if (!commune) continue;
 
         const libelle = cleanText(
-          row.rs ?? row.raison_sociale ?? row.libelle ?? row.nom ?? ""
+          row.rs ??
+            row.raison_sociale ??
+            row.libelle ??
+            row.nom ??
+            row.structure_nom ??
+            ""
         );
         const categorieLib = cleanText(
           row.libelle_categorie_etablissement ??
             row.libcategetab ??
             row.categorie ??
+            row.type_structure ??
             ""
         );
         const cat = normalizeServiceCategory(categorieLib, libelle);
@@ -1852,8 +1905,8 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
           `${categorieLib || "Établissement de santé"} - ${commune.nom}`;
         const adresse = cleanText(
           [
-            row.adresse ?? row.ligneacheminement ?? "",
-            row.code_postal ?? commune.codePostal,
+            row.adresse ?? row.ligneacheminement ?? row.voie ?? "",
+            cp || commune.codePostal,
             commune.nom,
           ]
             .filter(Boolean)
@@ -1935,20 +1988,16 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
     const columns = await getTabularColumns(tabularResource.id, "INSEE BPE");
     const deptCol = findDeptColumn(columns);
 
-    if (!deptCol) {
-      console.warn(
-        `INSEE BPE : colonne département introuvable (${columns.join(", ")})`
-      );
-      return { byImplantationInsee, ok: false };
-    }
-
     const pageSize = 500;
     for (let page = 1; page <= 40; page++) {
+      const filterParam = deptCol
+        ? `&${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
+            deptCode
+          )}`
+        : "";
       const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
         tabularResource.id
-      )}/data/?${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
-        deptCode
-      )}&page_size=${pageSize}&page=${page}`;
+      )}/data/?page_size=${pageSize}&page=${page}${filterParam}`;
       const res = await fetchWithRetry(url, {
         retries: 2,
         timeoutMs: 15000,
@@ -1963,6 +2012,11 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
         const insee = cleanText(
           row.DEPCOM ?? row.depcom ?? row.CODGEO ?? row.codgeo ?? row.COM ?? ""
         );
+        const depVal = cleanText(
+          deptCol ? row[deptCol] : row.DEP ?? row.dep ?? ""
+        );
+        if (depVal !== deptCode && !insee.startsWith(deptCode)) continue;
+
         const commune = communesByCode.get(insee);
         if (!commune) continue;
 
@@ -2023,6 +2077,7 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
 
 function classifyOsmTags(tags = {}) {
   const amenity = cleanText(tags.amenity).toLowerCase();
+  const healthcare = cleanText(tags.healthcare).toLowerCase();
   const tourism = cleanText(tags.tourism).toLowerCase();
   const info = cleanText(tags.information).toLowerCase();
   const recyclingType = cleanText(tags.recycling_type).toLowerCase();
@@ -2043,7 +2098,7 @@ function classifyOsmTags(tags = {}) {
   if (amenity === "library") {
     return {
       categorie: "Bibliothèque & culture",
-      defaultNom: "Bibliothèque / Médiathèque",
+      defaultNom: "Médiathèque",
     };
   }
   if (
@@ -2058,16 +2113,52 @@ function classifyOsmTags(tags = {}) {
       defaultNom: "Gendarmerie / Police",
     };
   }
-  if (["doctors", "clinic", "hospital", "pharmacy"].includes(amenity)) {
-    const labelMap = {
+  if (
+    ["doctors", "clinic", "hospital", "pharmacy", "dentist", "nursing_home"].includes(
+      amenity
+    ) ||
+    [
+      "centre",
+      "doctor",
+      "pharmacy",
+      "clinic",
+      "hospital",
+      "dentist",
+      "physiotherapist",
+      "nurse",
+      "midwife",
+      "psychotherapist",
+      "podiatrist",
+      "speech_therapist",
+      "laboratory",
+    ].includes(healthcare)
+  ) {
+    const hcMap = {
+      centre: "Maison de santé / Centre de santé",
+      doctor: "Cabinet médical / Médecin",
+      pharmacy: "Pharmacie",
+      clinic: "Maison de santé / Clinique",
+      hospital: "Hôpital / Clinique",
+      dentist: "Chirurgien-dentiste",
+      physiotherapist: "Masseur-kinésithérapeute",
+      nurse: "Cabinet infirmier",
+      midwife: "Sage-femme",
+      psychotherapist: "Psychologue / Psychothérapeute",
+      podiatrist: "Pédicure-podologue",
+      speech_therapist: "Orthophoniste",
+      laboratory: "Laboratoire d'analyses médicales",
+    };
+    const amMap = {
       doctors: "Cabinet médical / Médecin",
       clinic: "Maison de santé / Centre médical",
       hospital: "Hôpital / Clinique",
       pharmacy: "Pharmacie",
+      dentist: "Chirurgien-dentiste",
+      nursing_home: "Établissement médico-social",
     };
     return {
       categorie: "Santé & urgences",
-      defaultNom: labelMap[amenity] || "Établissement de santé",
+      defaultNom: hcMap[healthcare] || amMap[amenity] || "Établissement de santé",
     };
   }
   if (tourism === "information" && info === "office") {
@@ -2085,7 +2176,7 @@ async function fetchOsmServices(deptCode, communesBase, epcisCatalog) {
   let ok = false;
 
   const query = `
-[out:json][timeout:30];
+[out:json][timeout:35];
 area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
 (
   nwr["amenity"="townhall"](area.dept);
@@ -2095,7 +2186,8 @@ area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
   nwr["amenity"="recycling"]["recycling_type"="centre"](area.dept);
   nwr["amenity"="waste_disposal"](area.dept);
   nwr["amenity"="police"](area.dept);
-  nwr["amenity"~"^(doctors|clinic|hospital|pharmacy)$"](area.dept);
+  nwr["amenity"~"^(doctors|clinic|hospital|pharmacy|dentist|nursing_home)$"](area.dept);
+  nwr["healthcare"~"^(centre|doctor|pharmacy|clinic|hospital|dentist|physiotherapist|nurse|midwife|psychotherapist|podiatrist|speech_therapist|laboratory)$"](area.dept);
   nwr["tourism"="information"]["information"="office"](area.dept);
 );
 out center tags;
@@ -2116,7 +2208,7 @@ out center tags;
           "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
         },
         body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(35000),
+        signal: AbortSignal.timeout(40000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
@@ -2154,9 +2246,12 @@ out center tags;
 
     if (!communeImpl) continue;
 
+    const rawName = cleanText(tags.name || tags.official_name || "");
     const nom =
-      cleanText(tags.name || tags.official_name || tags.operator || "") ||
-      `${classified.defaultNom} - ${communeImpl.nom}`;
+      rawName ||
+      (cleanText(tags.operator || "")
+        ? `${classified.defaultNom} - ${cleanText(tags.operator)}`
+        : `${classified.defaultNom} - ${communeImpl.nom}`);
 
     const rue = cleanText(
       [tags["addr:housenumber"], tags["addr:street"] || tags["addr:place"]]
