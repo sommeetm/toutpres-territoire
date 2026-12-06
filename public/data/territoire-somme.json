@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T21:56:23.720Z",
+  "updatedAt": "2026-12-06T22:16:15.795Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -758,7 +758,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "7376",
+          "nom": "Déchèterie d'Abbeville (CA de la Baie de Somme)",
           "adresse": "80100 Abbeville",
           "implantationCommuneInsee": "80001",
           "implantationCommuneNom": "Abbeville",
@@ -772,9 +772,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Abbeville (80001)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CA de la Baie de Somme",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80001-7376"
+          "idService": "decheterie-80001-abbeville"
         },
         {
           "categorie": "Santé & urgences",
@@ -813,25 +814,6 @@
             "SIRET : 89967410500015"
           ],
           "idService": "sante-urgence-80001-kankoe-amah-tchoutchoui"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LUCIE RANCON (DA CUNHA)",
-          "adresse": "9 PLACE DE L'AMIRAL COURBET 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 86.90D",
-            "SIRET : 52896581700026"
-          ],
-          "idService": "sante-urgence-80001-lucie-rancon-da-cunha"
         },
         {
           "categorie": "Santé & urgences",
@@ -1233,25 +1215,6 @@
             "SIRET : 47869783200010"
           ],
           "idService": "sante-urgence-80001-cabinet-medical-parc"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET DE SOINS INFIRMIERS",
-          "adresse": "2 RUE GERMINAL 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 86.90D",
-            "SIRET : 50940217800016"
-          ],
-          "idService": "sante-urgence-80001-cabinet-soins-infirmiers"
         }
       ]
     },
@@ -1404,7 +1367,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "106567",
+          "nom": "Déchèterie Acheux-en-amiénois (CC du Pays du Coquelicot)",
           "adresse": "80560 Acheux-en-Amiénois",
           "implantationCommuneInsee": "80003",
           "implantationCommuneNom": "Acheux-en-Amiénois",
@@ -1418,9 +1381,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Acheux-en-Amiénois (80003)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Pays du Coquelicot",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80003-106567"
+          "idService": "decheterie-80003-acheux-en-amienois"
         },
         {
           "categorie": "Santé & urgences",
@@ -1588,25 +1552,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80005"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LYDIE DOUSSOT (GERARD)",
-          "adresse": "4 RUE DE HIERMONT 80370 AGENVILLE",
-          "implantationCommuneInsee": "80005",
-          "implantationCommuneNom": "Agenville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Agenville (80005)",
-            "Code NAF : 86.90D",
-            "SIRET : 53101704400011"
-          ],
-          "idService": "sante-urgence-80005-lydie-doussot-gerard"
         }
       ]
     },
@@ -1655,7 +1600,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49325",
+          "nom": "Déchèterie d'Agenvillers (CC Ponthieu-Marquenterre)",
           "adresse": "80150 Agenvillers",
           "implantationCommuneInsee": "80006",
           "implantationCommuneNom": "Agenvillers",
@@ -1669,9 +1614,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Agenvillers (80006)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80006-49325"
+          "idService": "decheterie-80006-agenvillers"
         }
       ]
     },
@@ -1984,7 +1930,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5415",
+          "nom": "Déchèterie de Ailly-sur-Noye (CC Avre Luce Noye)",
           "adresse": "80250 Ailly-sur-Noye",
           "implantationCommuneInsee": "80010",
           "implantationCommuneNom": "Ailly-sur-Noye",
@@ -1998,9 +1944,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Ailly-sur-Noye (80010)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Avre Luce Noye",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80010-5415"
+          "idService": "decheterie-80010-ailly-sur-noye"
         },
         {
           "categorie": "Santé & urgences",
@@ -2407,25 +2354,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80013-marco-acheronti"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CENTRE MEDICO SOCIAL D'AIRAINES",
-          "adresse": "RUE DE LA LIBERATION 80270 AIRAINES",
-          "implantationCommuneInsee": "80013",
-          "implantationCommuneNom": "Airaines",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Airaines (80013)",
-            "Code NAF : 88.99B",
-            "SIRET : 22800001400032"
-          ],
-          "idService": "sante-urgence-80013-centre-medico-social"
         },
         {
           "categorie": "Santé & urgences",
@@ -2840,7 +2768,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5416",
+          "nom": "Déchèterie d'Albert (CC du Pays du Coquelicot)",
           "adresse": "80300 Albert",
           "implantationCommuneInsee": "80016",
           "implantationCommuneNom": "Albert",
@@ -2854,14 +2782,15 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Albert (80016)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Pays du Coquelicot",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80016-5416"
+          "idService": "decheterie-80016-albert"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "94659",
+          "nom": "Déchèterie Mobiles (bray et Miraumont) (CC du Pays du Coquelicot)",
           "adresse": "80300 Albert",
           "implantationCommuneInsee": "80016",
           "implantationCommuneNom": "Albert",
@@ -2875,9 +2804,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Albert (80016)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Pays du Coquelicot",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80016-94659"
+          "idService": "decheterie-80016-mobiles"
         },
         {
           "categorie": "Santé & urgences",
@@ -3033,29 +2963,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "AURELIE TORCHY",
-          "adresse": "79 AVENUE DE LA REPUBLIQUE 80300 ALBERT",
-          "implantationCommuneInsee": "80016",
-          "implantationCommuneNom": "Albert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Albert (80016)",
-            "Code NAF : 86.90D",
-            "SIRET : 53047692800037",
-            "SIRET : 53047692800011",
-            "SIRET : 53047692800029"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80016-aurelie-torchy"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PATRICK TROCHE",
           "adresse": "MAISON MEDICALE LA VALLEE 20 RUE ANICET GODIN 80300 ALBERT",
           "implantationCommuneInsee": "80016",
@@ -3072,28 +2979,6 @@
             "SIRET : 40914969700032"
           ],
           "idService": "sante-urgence-80016-patrick-troche"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CATHERINE WILBERT",
-          "adresse": "5 RUE DE DOULLENS 80300 ALBERT",
-          "implantationCommuneInsee": "80016",
-          "implantationCommuneNom": "Albert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Albert (80016)",
-            "Code NAF : 86.90D",
-            "SIRET : 48534780100030",
-            "SIRET : 48534780100014"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80016-catherine-wilbert"
         },
         {
           "categorie": "Santé & urgences",
@@ -6606,44 +6491,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80025"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ASSOCIATION DE VALLOIRES",
-          "adresse": "80120 ARGOULES",
-          "implantationCommuneInsee": "80025",
-          "implantationCommuneNom": "Argoules",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Argoules (80025)",
-            "Code NAF : 87.10B",
-            "SIRET : 78061362600040"
-          ],
-          "idService": "sante-urgence-80025-association-valloires"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HEBERGEMENT TEMPORAIRE PERSONNES AGEES",
-          "adresse": "80120 ARGOULES",
-          "implantationCommuneInsee": "80025",
-          "implantationCommuneNom": "Argoules",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Argoules (80025)",
-            "Code NAF : 87.30A",
-            "SIRET : 78061362600065"
-          ],
-          "idService": "sante-urgence-80025-hebergement-temporaire-personnes-agees"
         }
       ]
     },
@@ -7459,7 +7306,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "3118",
+          "nom": "Déchèterie d'Ault (CC des Villes Soeurs)",
           "adresse": "80460 Ault",
           "implantationCommuneInsee": "80039",
           "implantationCommuneNom": "Ault",
@@ -7473,10 +7320,12 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Ault (80039)",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : ENTRE"
+            "Intercommunalité : CC des Villes Soeurs",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : CC des Villes Soeurs"
           ],
-          "idService": "decheterie-80039-3118"
+          "idService": "decheterie-80039-ault"
         },
         {
           "categorie": "Santé & urgences",
@@ -8824,7 +8673,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "90734",
+          "nom": "Déchèterie de Beauchamps (CC des Villes Soeurs)",
           "adresse": "80770 Beauchamps",
           "implantationCommuneInsee": "80063",
           "implantationCommuneNom": "Beauchamps",
@@ -8838,10 +8687,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Beauchamps (80063)",
-            "Gestionnaire SINOE : ENTRE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC des Villes Soeurs",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80063-90734"
+          "idService": "decheterie-80063-beauchamps"
         },
         {
           "categorie": "Santé & urgences",
@@ -9249,25 +9099,6 @@
             "SIRET : 90946494300010"
           ],
           "idService": "sante-urgence-80070-pharmacie-lematte-morgand"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER",
-          "adresse": "CHEMIN DU TORTILLARD 80600 BEAUQUESNE",
-          "implantationCommuneInsee": "80070",
-          "implantationCommuneNom": "Beauquesne",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Beauquesne (80070)",
-            "Code NAF : 86.90D",
-            "SIRET : 90894048900036"
-          ],
-          "idService": "sante-urgence-80070-cabinet-infirmier"
         }
       ]
     },
@@ -9445,44 +9276,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80071-pharmacie-nancq-valerie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCM D INFIRMIERS BDP",
-          "adresse": "57 RUE CHARLES CAGNY 80630 BEAUVAL",
-          "implantationCommuneInsee": "80071",
-          "implantationCommuneNom": "Beauval",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Beauval (80071)",
-            "Code NAF : 86.90D",
-            "SIRET : 50281042700034"
-          ],
-          "idService": "sante-urgence-80071-infirmiers-bdp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "FRANCOIS LEFEBVRE",
-          "adresse": "38 RUE PIERRE VILLAIN 80630 BEAUVAL",
-          "implantationCommuneInsee": "80071",
-          "implantationCommuneNom": "Beauval",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Beauval (80071)",
-            "Code NAF : 86.90D",
-            "SIRET : 50281042700018"
-          ],
-          "idService": "sante-urgence-80071-francois-lefebvre"
         }
       ]
     },
@@ -10165,7 +9958,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "109296",
+          "nom": "Déchèterie de Bernaville (CC du Territoire Nord Picardie)",
           "adresse": "80370 Bernaville",
           "implantationCommuneInsee": "80086",
           "implantationCommuneNom": "Bernaville",
@@ -10179,9 +9972,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Bernaville (80086)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Territoire Nord Picardie",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80086-109296"
+          "idService": "decheterie-80086-bernaville"
         },
         {
           "categorie": "Santé & urgences",
@@ -10208,44 +10002,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "AURELIE PECQUEUR (DUCHAUFFOUR)",
-          "adresse": "MAISON MEDICALE 25 RUE DU GENERAL JEAN CREPIN 80370 BERNAVILLE",
-          "implantationCommuneInsee": "80086",
-          "implantationCommuneNom": "Bernaville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bernaville (80086)",
-            "Code NAF : 86.90D",
-            "SIRET : 82903340600028"
-          ],
-          "idService": "sante-urgence-80086-aurelie-pecqueur-duchauffour"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LYDIE DOUSSOT (GERARD)",
-          "adresse": "MAISON MEDICALE DE BERNAVILLE 25 RUE DU GENERAL JEAN CREPIN 80370 BERNAVILLE",
-          "implantationCommuneInsee": "80086",
-          "implantationCommuneNom": "Bernaville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bernaville (80086)",
-            "Code NAF : 86.90D",
-            "SIRET : 53101704400037"
-          ],
-          "idService": "sante-urgence-80086-lydie-doussot-gerard"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SEBASTIEN DAVOINE",
           "adresse": "101 ROUTE NATIONALE 80370 BERNAVILLE",
           "implantationCommuneInsee": "80086",
@@ -10265,25 +10021,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80086-sebastien-davoine"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HELENE DUCROCQ",
-          "adresse": "MAISON MEDICALE DE BERNAVILLE 25 RUE DU GENERAL JEAN CREPIN 80370 BERNAVILLE",
-          "implantationCommuneInsee": "80086",
-          "implantationCommuneNom": "Bernaville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bernaville (80086)",
-            "Code NAF : 86.90D",
-            "SIRET : 41311567600038"
-          ],
-          "idService": "sante-urgence-80086-helene-ducrocq"
         },
         {
           "categorie": "Santé & urgences",
@@ -11879,44 +11616,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80119"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CENTRE DE SOINS INFIRMIERS CONGREGANISTE",
-          "adresse": "8 RUE DE LA POSTE 80540 BOUGAINVILLE",
-          "implantationCommuneInsee": "80119",
-          "implantationCommuneNom": "Bougainville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bougainville (80119)",
-            "Code NAF : 86.90D",
-            "SIRET : 34487112400014"
-          ],
-          "idService": "sante-urgence-80119-centre-soins-infirmiers-congreganiste"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CENTRE DE SOINS INFIRMIERS DU SAINT LANDON",
-          "adresse": "3 RUE DE LA POSTE 80540 BOUGAINVILLE",
-          "implantationCommuneInsee": "80119",
-          "implantationCommuneNom": "Bougainville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bougainville (80119)",
-            "Code NAF : 86.90D",
-            "SIRET : 32277826700029"
-          ],
-          "idService": "sante-urgence-80119-centre-soins-infirmiers-saint-landon"
         }
       ]
     },
@@ -12734,63 +12433,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SI SOINS INFIRMIERS SUD AMIENOIS (SISA)",
-          "adresse": "120 RUE VICTOR HUGO 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 86.90D",
-            "SIRET : 25800341700049"
-          ],
-          "idService": "sante-urgence-80131-si-soins-infirmiers-sud-amienois"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AUXILIAIRE DE VIE",
-          "adresse": "120 RUE VICTOR HUGO 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 88.10A",
-            "SIRET : 25800341700056"
-          ],
-          "idService": "sante-urgence-80131-auxiliaire-vie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SISA ADULTES HANDICAPES",
-          "adresse": "120 RUE VICTOR HUGO 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 86.90D",
-            "SIRET : 25800341700064"
-          ],
-          "idService": "sante-urgence-80131-adultes-handicapes"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE RANDANNE",
           "adresse": "135 RUE VICTOR HUGO 80440 BOVES",
           "implantationCommuneInsee": "80131",
@@ -12864,82 +12506,6 @@
             "SIRET : 34145756200013"
           ],
           "idService": "sante-urgence-80131-pharmacie-pommier-marie-claire"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SOINS SERVICE",
-          "adresse": "4 RUE DE L'ILE MYSTERIEUSE 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 86.90D",
-            "SIRET : 78060712300061"
-          ],
-          "idService": "sante-urgence-80131-soins-service"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HOSPITALISATION A DOMICILE (HAD)",
-          "adresse": "4 RUE DE L'ILE MYSTERIEUSE 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 86.90D",
-            "SIRET : 78060712300079"
-          ],
-          "idService": "sante-urgence-80131-hospitalisation-a-domicile-had"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SERVICE SOINS INFIRMIERS A DOMICILE (SSIAD)",
-          "adresse": "4 RUE DE L'ILE MYSTERIEUSE 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 86.90D",
-            "SIRET : 78060712300087"
-          ],
-          "idService": "sante-urgence-80131-service-soins-infirmiers-a-domicile-ssiad"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SOINS A DOMICILE ET AIDE MENAGERE (SAD & AM)",
-          "adresse": "4 B RUE DE L'ILE MYSTERIEUSE 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 88.10A",
-            "SIRET : 78060712300095"
-          ],
-          "idService": "sante-urgence-80131-soins-a-domicile-et-aide-menagere-sad-am"
         },
         {
           "categorie": "Santé & urgences",
@@ -13280,7 +12846,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "108940",
+          "nom": "Déchèterie Bray-sur-somme (CC du Pays du Coquelicot)",
           "adresse": "80340 Bray-sur-Somme",
           "implantationCommuneInsee": "80136",
           "implantationCommuneNom": "Bray-sur-Somme",
@@ -13294,9 +12860,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Pays du Coquelicot",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80136-108940"
+          "idService": "decheterie-80136-bray-sur-somme"
         },
         {
           "categorie": "Santé & urgences",
@@ -13392,44 +12959,6 @@
             "SIRET : 43410400600011"
           ],
           "idService": "sante-urgence-80136-pharmacie-demazeau-parin"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON DE RETRAITE",
-          "adresse": "1 RUE DU CHEVALIER DE LA BARRE 80340 BRAY-SUR-SOMME",
-          "implantationCommuneInsee": "80136",
-          "implantationCommuneNom": "Bray-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Code NAF : 87.10A",
-            "SIRET : 26800006400017"
-          ],
-          "idService": "sante-urgence-80136-maison-retraite"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCE SOINS INFIRMIERS A DOMICILE",
-          "adresse": "1 RUE DU CHEVALIER DE LA BARRE 80340 BRAY-SUR-SOMME",
-          "implantationCommuneInsee": "80136",
-          "implantationCommuneNom": "Bray-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Code NAF : 86.90D",
-            "SIRET : 26800006400025"
-          ],
-          "idService": "sante-urgence-80136-sce-soins-infirmiers-a-domicile"
         },
         {
           "categorie": "Santé & urgences",
@@ -14560,25 +14089,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80159"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PERRINE CLAISSE (SCM NOURTIER CLAISSE RODRIQUE)",
-          "adresse": "5 PLACE DES MARRONNIERS 80800 CACHY",
-          "implantationCommuneInsee": "80159",
-          "implantationCommuneNom": "Cachy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Cachy (80159)",
-            "Code NAF : 86.90D",
-            "SIRET : 88891655800016"
-          ],
-          "idService": "sante-urgence-80159-perrine-claisse-nourtier-claisse-rodrique"
         }
       ]
     },
@@ -14937,7 +14447,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4476",
+          "nom": "Déchèterie de Camon (CA Amiens Métropole)",
           "adresse": "80450 Camon",
           "implantationCommuneInsee": "80164",
           "implantationCommuneNom": "Camon",
@@ -14951,11 +14461,32 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Camon (80164)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : ENTRE"
+            "Intercommunalité : CA Amiens Métropole",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80164-4476"
+          "idService": "decheterie-80164-camon"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Amiens Est (camon) (CA Amiens Métropole)",
+          "adresse": "80450 Camon",
+          "implantationCommuneInsee": "80164",
+          "implantationCommuneNom": "Camon",
+          "telephone": "03 22 33 12 12",
+          "siteWeb": "",
+          "collectiviteCompetente": "CA Amiens Métropole",
+          "gestionnaire": "REGIE",
+          "rattachement": "confirme",
+          "motifRattachement": "Établissement physiquement implanté sur la commune (ADEME SINOE)",
+          "source": "ADEME SINOE",
+          "preuves": [
+            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
+            "Commune d'implantation : Camon (80164)",
+            "Intercommunalité : CA Amiens Métropole",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : ENTRE"
+          ],
+          "idService": "decheterie-80164-amiens-est"
         },
         {
           "categorie": "Santé & urgences",
@@ -15161,25 +14692,6 @@
             "Type de point de contact : Bureau de Poste"
           ],
           "idService": "la-poste-80166-bp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AURELIE PECQUEUR (DUCHAUFFOUR)",
-          "adresse": "24 RUE DES COTEAUX 80670 CANAPLES",
-          "implantationCommuneInsee": "80166",
-          "implantationCommuneNom": "Canaples",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Canaples (80166)",
-            "Code NAF : 86.90D",
-            "SIRET : 82903340600010"
-          ],
-          "idService": "sante-urgence-80166-aurelie-pecqueur-duchauffour"
         },
         {
           "categorie": "Santé & urgences",
@@ -15751,25 +15263,6 @@
             "SIRET : 82191461100016"
           ],
           "idService": "sante-urgence-80177-maison-sante"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LAURENT BLASSIAU",
-          "adresse": "24 RUE DU CATELET 80200 CARTIGNY",
-          "implantationCommuneInsee": "80177",
-          "implantationCommuneNom": "Cartigny",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Cartigny (80177)",
-            "Code NAF : 86.90D",
-            "SIRET : 79512655600021"
-          ],
-          "idService": "sante-urgence-80177-laurent-blassiau"
         }
       ]
     },
@@ -15987,7 +15480,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49289",
+          "nom": "Déchèterie de Cayeux-sur-mer (CA de la Baie de Somme)",
           "adresse": "80410 Cayeux-sur-Mer",
           "implantationCommuneInsee": "80182",
           "implantationCommuneNom": "Cayeux-sur-Mer",
@@ -16001,9 +15494,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Cayeux-sur-Mer (80182)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CA de la Baie de Somme",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80182-49289"
+          "idService": "decheterie-80182-cayeux-sur-mer"
         },
         {
           "categorie": "Santé & urgences",
@@ -16340,25 +15834,6 @@
             "SIRET : 53271557000018"
           ],
           "idService": "sante-urgence-80186-union-cooperatives-agricoles-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AGATHE BRUYER",
-          "adresse": "MAISON MEDICALE 16 T AVENUE ARISTIDE BRIAND 80320 CHAULNES",
-          "implantationCommuneInsee": "80186",
-          "implantationCommuneNom": "Chaulnes",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Chaulnes (80186)",
-            "Code NAF : 86.90D",
-            "SIRET : 87912114300017"
-          ],
-          "idService": "sante-urgence-80186-agathe-bruyer"
         },
         {
           "categorie": "Santé & urgences",
@@ -16937,25 +16412,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80198"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ISABELLE DEROUSSENT",
-          "adresse": "LE SAULCHOIX 80540 CLAIRY-SAULCHOIX",
-          "implantationCommuneInsee": "80198",
-          "implantationCommuneNom": "Clairy-Saulchoix",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Clairy-Saulchoix (80198)",
-            "Code NAF : 86.90D",
-            "SIRET : 38871403200033"
-          ],
-          "idService": "sante-urgence-80198-isabelle-deroussent"
         }
       ]
     },
@@ -17721,25 +17177,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE RES DE LA SELLE",
-          "adresse": "1 RUE DE LA POSTE 80160 CONTY",
-          "implantationCommuneInsee": "80211",
-          "implantationCommuneNom": "Conty",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Conty (80211)",
-            "Code NAF : 86.90D",
-            "SIRET : 10421197400019"
-          ],
-          "idService": "sante-urgence-80211-maison-medicale-res-selle"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "CLAIRE PAULET",
           "adresse": "31 RUE DU GENERAL DEBENEY 80160 CONTY",
           "implantationCommuneInsee": "80211",
@@ -17756,28 +17193,6 @@
             "SIRET : 48060649000047"
           ],
           "idService": "sante-urgence-80211-claire-paulet"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "NOEMIE CLAUDE MARIE JOLLET",
-          "adresse": "MAISON MEDICALE RES DE LA SELLE 1 RUE DE LA POSTE 80160 CONTY",
-          "implantationCommuneInsee": "80211",
-          "implantationCommuneNom": "Conty",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Conty (80211)",
-            "Code NAF : 86.90D",
-            "SIRET : 81397356700072",
-            "SIRET : 81397356700064"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80211-noemie-claude-marie-jollet"
         },
         {
           "categorie": "Santé & urgences",
@@ -17995,7 +17410,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5419",
+          "nom": "Déchèterie de Corbie (CC du Val de Somme)",
           "adresse": "80800 Corbie",
           "implantationCommuneInsee": "80212",
           "implantationCommuneNom": "Corbie",
@@ -18009,33 +17424,12 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Corbie (80212)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : ENTRE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Val de Somme",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80212-5419"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CELINE BOUCHER (LE GOFF)",
-          "adresse": "MAISON DE SANTE PLURIPROFESSIONNELLE 4 RUE GABRIEL PERI 80800 CORBIE",
-          "implantationCommuneInsee": "80212",
-          "implantationCommuneNom": "Corbie",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Corbie (80212)",
-            "Code NAF : 86.90D",
-            "SIRET : 91804284700023",
-            "SIRET : 91804284700015"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80212-celine-boucher-goff"
+          "idService": "decheterie-80212-corbie"
         },
         {
           "categorie": "Santé & urgences",
@@ -18696,7 +18090,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49291",
+          "nom": "Déchèterie de Crécy-en-Ponthieu (CC Ponthieu-Marquenterre)",
           "adresse": "80150 Crécy-en-Ponthieu",
           "implantationCommuneInsee": "80222",
           "implantationCommuneNom": "Crécy-en-Ponthieu",
@@ -18710,10 +18104,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80222-49291"
+          "idService": "decheterie-80222-crecy-en-ponthieu"
         },
         {
           "categorie": "Santé & urgences",
@@ -18771,28 +18166,6 @@
             "SIRET : 79950880900016"
           ],
           "idService": "sante-urgence-80222-elsa-single"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CAROLE ETIENNE (DOVERGNE)",
-          "adresse": "MAISON MEDICALE 42 ROUTE DE RUE 80150 CRECY-EN-PONTHIEU",
-          "implantationCommuneInsee": "80222",
-          "implantationCommuneNom": "Crécy-en-Ponthieu",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Code NAF : 86.90D",
-            "SIRET : 53889667100020",
-            "SIRET : 53889667100012"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80222-carole-etienne-dovergne"
         },
         {
           "categorie": "Santé & urgences",
@@ -18917,25 +18290,6 @@
             "SIRET : 34789105300014"
           ],
           "idService": "sante-urgence-80222-sci-pharmacie-centrale"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ASSOCIATION DE VALLOIRES",
-          "adresse": "23 RTE ROUTE DE RUE 80150 CRECY-EN-PONTHIEU",
-          "implantationCommuneInsee": "80222",
-          "implantationCommuneNom": "Crécy-en-Ponthieu",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Code NAF : 88.10A",
-            "SIRET : 78061362600123"
-          ],
-          "idService": "sante-urgence-80222-association-valloires"
         }
       ]
     },
@@ -19559,44 +18913,6 @@
             "SIRET : 91511053000010"
           ],
           "idService": "sante-urgence-80234-professionnels-sante-msp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CATHERINE SPICER (ZELLEK)",
-          "adresse": "2 ROUTE DE BUSSY LES DAOURS 80800 DAOURS",
-          "implantationCommuneInsee": "80234",
-          "implantationCommuneNom": "Daours",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Daours (80234)",
-            "Code NAF : 86.90D",
-            "SIRET : 52929164300029"
-          ],
-          "idService": "sante-urgence-80234-catherine-spicer-zellek"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "POLE SANTE",
-          "adresse": "2 B ROUTE DE BUSSY LES DAOURS 80800 DAOURS",
-          "implantationCommuneInsee": "80234",
-          "implantationCommuneNom": "Daours",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Daours (80234)",
-            "Code NAF : 86.90D",
-            "SIRET : 52929164300011"
-          ],
-          "idService": "sante-urgence-80234-pole-sante"
         },
         {
           "categorie": "Santé & urgences",
@@ -20318,44 +19634,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80245"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LYDIE DOUSSOT (GERARD)",
-          "adresse": "1 B RUE DORION 80370 DOMLEGER-LONGVILLERS",
-          "implantationCommuneInsee": "80245",
-          "implantationCommuneNom": "Domléger-Longvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Domléger-Longvillers (80245)",
-            "Code NAF : 86.90D",
-            "SIRET : 53101704400029"
-          ],
-          "idService": "sante-urgence-80245-lydie-doussot-gerard"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HELENE DUCROCQ",
-          "adresse": "1 RUE D'ORION 80370 DOMLEGER-LONGVILLERS",
-          "implantationCommuneInsee": "80245",
-          "implantationCommuneNom": "Domléger-Longvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Domléger-Longvillers (80245)",
-            "Code NAF : 86.90D",
-            "SIRET : 41311567600012"
-          ],
-          "idService": "sante-urgence-80245-helene-ducrocq"
         }
       ]
     },
@@ -20577,7 +19855,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5421",
+          "nom": "Déchèterie de Domqueur (CC Ponthieu-Marquenterre)",
           "adresse": "80620 Domqueur",
           "implantationCommuneInsee": "80249",
           "implantationCommuneNom": "Domqueur",
@@ -20591,10 +19869,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Domqueur (80249)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80249-5421"
+          "idService": "decheterie-80249-domqueur"
         }
       ]
     },
@@ -21050,7 +20329,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5422",
+          "nom": "Déchèterie de Doullens (CC du Territoire Nord Picardie)",
           "adresse": "80600 Doullens",
           "implantationCommuneInsee": "80253",
           "implantationCommuneNom": "Doullens",
@@ -21064,9 +20343,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Doullens (80253)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Territoire Nord Picardie",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80253-5422"
+          "idService": "decheterie-80253-doullens"
         },
         {
           "categorie": "Santé & urgences",
@@ -21086,48 +20366,6 @@
             "SIRET : 90850508400016"
           ],
           "idService": "sante-urgence-80253-maison-sante-pluridisciplinaire-hauts-somme"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "JUSTINE DELPLACE",
-          "adresse": "MAISON DE SANTE RUE JEAN MOULIN 80600 DOULLENS",
-          "implantationCommuneInsee": "80253",
-          "implantationCommuneNom": "Doullens",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Doullens (80253)",
-            "Code NAF : 86.90D",
-            "SIRET : 84840595700038"
-          ],
-          "idService": "sante-urgence-80253-justine-delplace"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CHLOE BLONDEL (PETIT)",
-          "adresse": "MAISON DE SANTE DES HAUTS DE SOMME 1 RUE JEAN MOULIN 80600 DOULLENS",
-          "implantationCommuneInsee": "80253",
-          "implantationCommuneNom": "Doullens",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Doullens (80253)",
-            "Code NAF : 86.90D",
-            "SIRET : 53397740100058",
-            "SIRET : 53397740100033",
-            "SIRET : 53397740100041"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80253-chloe-blondel-petit"
         },
         {
           "categorie": "Santé & urgences",
@@ -21188,25 +20426,6 @@
             "SIRET : 22800001400057"
           ],
           "idService": "sante-urgence-80253-dispensaire-departemental"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "C M S VAL D'AUTHIE VAL DE NIEVRE",
-          "adresse": "18 RUE DE ROUTEQUEUE 80600 DOULLENS",
-          "implantationCommuneInsee": "80253",
-          "implantationCommuneNom": "Doullens",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Doullens (80253)",
-            "Code NAF : 88.99B",
-            "SIRET : 22800001400164"
-          ],
-          "idService": "sante-urgence-80253-c-m-s-val-authie-val-nievre"
         },
         {
           "categorie": "Santé & urgences",
@@ -21812,25 +21031,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "MAISON D'ACCUEIL SPECIALISEE",
-          "adresse": "LA POMMERAIE ROUTE DE PARIS 80480 DURY",
-          "implantationCommuneInsee": "80261",
-          "implantationCommuneNom": "Dury",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Dury (80261)",
-            "Code NAF : 87.10C",
-            "SIRET : 26800029600155"
-          ],
-          "idService": "sante-urgence-80261-maison-accueil-specialisee"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "CHRISTINE DUCATEL (CAULET)",
           "adresse": "CABINET PARA MEDICAL 82 ROUTE NATIONALE 80480 DURY",
           "implantationCommuneInsee": "80261",
@@ -22411,25 +21611,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "BENOIT MONDOT",
-          "adresse": "MAISON MEDICALE 5 VALLEE DES MOU 80740 EPEHY",
-          "implantationCommuneInsee": "80271",
-          "implantationCommuneNom": "Épehy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Épehy (80271)",
-            "Code NAF : 86.90D",
-            "SIRET : 75335610400038"
-          ],
-          "idService": "sante-urgence-80271-benoit-mondot"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SARL PHARMACIE VAILLANT",
           "adresse": "30 RUE RAOUL TROCME 80740 EPEHY",
           "implantationCommuneInsee": "80271",
@@ -22446,25 +21627,6 @@
             "SIRET : 38099722100011"
           ],
           "idService": "sante-urgence-80271-sarl-pharmacie-vaillant"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER",
-          "adresse": "24 B RUE DE LA HAIE DU PRE 80740 EPEHY",
-          "implantationCommuneInsee": "80271",
-          "implantationCommuneNom": "Épehy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Épehy (80271)",
-            "Code NAF : 86.90D",
-            "SIRET : 79182106900022"
-          ],
-          "idService": "sante-urgence-80271-cabinet-infirmier"
         }
       ]
     },
@@ -22657,7 +21819,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5423",
+          "nom": "Déchèterie d'Eppeville (CC de l'Est de la Somme)",
           "adresse": "80400 Eppeville",
           "implantationCommuneInsee": "80274",
           "implantationCommuneNom": "Eppeville",
@@ -22671,10 +21833,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Eppeville (80274)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : GESDE"
+            "Intercommunalité : CC de l'Est de la Somme",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : GESDE"
           ],
-          "idService": "decheterie-80274-5423"
+          "idService": "decheterie-80274-eppeville"
         },
         {
           "categorie": "Santé & urgences",
@@ -23388,25 +22551,6 @@
             "Type de point de contact : Relais poste"
           ],
           "idService": "la-poste-80288-atelier-25-rp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AUDREY DUFRESNE (GILSON)",
-          "adresse": "36 CHAUSSEE BRUNEHAUT 80200 ESTREES-DENIECOURT",
-          "implantationCommuneInsee": "80288",
-          "implantationCommuneNom": "Estrées-Deniécourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Estrées-Deniécourt (80288)",
-            "Code NAF : 86.90D",
-            "SIRET : 90332223800010"
-          ],
-          "idService": "sante-urgence-80288-audrey-dufresne-gilson"
         }
       ]
     },
@@ -23596,63 +22740,6 @@
             "Pivot : ccas"
           ],
           "idService": "service-public-80291-centre-communal-action-sociale-ccas"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SI SOINS INFIRMIERS SUD AMIENOIS (SISA)",
-          "adresse": "MAIRIE RUE DES LOMBARDS 80250 ESTREES-SUR-NOYE",
-          "implantationCommuneInsee": "80291",
-          "implantationCommuneNom": "Estrées-sur-Noye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Estrées-sur-Noye (80291)",
-            "Code NAF : 86.90D",
-            "SIRET : 25800341700015"
-          ],
-          "idService": "sante-urgence-80291-si-soins-infirmiers-sud-amienois"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AUXILIAIRE DE VIE",
-          "adresse": "MAIRIE RUE DES LOMBARDS 80250 ESTREES-SUR-NOYE",
-          "implantationCommuneInsee": "80291",
-          "implantationCommuneNom": "Estrées-sur-Noye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Estrées-sur-Noye (80291)",
-            "Code NAF : 86.90D",
-            "SIRET : 25800341700023"
-          ],
-          "idService": "sante-urgence-80291-auxiliaire-vie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SISA ADULTES HANDICAPES",
-          "adresse": "MAIRIE RUE DES LOMBARDS 80250 ESTREES-SUR-NOYE",
-          "implantationCommuneInsee": "80291",
-          "implantationCommuneNom": "Estrées-sur-Noye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Estrées-sur-Noye (80291)",
-            "Code NAF : 86.90D",
-            "SIRET : 25800341700031"
-          ],
-          "idService": "sante-urgence-80291-adultes-handicapes"
         }
       ]
     },
@@ -24120,25 +23207,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80303"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LUCIE RANCON (DA CUNHA)",
-          "adresse": "265 RUE MONDAINE 80120 FAVIERES",
-          "implantationCommuneInsee": "80303",
-          "implantationCommuneNom": "Favières",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Favières (80303)",
-            "Code NAF : 86.90D",
-            "SIRET : 52896581700034"
-          ],
-          "idService": "sante-urgence-80303-lucie-rancon-da-cunha"
         }
       ]
     },
@@ -24441,7 +23509,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49334",
+          "nom": "Déchèterie de Feuquières-en-Vimeu (CC du Vimeu)",
           "adresse": "80210 Feuquières-en-Vimeu",
           "implantationCommuneInsee": "80308",
           "implantationCommuneNom": "Feuquières-en-Vimeu",
@@ -24455,14 +23523,15 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Feuquières-en-Vimeu (80308)",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : PRIVE"
+            "Intercommunalité : CC du Vimeu",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80308-49334"
+          "idService": "decheterie-80308-feuquieres-en-vimeu"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "116045",
+          "nom": "Déchèterie Métostock (CC du Vimeu)",
           "adresse": "80210 Feuquières-en-Vimeu",
           "implantationCommuneInsee": "80308",
           "implantationCommuneNom": "Feuquières-en-Vimeu",
@@ -24476,9 +23545,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Feuquières-en-Vimeu (80308)",
-            "Gestionnaire SINOE : PRIVE"
+            "Intercommunalité : CC du Vimeu",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80308-116045"
+          "idService": "decheterie-80308-metostock"
         },
         {
           "categorie": "Santé & urgences",
@@ -24951,7 +24021,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "106568",
+          "nom": "Déchèterie de Flesselles (CC du Territoire Nord Picardie)",
           "adresse": "80260 Flesselles",
           "implantationCommuneInsee": "80316",
           "implantationCommuneNom": "Flesselles",
@@ -24965,9 +24035,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Flesselles (80316)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Territoire Nord Picardie",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80316-106568"
+          "idService": "decheterie-80316-flesselles"
         },
         {
           "categorie": "Santé & urgences",
@@ -25006,47 +24077,6 @@
             "SIRET : 50008188000014"
           ],
           "idService": "sante-urgence-80316-maison-medicale"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CHARLINE GONERA THEOT (GONERA)",
-          "adresse": "CABINET MEDICAL 619 RUE DE SAINT VAAST 80260 FLESSELLES",
-          "implantationCommuneInsee": "80316",
-          "implantationCommuneNom": "Flesselles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Flesselles (80316)",
-            "Code NAF : 86.90D",
-            "SIRET : 80399547100031",
-            "SIRET : 80399547100023"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80316-charline-gonera-theot-gonera"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE 80260 FLESSELLES",
-          "adresse": "117 RUE DU DOCTEUR RINUY 80260 FLESSELLES",
-          "implantationCommuneInsee": "80316",
-          "implantationCommuneNom": "Flesselles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Flesselles (80316)",
-            "Code NAF : 86.90D",
-            "SIRET : 80399547100015"
-          ],
-          "idService": "sante-urgence-80316-maison-medicale-80260"
         },
         {
           "categorie": "Santé & urgences",
@@ -26261,7 +25291,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49333",
+          "nom": "Déchèterie de Fort-Mahon (CC Ponthieu-Marquenterre)",
           "adresse": "80120 Fort-Mahon-Plage",
           "implantationCommuneInsee": "80333",
           "implantationCommuneNom": "Fort-Mahon-Plage",
@@ -26275,9 +25305,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Fort-Mahon-Plage (80333)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80333-49333"
+          "idService": "decheterie-80333-fort-mahon"
         },
         {
           "categorie": "Santé & urgences",
@@ -26450,25 +25481,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80336"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "DAVID LEBLOND",
-          "adresse": "12 RUE D'EN BAS 80140 FOUCAUCOURT-HORS-NESLE",
-          "implantationCommuneInsee": "80336",
-          "implantationCommuneNom": "Foucaucourt-Hors-Nesle",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Foucaucourt-Hors-Nesle (80336)",
-            "Code NAF : 86.90D",
-            "SIRET : 89224707300018"
-          ],
-          "idService": "sante-urgence-80336-david-leblond"
         }
       ]
     },
@@ -27065,25 +26077,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80348"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HELENE DUCROCQ",
-          "adresse": "1 RUE DE RIBEAUCOURT 80620 FRANSU",
-          "implantationCommuneInsee": "80348",
-          "implantationCommuneNom": "Fransu",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Fransu (80348)",
-            "Code NAF : 86.90D",
-            "SIRET : 41311567600020"
-          ],
-          "idService": "sante-urgence-80348-helene-ducrocq"
         }
       ]
     },
@@ -27630,25 +26623,6 @@
             "SIRET : 83002476600016"
           ],
           "idService": "sante-urgence-80359-champ-enfer"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SELARL INFIRMIERS DU SANTERRE",
-          "adresse": "5 RUE DE LIHONS 80700 FRESNOY-LES-ROYE",
-          "implantationCommuneInsee": "80359",
-          "implantationCommuneNom": "Fresnoy-lès-Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Fresnoy-lès-Roye (80359)",
-            "Code NAF : 86.90D",
-            "SIRET : 79279035400015"
-          ],
-          "idService": "sante-urgence-80359-infirmiers-santerre"
         }
       ]
     },
@@ -27753,25 +26727,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "GUYLAINE MASSON (MARTIN)",
-          "adresse": "MAISON MEDICALE RUE DU MONT BLANC 80390 FRESSENNEVILLE",
-          "implantationCommuneInsee": "80360",
-          "implantationCommuneNom": "Fressenneville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Fressenneville (80360)",
-            "Code NAF : 86.90D",
-            "SIRET : 30528042200026"
-          ],
-          "idService": "sante-urgence-80360-guylaine-masson-martin"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DEMORTAIN",
           "adresse": "1 RUE VOLTAIRE 80390 FRESSENNEVILLE",
           "implantationCommuneInsee": "80360",
@@ -27826,25 +26781,6 @@
             "SIRET : 31462016200011"
           ],
           "idService": "sante-urgence-80360-jean-quintard"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MARYSE PAUCHET (POILLY)",
-          "adresse": "CABINET MEDICAL RUE DU MONT BLANC 80390 FRESSENNEVILLE",
-          "implantationCommuneInsee": "80360",
-          "implantationCommuneNom": "Fressenneville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Fressenneville (80360)",
-            "Code NAF : 86.90D",
-            "SIRET : 31542227900036"
-          ],
-          "idService": "sante-urgence-80360-maryse-pauchet-poilly"
         }
       ]
     },
@@ -27981,47 +26917,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80364"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CHARLOTTE LECUYER (BRICHEUX)",
-          "adresse": "POLE SANTE RUE D'AULT 80460 FRIAUCOURT",
-          "implantationCommuneInsee": "80364",
-          "implantationCommuneNom": "Friaucourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Friaucourt (80364)",
-            "Code NAF : 86.90D",
-            "SIRET : 83859556900024",
-            "SIRET : 83859556900016"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80364-charlotte-lecuyer-bricheux"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SEVERINE BAYEUL",
-          "adresse": "CABINET INFIRMIER RUE D'AULT 80460 FRIAUCOURT",
-          "implantationCommuneInsee": "80364",
-          "implantationCommuneNom": "Friaucourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Friaucourt (80364)",
-            "Code NAF : 86.90D",
-            "SIRET : 82387515800011"
-          ],
-          "idService": "sante-urgence-80364-severine-bayeul"
         }
       ]
     },
@@ -28805,44 +27700,6 @@
             "Type de point de contact : Bureau de Poste"
           ],
           "idService": "la-poste-80373-bp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LUCIE RANCON (DA CUNHA)",
-          "adresse": "MAISON DE SANTE 3 RUE CHARLES DE GAULLE 80220 GAMACHES",
-          "implantationCommuneInsee": "80373",
-          "implantationCommuneNom": "Gamaches",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Gamaches (80373)",
-            "Code NAF : 86.90D",
-            "SIRET : 52896581700042"
-          ],
-          "idService": "sante-urgence-80373-lucie-rancon-da-cunha"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAISON MEDICALE DE GAMACHES",
-          "adresse": "3 RUE CHARLES DE GAULLE 80220 GAMACHES",
-          "implantationCommuneInsee": "80373",
-          "implantationCommuneNom": "Gamaches",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Gamaches (80373)",
-            "Code NAF : 86.90D",
-            "SIRET : 92229558900027"
-          ],
-          "idService": "sante-urgence-80373-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -30385,7 +29242,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "3121",
+          "nom": "Déchèterie d'Hallencourt (CA de la Baie de Somme)",
           "adresse": "80490 Hallencourt",
           "implantationCommuneInsee": "80406",
           "implantationCommuneNom": "Hallencourt",
@@ -30399,9 +29256,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Hallencourt (80406)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CA de la Baie de Somme",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80406-3121"
+          "idService": "decheterie-80406-hallencourt"
         },
         {
           "categorie": "Santé & urgences",
@@ -30890,7 +29748,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "112289",
+          "nom": "Déchèterie de Ham (CC de l'Est de la Somme)",
           "adresse": "80400 Ham",
           "implantationCommuneInsee": "80410",
           "implantationCommuneNom": "Ham",
@@ -30904,11 +29762,12 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Ham (80410)",
-            "Gestionnaire SINOE : ENTRE",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : GESDE"
+            "Intercommunalité : CC de l'Est de la Somme",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : GESDE"
           ],
-          "idService": "decheterie-80410-112289"
+          "idService": "decheterie-80410-ham"
         },
         {
           "categorie": "Santé & urgences",
@@ -31004,25 +29863,6 @@
             "SIRET : 38974285900017"
           ],
           "idService": "sante-urgence-80410-pharmacie-royallieu"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ANAIS HIVET",
-          "adresse": "51 RUE DU GENERAL LECLERC 80400 HAM",
-          "implantationCommuneInsee": "80410",
-          "implantationCommuneNom": "Ham",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Ham (80410)",
-            "Code NAF : 86.90D",
-            "SIRET : 84123792800038"
-          ],
-          "idService": "sante-urgence-80410-anais-hivet"
         }
       ]
     },
@@ -31241,48 +30081,6 @@
             "SIRET : 81422045500012"
           ],
           "idService": "sante-urgence-80415-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ANNE-MARIE DAMAY (LOMBART)",
-          "adresse": "MAISON MEDICALE SANA TERRA 11 RUE DE QUESNEL 80134 HANGEST-EN-SANTERRE",
-          "implantationCommuneInsee": "80415",
-          "implantationCommuneNom": "Hangest-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hangest-en-Santerre (80415)",
-            "Code NAF : 86.90D",
-            "SIRET : 38811495100048",
-            "SIRET : 38811495100022",
-            "SIRET : 38811495100030"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80415-anne-marie-damay-lombart"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HALTE GARDERIE ITINERANTE",
-          "adresse": "SALLE POLYVALENTE PLACE DE LA MAIRIE 80134 HANGEST-EN-SANTERRE",
-          "implantationCommuneInsee": "80415",
-          "implantationCommuneNom": "Hangest-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hangest-en-Santerre (80415)",
-            "Code NAF : 88.91A",
-            "SIRET : 21800397800051"
-          ],
-          "idService": "sante-urgence-80415-halte-garderie-itinerante"
         },
         {
           "categorie": "Santé & urgences",
@@ -31965,25 +30763,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80427"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "FRANCOIS LEFEBVRE",
-          "adresse": "404 RUE DE L'EGLISE 80600 HEM-HARDINVAL",
-          "implantationCommuneInsee": "80427",
-          "implantationCommuneNom": "Hem-Hardinval",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hem-Hardinval (80427)",
-            "Code NAF : 86.90D",
-            "SIRET : 50281042700026"
-          ],
-          "idService": "sante-urgence-80427-francois-lefebvre"
         }
       ]
     },
@@ -32846,25 +31625,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "CENTRE MEDICO SOCIAL LES CINQ CANTONS",
-          "adresse": "12 RUE D'AIRAINES 80640 HORNOY-LE-BOURG",
-          "implantationCommuneInsee": "80443",
-          "implantationCommuneNom": "Hornoy-le-Bourg",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hornoy-le-Bourg (80443)",
-            "Code NAF : 88.99B",
-            "SIRET : 22800001400180"
-          ],
-          "idService": "sante-urgence-80443-centre-medico-social-cinq-cantons"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DOINEL",
           "adresse": "33 RUE CHARLES DUFOUR 80640 HORNOY-LE-BOURG",
           "implantationCommuneInsee": "80443",
@@ -32903,63 +31663,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80443-selurl-pharmacie-doinel"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER D'HORNOY-LE-BOURG",
-          "adresse": "2 RUE VOLTAIRE 80640 HORNOY-LE-BOURG",
-          "implantationCommuneInsee": "80443",
-          "implantationCommuneNom": "Hornoy-le-Bourg",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hornoy-le-Bourg (80443)",
-            "Code NAF : 86.90D",
-            "SIRET : 98051679300026"
-          ],
-          "idService": "sante-urgence-80443-cabinet-infirmier"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "[NON-DIFFUSIBLE]",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80443",
-          "implantationCommuneNom": "Hornoy-le-Bourg",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hornoy-le-Bourg (80443)",
-            "Code NAF : 86.90D",
-            "SIRET : 98051679300018"
-          ],
-          "idService": "sante-urgence-80443-non-diffusible"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "HOSPITALISATION A DOMICILE (HAD)",
-          "adresse": "RUE DE MOLLIENS 80640 HORNOY-LE-BOURG",
-          "implantationCommuneInsee": "80443",
-          "implantationCommuneNom": "Hornoy-le-Bourg",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hornoy-le-Bourg (80443)",
-            "Code NAF : 86.90D",
-            "SIRET : 78060712300103"
-          ],
-          "idService": "sante-urgence-80443-hospitalisation-a-domicile-had"
         }
       ]
     },
@@ -33027,7 +31730,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "108182",
+          "nom": "Déchèterie Huchenneville (CC du Vimeu)",
           "adresse": "80132 Huchenneville",
           "implantationCommuneInsee": "80444",
           "implantationCommuneNom": "Huchenneville",
@@ -33041,9 +31744,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Huchenneville (80444)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Vimeu",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80444-108182"
+          "idService": "decheterie-80444-huchenneville"
         }
       ]
     },
@@ -33610,7 +32314,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "106569",
+          "nom": "Déchèterie la Chaussée-tirancourt (CC Nièvre et Somme)",
           "adresse": "80310 La Chaussée-Tirancourt",
           "implantationCommuneInsee": "80187",
           "implantationCommuneNom": "La Chaussée-Tirancourt",
@@ -33624,9 +32328,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : La Chaussée-Tirancourt (80187)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Nièvre et Somme",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80187-106569"
+          "idService": "decheterie-80187-la-chaussee-tirancourt"
         }
       ]
     },
@@ -34906,7 +33611,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4477",
+          "nom": "Déchèterie de Crotoy (CC Ponthieu-Marquenterre)",
           "adresse": "80550 Le Crotoy",
           "implantationCommuneInsee": "80228",
           "implantationCommuneNom": "Le Crotoy",
@@ -34920,10 +33625,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Le Crotoy (80228)",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : PRIVE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80228-4477"
+          "idService": "decheterie-80228-crotoy"
         },
         {
           "categorie": "Santé & urgences",
@@ -35022,25 +33728,6 @@
             "SIRET : 41352031300011"
           ],
           "idService": "sante-urgence-80228-eurl-pharmacie-renaux"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CENTRE DE SOINS INFIRMIERS",
-          "adresse": "19 RUE LEFILS 80550 LE CROTOY",
-          "implantationCommuneInsee": "80228",
-          "implantationCommuneNom": "Le Crotoy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Le Crotoy (80228)",
-            "Code NAF : 86.90D",
-            "SIRET : 78061362600081"
-          ],
-          "idService": "sante-urgence-80228-centre-soins-infirmiers"
         }
       ]
     },
@@ -40082,25 +38769,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "CENTRE DE SOINS INFIRMIERS DU SAINT LANDON",
-          "adresse": "MAIRIE 80540 MOLLIENS-DREUIL",
-          "implantationCommuneInsee": "80554",
-          "implantationCommuneNom": "Molliens-Dreuil",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Molliens-Dreuil (80554)",
-            "Code NAF : 88.10A",
-            "SIRET : 32277826700011"
-          ],
-          "idService": "sante-urgence-80554-centre-soins-infirmiers-saint-landon"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "KINESITHERAPEUTE",
           "adresse": "4 RUE DES DRAGONESSES 80540 MOLLIENS-DREUIL",
           "implantationCommuneInsee": "80554",
@@ -40266,7 +38934,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "0322344110",
+          "nom": "Déchèterie de Mons Boubert (CA de la Baie de Somme)",
           "adresse": "80210 Mons-Boubert",
           "implantationCommuneInsee": "80556",
           "implantationCommuneNom": "Mons-Boubert",
@@ -40280,9 +38948,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Mons-Boubert (80556)",
-            "Gestionnaire SINOE : PRIVE"
+            "Intercommunalité : CA de la Baie de Somme",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80556-0322344110"
+          "idService": "decheterie-80556-mons-boubert"
         }
       ]
     },
@@ -40808,7 +39477,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4478",
+          "nom": "Déchèterie de Montdidier (CC du Grand Roye)",
           "adresse": "80500 Montdidier",
           "implantationCommuneInsee": "80561",
           "implantationCommuneNom": "Montdidier",
@@ -40822,48 +39491,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Montdidier (80561)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC du Grand Roye",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80561-4478"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CAROLINE BORGNE (THOREL)",
-          "adresse": "22 RUE JEAN CATELAS 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 86.90D",
-            "SIRET : 84179391200012"
-          ],
-          "idService": "sante-urgence-80561-caroline-borgne-thorel"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MATHILDE GRODET (LEGUE)",
-          "adresse": "MAISON MEDICALE 17 RUE GEORGES AMSON 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 86.90D",
-            "SIRET : 83896543200019"
-          ],
-          "idService": "sante-urgence-80561-mathilde-grodet-legue"
+          "idService": "decheterie-80561-montdidier"
         },
         {
           "categorie": "Santé & urgences",
@@ -40959,101 +39591,6 @@
             "SIRET : 34276609400011"
           ],
           "idService": "sante-urgence-80561-pharmacie-hostequin"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCE DE REPAS A DOMICILE",
-          "adresse": "6 RUE AMAND DE VIENNE 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 88.10A",
-            "SIRET : 77567227214810"
-          ],
-          "idService": "sante-urgence-80561-sce-repas-a-domicile"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCE SOINS INFIRMIERS A DOM-SSIAD",
-          "adresse": "6 RUE AMAND DE VIENNE 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 86.90D",
-            "SIRET : 77567227214828"
-          ],
-          "idService": "sante-urgence-80561-sce-soins-infirmiers-a-dom-ssiad"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER DU CHEMIN VERT",
-          "adresse": "23 B RUE AMAND DE VIENNE 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 86.90D",
-            "SIRET : 75322387400029"
-          ],
-          "idService": "sante-urgence-80561-cabinet-infirmier-chemin-vert"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LAURIANNE RIMBERT",
-          "adresse": "6 RUE DU CHEMIN VERT 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 86.90D",
-            "SIRET : 75322387400011"
-          ],
-          "idService": "sante-urgence-80561-laurianne-rimbert"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PATRICIA FOURNIER (SOISSON)",
-          "adresse": "1 B RUE JEAN JAURES 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 86.90D",
-            "SIRET : 40044622500049"
-          ],
-          "idService": "sante-urgence-80561-patricia-fournier-soisson"
         }
       ]
     },
@@ -41482,7 +40019,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4479",
+          "nom": "Déchèterie de Moreuil (CC Avre Luce Noye)",
           "adresse": "80110 Moreuil",
           "implantationCommuneInsee": "80570",
           "implantationCommuneNom": "Moreuil",
@@ -41496,9 +40033,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Moreuil (80570)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Avre Luce Noye",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80570-4479"
+          "idService": "decheterie-80570-moreuil"
         },
         {
           "categorie": "Santé & urgences",
@@ -42412,7 +40950,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "63180",
+          "nom": "Déchèterie de Nesle (CC de l'Est de la Somme)",
           "adresse": "80190 Nesle",
           "implantationCommuneInsee": "80585",
           "implantationCommuneNom": "Nesle",
@@ -42426,12 +40964,13 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Nesle (80585)",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : ENTRE",
-            "Gestionnaire SINOE : GESDE"
+            "Intercommunalité : CC de l'Est de la Somme",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : GESDE"
           ],
-          "idService": "decheterie-80585-63180"
+          "idService": "decheterie-80585-nesle"
         },
         {
           "categorie": "Santé & urgences",
@@ -42998,7 +41537,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "121489",
+          "nom": "Déchèterie Nouvion (CC Ponthieu-Marquenterre)",
           "adresse": "80860 Nouvion",
           "implantationCommuneInsee": "80598",
           "implantationCommuneNom": "Nouvion",
@@ -43012,9 +41551,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Nouvion (80598)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80598-121489"
+          "idService": "decheterie-80598-nouvion"
         },
         {
           "categorie": "Santé & urgences",
@@ -43144,7 +41684,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49316",
+          "nom": "Déchèterie de Noyelles-sur-Mer (CC Ponthieu-Marquenterre)",
           "adresse": "80860 Noyelles-sur-Mer",
           "implantationCommuneInsee": "80600",
           "implantationCommuneNom": "Noyelles-sur-Mer",
@@ -43158,9 +41698,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Noyelles-sur-Mer (80600)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80600-49316"
+          "idService": "decheterie-80600-noyelles-sur-mer"
         }
       ]
     },
@@ -43622,35 +42163,9 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Oisemont (80606)",
             "Code NAF : 86.21Z",
-            "SIRET : 89967410500023",
-            "Code NAF : 86.90D",
-            "SIRET : 52356114000030"
+            "SIRET : 89967410500023"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80606-maison-sante"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ROXANE CAULIER (JOLY) (MAISON DE SANTE)",
-          "adresse": "38 RUE ROGER SALENGRO 80140 OISEMONT",
-          "implantationCommuneInsee": "80606",
-          "implantationCommuneNom": "Oisemont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Oisemont (80606)",
-            "Code NAF : 86.90D",
-            "SIRET : 52356114000014",
-            "SIRET : 52356114000022"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80606-roxane-caulier-joly-maison-sante"
         },
         {
           "categorie": "Santé & urgences",
@@ -43673,25 +42188,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "DAVID LEBLOND",
-          "adresse": "MAISON DE LA SANTE 37 RUE JULES FERRY 80140 OISEMONT",
-          "implantationCommuneInsee": "80606",
-          "implantationCommuneNom": "Oisemont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Oisemont (80606)",
-            "Code NAF : 86.90D",
-            "SIRET : 89224707300026"
-          ],
-          "idService": "sante-urgence-80606-david-leblond"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "DELPHINE BARREAUX (SOUMILLON)",
           "adresse": "MAISON DE SANTE 37 RUE JULES FERRY 80140 OISEMONT",
           "implantationCommuneInsee": "80606",
@@ -43708,44 +42204,6 @@
             "SIRET : 50490271900021"
           ],
           "idService": "sante-urgence-80606-delphine-barreaux-soumillon"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CLOTILDE RUFFENACH (DURIEZ)",
-          "adresse": "37 RUE JULES FERRY 80140 OISEMONT",
-          "implantationCommuneInsee": "80606",
-          "implantationCommuneNom": "Oisemont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Oisemont (80606)",
-            "Code NAF : 86.90D",
-            "SIRET : 82203375900033"
-          ],
-          "idService": "sante-urgence-80606-clotilde-ruffenach-duriez"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "[NON-DIFFUSIBLE]",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80606",
-          "implantationCommuneNom": "Oisemont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Oisemont (80606)",
-            "Code NAF : 86.90D",
-            "SIRET : 92229558900019"
-          ],
-          "idService": "sante-urgence-80606-non-diffusible"
         },
         {
           "categorie": "Santé & urgences",
@@ -44798,7 +43256,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "3122",
+          "nom": "Déchèterie de Peronne (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80200 Péronne",
           "implantationCommuneInsee": "80620",
           "implantationCommuneNom": "Péronne",
@@ -44812,13 +43270,35 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Péronne (80620)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC de la Haute Somme (Combles - Péronne - Roisel)",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80620-3122"
+          "idService": "decheterie-80620-peronne"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "94707",
+          "nom": "Déchèterie de Mont Saint Quentin (CC de la Haute Somme (Combles - Péronne - Roisel))",
+          "adresse": "80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "telephone": "03 22 84 08 84",
+          "siteWeb": "",
+          "collectiviteCompetente": "CC de la Haute Somme (Combles - Péronne - Roisel)",
+          "gestionnaire": "REGIE",
+          "rattachement": "confirme",
+          "motifRattachement": "Établissement physiquement implanté sur la commune (ADEME SINOE)",
+          "source": "ADEME SINOE",
+          "preuves": [
+            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
+            "Commune d'implantation : Péronne (80620)",
+            "Intercommunalité : CC de la Haute Somme (Combles - Péronne - Roisel)",
+            "Gestionnaire : REGIE"
+          ],
+          "idService": "decheterie-80620-mont-saint-quentin"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Péronne - la Chapelette (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80200 Péronne",
           "implantationCommuneInsee": "80620",
           "implantationCommuneNom": "Péronne",
@@ -44832,9 +43312,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Péronne (80620)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC de la Haute Somme (Combles - Péronne - Roisel)",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80620-94707"
+          "idService": "decheterie-80620-peronne-la-chapelette"
         },
         {
           "categorie": "Santé & urgences",
@@ -44971,63 +43452,6 @@
             "SIRET : 38356110700012"
           ],
           "idService": "sante-urgence-80620-pharmacie-blondel"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER",
-          "adresse": "76 RUE DE LA TORTILLE 80200 PERONNE",
-          "implantationCommuneInsee": "80620",
-          "implantationCommuneNom": "Péronne",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Péronne (80620)",
-            "Code NAF : 86.90D",
-            "SIRET : 90332223800028"
-          ],
-          "idService": "sante-urgence-80620-cabinet-infirmier"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LAURENT BLASSIAU",
-          "adresse": "APPT 5 3 RUE DES PLATANES 80200 PERONNE",
-          "implantationCommuneInsee": "80620",
-          "implantationCommuneNom": "Péronne",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Péronne (80620)",
-            "Code NAF : 86.90D",
-            "SIRET : 79512655600039"
-          ],
-          "idService": "sante-urgence-80620-laurent-blassiau"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "INFIRMIER LIBERAL",
-          "adresse": "10 RUE DES JONCS 80200 PERONNE",
-          "implantationCommuneInsee": "80620",
-          "implantationCommuneNom": "Péronne",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Péronne (80620)",
-            "Code NAF : 86.90D",
-            "SIRET : 79512655600013"
-          ],
-          "idService": "sante-urgence-80620-infirmier-liberal"
         }
       ]
     },
@@ -45803,25 +44227,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "NOEMIE CLAUDE MARIE JOLLET",
-          "adresse": "63 LOTISSEMENT DU FRIER 80290 POIX-DE-PICARDIE",
-          "implantationCommuneInsee": "80630",
-          "implantationCommuneNom": "Poix-de-Picardie",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Poix-de-Picardie (80630)",
-            "Code NAF : 86.90D",
-            "SIRET : 81397356700049"
-          ],
-          "idService": "sante-urgence-80630-noemie-claude-marie-jollet"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE ANNE",
           "adresse": "4 PLACE DU 11 NOVEMBRE 80290 POIX-DE-PICARDIE",
           "implantationCommuneInsee": "80630",
@@ -45876,28 +44281,6 @@
             "SIRET : 41188379600012"
           ],
           "idService": "sante-urgence-80630-pharmacie-gentit"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "STEPHANE CLAVIERE",
-          "adresse": "5 RUE DU CAPITAINE FAY 80290 POIX-DE-PICARDIE",
-          "implantationCommuneInsee": "80630",
-          "implantationCommuneNom": "Poix-de-Picardie",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Poix-de-Picardie (80630)",
-            "Code NAF : 86.90D",
-            "SIRET : 50329904200039",
-            "SIRET : 50329904200021"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80630-stephane-claviere"
         }
       ]
     },
@@ -46061,25 +44444,6 @@
             "SIRET : 75293971000014"
           ],
           "idService": "sante-urgence-80632-florine-tellier"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "STEPHANE DUROT",
-          "adresse": "2 ALLEE DU COLONEL JORON 80480 PONT-DE-METZ",
-          "implantationCommuneInsee": "80632",
-          "implantationCommuneNom": "Pont-de-Metz",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Pont-de-Metz (80632)",
-            "Code NAF : 86.90D",
-            "SIRET : 43390550200020"
-          ],
-          "idService": "sante-urgence-80632-stephane-durot"
         }
       ]
     },
@@ -46671,25 +45035,6 @@
             "SIRET : 34778464700013"
           ],
           "idService": "sante-urgence-80639-pharmacie-c-postel"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SCP D'INFIRMIERS HUMBERT-PLAYE",
-          "adresse": "RUE PAUL LANGEVIN 80260 POULAINVILLE",
-          "implantationCommuneInsee": "80639",
-          "implantationCommuneNom": "Poulainville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Poulainville (80639)",
-            "Code NAF : 86.90D",
-            "SIRET : 49206789700016"
-          ],
-          "idService": "sante-urgence-80639-infirmiers-humbert-playe"
         }
       ]
     },
@@ -47185,7 +45530,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49302",
+          "nom": "Déchèterie de Quend (CC Ponthieu-Marquenterre)",
           "adresse": "80120 Quend",
           "implantationCommuneInsee": "80649",
           "implantationCommuneNom": "Quend",
@@ -47199,9 +45544,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Quend (80649)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80649-49302"
+          "idService": "decheterie-80649-quend"
         }
       ]
     },
@@ -47557,47 +45903,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "ISABELLE DEROUSSENT",
-          "adresse": "MAISON DE SANTE PLURIDISCIPLINAIRE 10 RUE DE LA BRIQUETERIE 80710 QUEVAUVILLERS",
-          "implantationCommuneInsee": "80656",
-          "implantationCommuneNom": "Quevauvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Quevauvillers (80656)",
-            "Code NAF : 86.90D",
-            "SIRET : 38871403200041"
-          ],
-          "idService": "sante-urgence-80656-isabelle-deroussent"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "VIRGINIE MAHIEU (DELICATEBEN')",
-          "adresse": "59 CHAUSSEE THIERS 80710 QUEVAUVILLERS",
-          "implantationCommuneInsee": "80656",
-          "implantationCommuneNom": "Quevauvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Quevauvillers (80656)",
-            "Code NAF : 86.90D",
-            "SIRET : 53785181800014",
-            "SIRET : 53785181800022"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80656-virginie-mahieu-delicateben"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SISA DE LA BRIQUETERIE",
           "adresse": "10 RUE DE LA BRIQUETERIE 80710 QUEVAUVILLERS",
           "implantationCommuneInsee": "80656",
@@ -47655,25 +45960,6 @@
             "SIRET : 31065396900025"
           ],
           "idService": "sante-urgence-80656-patrice-demailly"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "STEPHANE CLAVIERE",
-          "adresse": "65 CHE THIERS 80710 QUEVAUVILLERS",
-          "implantationCommuneInsee": "80656",
-          "implantationCommuneNom": "Quevauvillers",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Quevauvillers (80656)",
-            "Code NAF : 86.90D",
-            "SIRET : 50329904200013"
-          ],
-          "idService": "sante-urgence-80656-stephane-claviere"
         }
       ]
     },
@@ -48280,25 +46566,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80670"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ISABELLE DEROUSSENT",
-          "adresse": "29 RTE D'AMIENS 80540 REVELLES",
-          "implantationCommuneInsee": "80670",
-          "implantationCommuneNom": "Revelles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Revelles (80670)",
-            "Code NAF : 86.90D",
-            "SIRET : 38871403200025"
-          ],
-          "idService": "sante-urgence-80670-isabelle-deroussent"
         }
       ]
     },
@@ -48851,7 +47118,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4480",
+          "nom": "Déchèterie de Roisel (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80240 Roisel",
           "implantationCommuneInsee": "80677",
           "implantationCommuneNom": "Roisel",
@@ -48865,10 +47132,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Roisel (80677)",
-            "Gestionnaire SINOE : PRIVE",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC de la Haute Somme (Combles - Péronne - Roisel)",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80677-4480"
+          "idService": "decheterie-80677-roisel"
         },
         {
           "categorie": "Santé & urgences",
@@ -48888,47 +47156,6 @@
             "SIRET : 53190258300065"
           ],
           "idService": "sante-urgence-80677-cabinet-orthophonique"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AUDE WILLIOT",
-          "adresse": "MAISON MEDICALE 3 RUE DES DRS MARIANI ET WURMSER 80240 ROISEL",
-          "implantationCommuneInsee": "80677",
-          "implantationCommuneNom": "Roisel",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roisel (80677)",
-            "Code NAF : 86.90D",
-            "SIRET : 81803191600021"
-          ],
-          "idService": "sante-urgence-80677-aude-williot"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CECILE RICHE",
-          "adresse": "MAISON MEDICALE 3 RUE DES DRS MARIANI ET WURMSER 80240 ROISEL",
-          "implantationCommuneInsee": "80677",
-          "implantationCommuneNom": "Roisel",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roisel (80677)",
-            "Code NAF : 86.90D",
-            "SIRET : 45372642400022",
-            "SIRET : 45372642400014"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80677-cecile-riche"
         },
         {
           "categorie": "Santé & urgences",
@@ -49214,7 +47441,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "3123",
+          "nom": "Déchèterie de Lihons Rosieres (CC Terre de Picardie)",
           "adresse": "80170 Rosières-en-Santerre",
           "implantationCommuneInsee": "80680",
           "implantationCommuneNom": "Rosières-en-Santerre",
@@ -49228,9 +47455,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Rosières-en-Santerre (80680)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Terre de Picardie",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80680-3123"
+          "idService": "decheterie-80680-lihons-rosieres"
         },
         {
           "categorie": "Santé & urgences",
@@ -49250,25 +47478,6 @@
             "SIRET : 30303893900052"
           ],
           "idService": "sante-urgence-80680-sana-terra"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ESTELLE POIGNET",
-          "adresse": "MAISON MEDICALE 5 PLACE DU MARECHAL LECLERC 80170 ROSIERES-EN-SANTERRE",
-          "implantationCommuneInsee": "80680",
-          "implantationCommuneNom": "Rosières-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rosières-en-Santerre (80680)",
-            "Code NAF : 86.90D",
-            "SIRET : 53059516400019"
-          ],
-          "idService": "sante-urgence-80680-estelle-poignet"
         },
         {
           "categorie": "Santé & urgences",
@@ -49307,47 +47516,6 @@
             "SIRET : 48021359400017"
           ],
           "idService": "sante-urgence-80680-pharmacie-debruyne"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "STEPHANE DUROT",
-          "adresse": "19 RUE JEAN MERMOZ 80170 ROSIERES-EN-SANTERRE",
-          "implantationCommuneInsee": "80680",
-          "implantationCommuneNom": "Rosières-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rosières-en-Santerre (80680)",
-            "Code NAF : 86.90D",
-            "SIRET : 43390550200053"
-          ],
-          "idService": "sante-urgence-80680-stephane-durot"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER DU SANTERRE",
-          "adresse": "19 B RUE NIGER 80170 ROSIERES-EN-SANTERRE",
-          "implantationCommuneInsee": "80680",
-          "implantationCommuneNom": "Rosières-en-Santerre",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rosières-en-Santerre (80680)",
-            "Code NAF : 86.90D",
-            "SIRET : 43390550200038",
-            "SIRET : 43390550200046"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80680-cabinet-infirmier-santerre"
         }
       ]
     },
@@ -49709,7 +47877,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5425",
+          "nom": "Déchèterie de Roye (CC du Grand Roye)",
           "adresse": "80700 Roye",
           "implantationCommuneInsee": "80685",
           "implantationCommuneNom": "Roye",
@@ -49723,10 +47891,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Roye (80685)",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : PRIVE"
+            "Intercommunalité : CC du Grand Roye",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80685-5425"
+          "idService": "decheterie-80685-roye"
         },
         {
           "categorie": "Santé & urgences",
@@ -49790,50 +47959,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "JUSTINE NORTIER",
-          "adresse": "MAISON DE SANTE DU GRAND ROYEZ 2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 86.90D",
-            "SIRET : 81510669500027",
-            "SIRET : 81510669500019"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80685-justine-nortier"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "AUDE BIZET (STAEL)",
-          "adresse": "MAISON DE SANTE DU GRAND ROYE 2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 86.90D",
-            "SIRET : 44324437100029",
-            "SIRET : 44324437100011"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80685-aude-bizet-stael"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "JULIEN PIERSON",
           "adresse": "MAISON DE SANTE PLURIDISCIPLINAIRE 2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
           "implantationCommuneInsee": "80685",
@@ -49853,28 +47978,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80685-julien-pierson"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PAULINE REMY",
-          "adresse": "MAISON DE SANTE DU GRAND ROYE 2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 86.90D",
-            "SIRET : 84235079500022",
-            "SIRET : 84235079500014"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80685-pauline-remy"
         },
         {
           "categorie": "Santé & urgences",
@@ -50011,44 +48114,6 @@
             "SIRET : 39259347100023"
           ],
           "idService": "sante-urgence-80685-snc-pharmacie-avre"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ANAIS HIVET",
-          "adresse": "5 BOULEVARD DU GENERAL LECLERC 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 86.90D",
-            "SIRET : 84123792800061"
-          ],
-          "idService": "sante-urgence-80685-anais-hivet"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIER",
-          "adresse": "55 RUE SAINT PIERRE 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 86.90D",
-            "SIRET : 84123792800053"
-          ],
-          "idService": "sante-urgence-80685-cabinet-infirmier"
         },
         {
           "categorie": "Santé & urgences",
@@ -50456,7 +48521,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49299",
+          "nom": "Déchèterie de Rue (CC Ponthieu-Marquenterre)",
           "adresse": "80120 Rue",
           "implantationCommuneInsee": "80688",
           "implantationCommuneNom": "Rue",
@@ -50470,10 +48535,11 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Rue (80688)",
-            "Gestionnaire SINOE : REGIE",
-            "Gestionnaire SINOE : PRIVE"
+            "Intercommunalité : CC Ponthieu-Marquenterre",
+            "Gestionnaire : REGIE",
+            "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80688-49299"
+          "idService": "decheterie-80688-rue"
         },
         {
           "categorie": "Santé & urgences",
@@ -50572,28 +48638,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "FLORENCE CARON (PATTINIER)",
-          "adresse": "33 AVENUE DES FRERES CAUDRON 80120 RUE",
-          "implantationCommuneInsee": "80688",
-          "implantationCommuneNom": "Rue",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rue (80688)",
-            "Code NAF : 86.90D",
-            "SIRET : 50924818300014",
-            "SIRET : 50924818300022"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80688-florence-caron-pattinier"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DU BEFFROI",
           "adresse": "27 PLACE DE VERDUN 80120 RUE",
           "implantationCommuneInsee": "80688",
@@ -50648,25 +48692,6 @@
             "SIRET : 52892127300025"
           ],
           "idService": "sante-urgence-80688-cabinet-medical-marquenterre"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SSIAD",
-          "adresse": "3 RUE DU CHATEAU 80120 RUE",
-          "implantationCommuneInsee": "80688",
-          "implantationCommuneNom": "Rue",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rue (80688)",
-            "Code NAF : 88.10A",
-            "SIRET : 78061362600107"
-          ],
-          "idService": "sante-urgence-80688-ssiad"
         }
       ]
     },
@@ -51048,7 +49073,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "118520",
+          "nom": "Déchèterie Sailly-saillisel (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80360 Sailly-Saillisel",
           "implantationCommuneInsee": "80695",
           "implantationCommuneNom": "Sailly-Saillisel",
@@ -51062,9 +49087,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Sailly-Saillisel (80695)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC de la Haute Somme (Combles - Péronne - Roisel)",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80695-118520"
+          "idService": "decheterie-80695-sailly-saillisel"
         }
       ]
     },
@@ -52135,7 +50161,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49331",
+          "nom": "Déchèterie de Saint-Ouen (CC Nièvre et Somme)",
           "adresse": "80610 Saint-Ouen",
           "implantationCommuneInsee": "80711",
           "implantationCommuneNom": "Saint-Ouen",
@@ -52149,9 +50175,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Saint-Ouen (80711)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Nièvre et Somme",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80711-49331"
+          "idService": "decheterie-80711-saint-ouen"
         },
         {
           "categorie": "Santé & urgences",
@@ -52266,25 +50293,6 @@
             "SIRET : 49018447000014"
           ],
           "idService": "sante-urgence-80711-pharmacie-deniez"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAXIME FERMAUT",
-          "adresse": "94 RUE DU GENERAL DE GAULLE 80610 SAINT-OUEN",
-          "implantationCommuneInsee": "80711",
-          "implantationCommuneNom": "Saint-Ouen",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Ouen (80711)",
-            "Code NAF : 86.90D",
-            "SIRET : 94040318100024"
-          ],
-          "idService": "sante-urgence-80711-maxime-fermaut"
         }
       ]
     },
@@ -52954,7 +50962,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49330",
+          "nom": "Déchèterie de Saint-Valéry-sur-Somme (CA de la Baie de Somme)",
           "adresse": "80230 Saint-Valery-sur-Somme",
           "implantationCommuneInsee": "80721",
           "implantationCommuneNom": "Saint-Valery-sur-Somme",
@@ -52968,9 +50976,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CA de la Baie de Somme",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80721-49330"
+          "idService": "decheterie-80721-saint-valery-sur-somme"
         },
         {
           "categorie": "Santé & urgences",
@@ -53007,74 +51016,11 @@
             "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
             "Code NAF : 86.90E",
             "SIRET : 43908139900040",
-            "Code NAF : 86.90D",
-            "SIRET : 43908139900016",
             "SIRET : 43908139900032"
           ],
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80721-virginie-gorriez"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CLOTILDE RUFFENACH (DURIEZ)",
-          "adresse": "MAISON DE SANTE PLURIDISCIPLINAIRE 87 ALL ALLEE DU LILAS DE MER 80230 SAINT-VALERY-SUR-SOMME",
-          "implantationCommuneInsee": "80721",
-          "implantationCommuneNom": "Saint-Valery-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
-            "Code NAF : 86.90D",
-            "SIRET : 82203375900025"
-          ],
-          "idService": "sante-urgence-80721-clotilde-ruffenach-duriez"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "[NON-DIFFUSIBLE]",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80721",
-          "implantationCommuneNom": "Saint-Valery-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
-            "Code NAF : 86.90D",
-            "SIRET : 82203375900017"
-          ],
-          "idService": "sante-urgence-80721-non-diffusible"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SABINE BARBE (AMOURETTE)",
-          "adresse": "MAISON DE SANTE 87 ALL DU LILAS DE MER 80230 SAINT-VALERY-SUR-SOMME",
-          "implantationCommuneInsee": "80721",
-          "implantationCommuneNom": "Saint-Valery-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
-            "Code NAF : 86.90D",
-            "SIRET : 50162109800042",
-            "SIRET : 50162109800026",
-            "SIRET : 50162109800034"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80721-sabine-barbe-amourette"
         },
         {
           "categorie": "Santé & urgences",
@@ -54919,7 +52865,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5426",
+          "nom": "Déchèterie de Thieulloy l'Abbaye (CC Somme Sud-Ouest)",
           "adresse": "80640 Thieulloy-l'Abbaye",
           "implantationCommuneInsee": "80754",
           "implantationCommuneNom": "Thieulloy-l'Abbaye",
@@ -54933,9 +52879,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Thieulloy-l'Abbaye (80754)",
-            "Gestionnaire SINOE : REGIE"
+            "Intercommunalité : CC Somme Sud-Ouest",
+            "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80754-5426"
+          "idService": "decheterie-80754-thieulloy-abbaye"
         }
       ]
     },
@@ -55682,25 +53629,6 @@
             "SIRET : 20008467100086"
           ],
           "idService": "sante-urgence-80625-maison-sante-pluriprofessionnelle"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CAROLINE BORGNE (THOREL)",
-          "adresse": "MAISON DE SANTE CONTOIRE HAMEL 80500 TROIS-RIVIERES",
-          "implantationCommuneInsee": "80625",
-          "implantationCommuneNom": "Trois-Rivières",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Trois-Rivières (80625)",
-            "Code NAF : 86.90D",
-            "SIRET : 84179391200020"
-          ],
-          "idService": "sante-urgence-80625-caroline-borgne-thorel"
         },
         {
           "categorie": "Santé & urgences",
@@ -56939,25 +54867,6 @@
             "SIRET : 79790006500013"
           ],
           "idService": "sante-urgence-80793-claire-jeannine-simo-lepine"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MAXIME FERMAUT INFIRMIER LIBERAL",
-          "adresse": "142 RUE DE LA BRIQUETERIE 80650 VIGNACOURT",
-          "implantationCommuneInsee": "80793",
-          "implantationCommuneNom": "Vignacourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Vignacourt (80793)",
-            "Code NAF : 86.90D",
-            "SIRET : 94040318100016"
-          ],
-          "idService": "sante-urgence-80793-maxime-fermaut-infirmier-liberal"
         }
       ]
     },
@@ -57541,7 +55450,7 @@
         },
         {
           "categorie": "Déchèterie",
-          "nom": "116300",
+          "nom": "Déchèterie Villers-bretonneux (CC du Val de Somme)",
           "adresse": "80800 Villers-Bretonneux",
           "implantationCommuneInsee": "80799",
           "implantationCommuneNom": "Villers-Bretonneux",
@@ -57555,9 +55464,10 @@
           "preuves": [
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Villers-Bretonneux (80799)",
-            "Gestionnaire SINOE : ENTRE"
+            "Intercommunalité : CC du Val de Somme",
+            "Gestionnaire : ENTRE"
           ],
-          "idService": "decheterie-80799-116300"
+          "idService": "decheterie-80799-villers-bretonneux"
         },
         {
           "categorie": "Santé & urgences",
@@ -57713,25 +55623,6 @@
             "SIRET : 48494227100012"
           ],
           "idService": "sante-urgence-80799-pharmacie-abraham-henne"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CABINET INFIRMIERS",
-          "adresse": "4 RUE DE MELBOURNE 80800 VILLERS-BRETONNEUX",
-          "implantationCommuneInsee": "80799",
-          "implantationCommuneNom": "Villers-Bretonneux",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Villers-Bretonneux (80799)",
-            "Code NAF : 86.90D",
-            "SIRET : 88891655800024"
-          ],
-          "idService": "sante-urgence-80799-cabinet-infirmiers"
         }
       ]
     },
@@ -59234,25 +57125,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "RESIDENCE DES PAYS DE LA SOMME",
-          "adresse": "36 RUE PABLO PICASSO 80520 WOINCOURT",
-          "implantationCommuneInsee": "80827",
-          "implantationCommuneNom": "Woincourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Woincourt (80827)",
-            "Code NAF : 87.30A",
-            "SIRET : 77562456200432"
-          ],
-          "idService": "sante-urgence-80827-residence-pays-somme"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DE WOINCOURT",
           "adresse": "58 RUE KLEBER 80520 WOINCOURT",
           "implantationCommuneInsee": "80827",
@@ -59272,25 +57144,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80827-pharmacie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MARYSE PAUCHET (POILLY)",
-          "adresse": "ESPACE SANTE RENE LAENNEC 8 VOIE CHARLES SAIN 80520 WOINCOURT",
-          "implantationCommuneInsee": "80827",
-          "implantationCommuneNom": "Woincourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Woincourt (80827)",
-            "Code NAF : 86.90D",
-            "SIRET : 31542227900044"
-          ],
-          "idService": "sante-urgence-80827-maryse-pauchet-poilly"
         }
       ]
     },
@@ -59698,7 +57551,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "3122",
+          "nom": "Déchèterie de Peronne (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80200 Péronne",
           "implantationCommuneInsee": "80620",
           "implantationCommuneNom": "Péronne",
@@ -59715,11 +57568,11 @@
             "Implantation : Péronne (80620)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80620-3122"
+          "idService": "decheterie-80620-peronne"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4480",
+          "nom": "Déchèterie de Roisel (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80240 Roisel",
           "implantationCommuneInsee": "80677",
           "implantationCommuneNom": "Roisel",
@@ -59737,11 +57590,32 @@
             "Gestionnaire : PRIVE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80677-4480"
+          "idService": "decheterie-80677-roisel"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "94707",
+          "nom": "Déchèterie de Mont Saint Quentin (CC de la Haute Somme (Combles - Péronne - Roisel))",
+          "adresse": "80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "telephone": "03 22 84 08 84",
+          "siteWeb": "",
+          "collectiviteCompetente": "CC de la Haute Somme (Combles - Péronne - Roisel)",
+          "gestionnaire": "REGIE",
+          "rattachement": "confirme",
+          "motifRattachement": "Déchèterie intercommunale rattachée à CC de la Haute Somme (Combles - Péronne - Roisel) (ADEME SINOE)",
+          "source": "ADEME SINOE",
+          "preuves": [
+            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
+            "EPCI : CC de la Haute Somme (Combles - Péronne - Roisel) (200037059)",
+            "Implantation : Péronne (80620)",
+            "Gestionnaire : REGIE"
+          ],
+          "idService": "decheterie-80620-mont-saint-quentin"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Péronne - la Chapelette (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80200 Péronne",
           "implantationCommuneInsee": "80620",
           "implantationCommuneNom": "Péronne",
@@ -59758,11 +57632,11 @@
             "Implantation : Péronne (80620)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80620-94707"
+          "idService": "decheterie-80620-peronne-la-chapelette"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "118520",
+          "nom": "Déchèterie Sailly-saillisel (CC de la Haute Somme (Combles - Péronne - Roisel))",
           "adresse": "80360 Sailly-Saillisel",
           "implantationCommuneInsee": "80695",
           "implantationCommuneNom": "Sailly-Saillisel",
@@ -59779,7 +57653,7 @@
             "Implantation : Sailly-Saillisel (80695)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80695-118520"
+          "idService": "decheterie-80695-sailly-saillisel"
         },
         {
           "categorie": "Service public",
@@ -59890,7 +57764,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "3123",
+          "nom": "Déchèterie de Lihons Rosieres (CC Terre de Picardie)",
           "adresse": "80170 Rosières-en-Santerre",
           "implantationCommuneInsee": "80680",
           "implantationCommuneNom": "Rosières-en-Santerre",
@@ -59907,7 +57781,7 @@
             "Implantation : Rosières-en-Santerre (80680)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80680-3123"
+          "idService": "decheterie-80680-lihons-rosieres"
         },
         {
           "categorie": "Service public",
@@ -60016,7 +57890,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "49291",
+          "nom": "Déchèterie de Crécy-en-Ponthieu (CC Ponthieu-Marquenterre)",
           "adresse": "80150 Crécy-en-Ponthieu",
           "implantationCommuneInsee": "80222",
           "implantationCommuneNom": "Crécy-en-Ponthieu",
@@ -60034,11 +57908,11 @@
             "Gestionnaire : PRIVE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80222-49291"
+          "idService": "decheterie-80222-crecy-en-ponthieu"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49316",
+          "nom": "Déchèterie de Noyelles-sur-Mer (CC Ponthieu-Marquenterre)",
           "adresse": "80860 Noyelles-sur-Mer",
           "implantationCommuneInsee": "80600",
           "implantationCommuneNom": "Noyelles-sur-Mer",
@@ -60055,11 +57929,11 @@
             "Implantation : Noyelles-sur-Mer (80600)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80600-49316"
+          "idService": "decheterie-80600-noyelles-sur-mer"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49325",
+          "nom": "Déchèterie d'Agenvillers (CC Ponthieu-Marquenterre)",
           "adresse": "80150 Agenvillers",
           "implantationCommuneInsee": "80006",
           "implantationCommuneNom": "Agenvillers",
@@ -60076,11 +57950,11 @@
             "Implantation : Agenvillers (80006)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80006-49325"
+          "idService": "decheterie-80006-agenvillers"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5421",
+          "nom": "Déchèterie de Domqueur (CC Ponthieu-Marquenterre)",
           "adresse": "80620 Domqueur",
           "implantationCommuneInsee": "80249",
           "implantationCommuneNom": "Domqueur",
@@ -60098,11 +57972,11 @@
             "Gestionnaire : PRIVE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80249-5421"
+          "idService": "decheterie-80249-domqueur"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49302",
+          "nom": "Déchèterie de Quend (CC Ponthieu-Marquenterre)",
           "adresse": "80120 Quend",
           "implantationCommuneInsee": "80649",
           "implantationCommuneNom": "Quend",
@@ -60119,11 +57993,11 @@
             "Implantation : Quend (80649)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80649-49302"
+          "idService": "decheterie-80649-quend"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "4477",
+          "nom": "Déchèterie de Crotoy (CC Ponthieu-Marquenterre)",
           "adresse": "80550 Le Crotoy",
           "implantationCommuneInsee": "80228",
           "implantationCommuneNom": "Le Crotoy",
@@ -60141,11 +58015,11 @@
             "Gestionnaire : REGIE",
             "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80228-4477"
+          "idService": "decheterie-80228-crotoy"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49299",
+          "nom": "Déchèterie de Rue (CC Ponthieu-Marquenterre)",
           "adresse": "80120 Rue",
           "implantationCommuneInsee": "80688",
           "implantationCommuneNom": "Rue",
@@ -60163,11 +58037,11 @@
             "Gestionnaire : REGIE",
             "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80688-49299"
+          "idService": "decheterie-80688-rue"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49333",
+          "nom": "Déchèterie de Fort-Mahon (CC Ponthieu-Marquenterre)",
           "adresse": "80120 Fort-Mahon-Plage",
           "implantationCommuneInsee": "80333",
           "implantationCommuneNom": "Fort-Mahon-Plage",
@@ -60184,11 +58058,11 @@
             "Implantation : Fort-Mahon-Plage (80333)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80333-49333"
+          "idService": "decheterie-80333-fort-mahon"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "121489",
+          "nom": "Déchèterie Nouvion (CC Ponthieu-Marquenterre)",
           "adresse": "80860 Nouvion",
           "implantationCommuneInsee": "80598",
           "implantationCommuneNom": "Nouvion",
@@ -60205,7 +58079,7 @@
             "Implantation : Nouvion (80598)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80598-121489"
+          "idService": "decheterie-80598-nouvion"
         },
         {
           "categorie": "Service public",
@@ -60268,7 +58142,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "49334",
+          "nom": "Déchèterie de Feuquières-en-Vimeu (CC du Vimeu)",
           "adresse": "80210 Feuquières-en-Vimeu",
           "implantationCommuneInsee": "80308",
           "implantationCommuneNom": "Feuquières-en-Vimeu",
@@ -60286,11 +58160,11 @@
             "Gestionnaire : REGIE",
             "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80308-49334"
+          "idService": "decheterie-80308-feuquieres-en-vimeu"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "116045",
+          "nom": "Déchèterie Métostock (CC du Vimeu)",
           "adresse": "80210 Feuquières-en-Vimeu",
           "implantationCommuneInsee": "80308",
           "implantationCommuneNom": "Feuquières-en-Vimeu",
@@ -60307,11 +58181,11 @@
             "Implantation : Feuquières-en-Vimeu (80308)",
             "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80308-116045"
+          "idService": "decheterie-80308-metostock"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "108182",
+          "nom": "Déchèterie Huchenneville (CC du Vimeu)",
           "adresse": "80132 Huchenneville",
           "implantationCommuneInsee": "80444",
           "implantationCommuneNom": "Huchenneville",
@@ -60328,7 +58202,7 @@
             "Implantation : Huchenneville (80444)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80444-108182"
+          "idService": "decheterie-80444-huchenneville"
         },
         {
           "categorie": "Service public",
@@ -60431,7 +58305,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "5422",
+          "nom": "Déchèterie de Doullens (CC du Territoire Nord Picardie)",
           "adresse": "80600 Doullens",
           "implantationCommuneInsee": "80253",
           "implantationCommuneNom": "Doullens",
@@ -60448,11 +58322,11 @@
             "Implantation : Doullens (80253)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80253-5422"
+          "idService": "decheterie-80253-doullens"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "109296",
+          "nom": "Déchèterie de Bernaville (CC du Territoire Nord Picardie)",
           "adresse": "80370 Bernaville",
           "implantationCommuneInsee": "80086",
           "implantationCommuneNom": "Bernaville",
@@ -60469,11 +58343,11 @@
             "Implantation : Bernaville (80086)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80086-109296"
+          "idService": "decheterie-80086-bernaville"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "106568",
+          "nom": "Déchèterie de Flesselles (CC du Territoire Nord Picardie)",
           "adresse": "80260 Flesselles",
           "implantationCommuneInsee": "80316",
           "implantationCommuneNom": "Flesselles",
@@ -60490,7 +58364,7 @@
             "Implantation : Flesselles (80316)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80316-106568"
+          "idService": "decheterie-80316-flesselles"
         },
         {
           "categorie": "Service public",
@@ -60575,7 +58449,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "4479",
+          "nom": "Déchèterie de Moreuil (CC Avre Luce Noye)",
           "adresse": "80110 Moreuil",
           "implantationCommuneInsee": "80570",
           "implantationCommuneNom": "Moreuil",
@@ -60592,11 +58466,11 @@
             "Implantation : Moreuil (80570)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80570-4479"
+          "idService": "decheterie-80570-moreuil"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5415",
+          "nom": "Déchèterie de Ailly-sur-Noye (CC Avre Luce Noye)",
           "adresse": "80250 Ailly-sur-Noye",
           "implantationCommuneInsee": "80010",
           "implantationCommuneNom": "Ailly-sur-Noye",
@@ -60613,7 +58487,7 @@
             "Implantation : Ailly-sur-Noye (80010)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80010-5415"
+          "idService": "decheterie-80010-ailly-sur-noye"
         },
         {
           "categorie": "Service public",
@@ -60714,7 +58588,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "4478",
+          "nom": "Déchèterie de Montdidier (CC du Grand Roye)",
           "adresse": "80500 Montdidier",
           "implantationCommuneInsee": "80561",
           "implantationCommuneNom": "Montdidier",
@@ -60732,11 +58606,11 @@
             "Gestionnaire : PRIVE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80561-4478"
+          "idService": "decheterie-80561-montdidier"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5425",
+          "nom": "Déchèterie de Roye (CC du Grand Roye)",
           "adresse": "80700 Roye",
           "implantationCommuneInsee": "80685",
           "implantationCommuneNom": "Roye",
@@ -60754,7 +58628,7 @@
             "Gestionnaire : REGIE",
             "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80685-5425"
+          "idService": "decheterie-80685-roye"
         },
         {
           "categorie": "Service public",
@@ -60833,7 +58707,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "5423",
+          "nom": "Déchèterie d'Eppeville (CC de l'Est de la Somme)",
           "adresse": "80400 Eppeville",
           "implantationCommuneInsee": "80274",
           "implantationCommuneNom": "Eppeville",
@@ -60851,11 +58725,11 @@
             "Gestionnaire : PRIVE",
             "Gestionnaire : GESDE"
           ],
-          "idService": "decheterie-80274-5423"
+          "idService": "decheterie-80274-eppeville"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "63180",
+          "nom": "Déchèterie de Nesle (CC de l'Est de la Somme)",
           "adresse": "80190 Nesle",
           "implantationCommuneInsee": "80585",
           "implantationCommuneNom": "Nesle",
@@ -60875,11 +58749,11 @@
             "Gestionnaire : ENTRE",
             "Gestionnaire : GESDE"
           ],
-          "idService": "decheterie-80585-63180"
+          "idService": "decheterie-80585-nesle"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "112289",
+          "nom": "Déchèterie de Ham (CC de l'Est de la Somme)",
           "adresse": "80400 Ham",
           "implantationCommuneInsee": "80410",
           "implantationCommuneNom": "Ham",
@@ -60898,7 +58772,7 @@
             "Gestionnaire : REGIE",
             "Gestionnaire : GESDE"
           ],
-          "idService": "decheterie-80410-112289"
+          "idService": "decheterie-80410-ham"
         },
         {
           "categorie": "Service public",
@@ -60980,7 +58854,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "3121",
+          "nom": "Déchèterie d'Hallencourt (CA de la Baie de Somme)",
           "adresse": "80490 Hallencourt",
           "implantationCommuneInsee": "80406",
           "implantationCommuneNom": "Hallencourt",
@@ -60997,11 +58871,11 @@
             "Implantation : Hallencourt (80406)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80406-3121"
+          "idService": "decheterie-80406-hallencourt"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "0322344110",
+          "nom": "Déchèterie de Mons Boubert (CA de la Baie de Somme)",
           "adresse": "80210 Mons-Boubert",
           "implantationCommuneInsee": "80556",
           "implantationCommuneNom": "Mons-Boubert",
@@ -61018,11 +58892,11 @@
             "Implantation : Mons-Boubert (80556)",
             "Gestionnaire : PRIVE"
           ],
-          "idService": "decheterie-80556-0322344110"
+          "idService": "decheterie-80556-mons-boubert"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "7376",
+          "nom": "Déchèterie d'Abbeville (CA de la Baie de Somme)",
           "adresse": "80100 Abbeville",
           "implantationCommuneInsee": "80001",
           "implantationCommuneNom": "Abbeville",
@@ -61039,11 +58913,11 @@
             "Implantation : Abbeville (80001)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80001-7376"
+          "idService": "decheterie-80001-abbeville"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49330",
+          "nom": "Déchèterie de Saint-Valéry-sur-Somme (CA de la Baie de Somme)",
           "adresse": "80230 Saint-Valery-sur-Somme",
           "implantationCommuneInsee": "80721",
           "implantationCommuneNom": "Saint-Valery-sur-Somme",
@@ -61060,11 +58934,11 @@
             "Implantation : Saint-Valery-sur-Somme (80721)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80721-49330"
+          "idService": "decheterie-80721-saint-valery-sur-somme"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "49289",
+          "nom": "Déchèterie de Cayeux-sur-mer (CA de la Baie de Somme)",
           "adresse": "80410 Cayeux-sur-Mer",
           "implantationCommuneInsee": "80182",
           "implantationCommuneNom": "Cayeux-sur-Mer",
@@ -61081,7 +58955,7 @@
             "Implantation : Cayeux-sur-Mer (80182)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80182-49289"
+          "idService": "decheterie-80182-cayeux-sur-mer"
         },
         {
           "categorie": "Service public",
@@ -61238,7 +59112,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "5426",
+          "nom": "Déchèterie de Thieulloy l'Abbaye (CC Somme Sud-Ouest)",
           "adresse": "80640 Thieulloy-l'Abbaye",
           "implantationCommuneInsee": "80754",
           "implantationCommuneNom": "Thieulloy-l'Abbaye",
@@ -61255,7 +59129,7 @@
             "Implantation : Thieulloy-l'Abbaye (80754)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80754-5426"
+          "idService": "decheterie-80754-thieulloy-abbaye"
         },
         {
           "categorie": "Service public",
@@ -61329,7 +59203,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "49331",
+          "nom": "Déchèterie de Saint-Ouen (CC Nièvre et Somme)",
           "adresse": "80610 Saint-Ouen",
           "implantationCommuneInsee": "80711",
           "implantationCommuneNom": "Saint-Ouen",
@@ -61346,11 +59220,11 @@
             "Implantation : Saint-Ouen (80711)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80711-49331"
+          "idService": "decheterie-80711-saint-ouen"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "106569",
+          "nom": "Déchèterie la Chaussée-tirancourt (CC Nièvre et Somme)",
           "adresse": "80310 La Chaussée-Tirancourt",
           "implantationCommuneInsee": "80187",
           "implantationCommuneNom": "La Chaussée-Tirancourt",
@@ -61367,7 +59241,7 @@
             "Implantation : La Chaussée-Tirancourt (80187)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80187-106569"
+          "idService": "decheterie-80187-la-chaussee-tirancourt"
         },
         {
           "categorie": "Service public",
@@ -61419,7 +59293,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "3118",
+          "nom": "Déchèterie d'Ault (CC des Villes Soeurs)",
           "adresse": "80460 Ault",
           "implantationCommuneInsee": "80039",
           "implantationCommuneNom": "Ault",
@@ -61435,13 +59309,14 @@
             "EPCI : CC des Villes Soeurs (247600588)",
             "Implantation : Ault (80039)",
             "Gestionnaire : REGIE",
-            "Gestionnaire : ENTRE"
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : CC des Villes Soeurs"
           ],
-          "idService": "decheterie-80039-3118"
+          "idService": "decheterie-80039-ault"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "90734",
+          "nom": "Déchèterie de Beauchamps (CC des Villes Soeurs)",
           "adresse": "80770 Beauchamps",
           "implantationCommuneInsee": "80063",
           "implantationCommuneNom": "Beauchamps",
@@ -61459,7 +59334,7 @@
             "Gestionnaire : ENTRE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80063-90734"
+          "idService": "decheterie-80063-beauchamps"
         }
       ]
     },
@@ -61506,7 +59381,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "5419",
+          "nom": "Déchèterie de Corbie (CC du Val de Somme)",
           "adresse": "80800 Corbie",
           "implantationCommuneInsee": "80212",
           "implantationCommuneNom": "Corbie",
@@ -61525,11 +59400,11 @@
             "Gestionnaire : ENTRE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80212-5419"
+          "idService": "decheterie-80212-corbie"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "116300",
+          "nom": "Déchèterie Villers-bretonneux (CC du Val de Somme)",
           "adresse": "80800 Villers-Bretonneux",
           "implantationCommuneInsee": "80799",
           "implantationCommuneNom": "Villers-Bretonneux",
@@ -61546,7 +59421,7 @@
             "Implantation : Villers-Bretonneux (80799)",
             "Gestionnaire : ENTRE"
           ],
-          "idService": "decheterie-80799-116300"
+          "idService": "decheterie-80799-villers-bretonneux"
         },
         {
           "categorie": "Service public",
@@ -61623,7 +59498,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "4476",
+          "nom": "Déchèterie de Camon (CA Amiens Métropole)",
           "adresse": "80450 Camon",
           "implantationCommuneInsee": "80164",
           "implantationCommuneNom": "Camon",
@@ -61638,61 +59513,81 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "EPCI : CA Amiens Métropole (248000531)",
             "Implantation : Camon (80164)",
+            "Gestionnaire : PRIVE"
+          ],
+          "idService": "decheterie-80164-camon"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Amiens nord (CA Amiens Métropole)",
+          "adresse": "80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "telephone": "03 22 97 40 40",
+          "siteWeb": "",
+          "collectiviteCompetente": "CA Amiens Métropole",
+          "gestionnaire": "PRIVE",
+          "rattachement": "confirme",
+          "motifRattachement": "Déchèterie intercommunale rattachée à CA Amiens Métropole (ADEME SINOE)",
+          "source": "ADEME SINOE",
+          "preuves": [
+            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
+            "EPCI : CA Amiens Métropole (248000531)",
+            "Implantation : Amiens (80021)",
             "Gestionnaire : PRIVE",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : REGIE"
+          ],
+          "idService": "decheterie-80021-amiens-nord"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie d'Amiens Sud (CA Amiens Métropole)",
+          "adresse": "80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "telephone": "03 22 97 40 40",
+          "siteWeb": "",
+          "collectiviteCompetente": "CA Amiens Métropole",
+          "gestionnaire": "PRIVE",
+          "rattachement": "confirme",
+          "motifRattachement": "Déchèterie intercommunale rattachée à CA Amiens Métropole (ADEME SINOE)",
+          "source": "ADEME SINOE",
+          "preuves": [
+            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
+            "EPCI : CA Amiens Métropole (248000531)",
+            "Implantation : Amiens (80021)",
+            "Gestionnaire : PRIVE",
+            "Gestionnaire : ENTRE",
+            "Gestionnaire : REGIE"
+          ],
+          "idService": "decheterie-80021-amiens-sud"
+        },
+        {
+          "categorie": "Déchèterie",
+          "nom": "Déchèterie de Amiens Est (camon) (CA Amiens Métropole)",
+          "adresse": "80450 Camon",
+          "implantationCommuneInsee": "80164",
+          "implantationCommuneNom": "Camon",
+          "telephone": "03 22 33 12 12",
+          "siteWeb": "",
+          "collectiviteCompetente": "CA Amiens Métropole",
+          "gestionnaire": "REGIE",
+          "rattachement": "confirme",
+          "motifRattachement": "Déchèterie intercommunale rattachée à CA Amiens Métropole (ADEME SINOE)",
+          "source": "ADEME SINOE",
+          "preuves": [
+            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
+            "EPCI : CA Amiens Métropole (248000531)",
+            "Implantation : Camon (80164)",
             "Gestionnaire : REGIE",
             "Gestionnaire : ENTRE"
           ],
-          "idService": "decheterie-80164-4476"
+          "idService": "decheterie-80164-amiens-est"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "5417",
-          "adresse": "80000 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "telephone": "03 22 97 40 40",
-          "siteWeb": "",
-          "collectiviteCompetente": "CA Amiens Métropole",
-          "gestionnaire": "PRIVE",
-          "rattachement": "confirme",
-          "motifRattachement": "Déchèterie intercommunale rattachée à CA Amiens Métropole (ADEME SINOE)",
-          "source": "ADEME SINOE",
-          "preuves": [
-            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
-            "EPCI : CA Amiens Métropole (248000531)",
-            "Implantation : Amiens (80021)",
-            "Gestionnaire : PRIVE",
-            "Gestionnaire : ENTRE",
-            "Gestionnaire : REGIE"
-          ],
-          "idService": "decheterie-80021-5417"
-        },
-        {
-          "categorie": "Déchèterie",
-          "nom": "5418",
-          "adresse": "80000 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "telephone": "03 22 97 40 40",
-          "siteWeb": "",
-          "collectiviteCompetente": "CA Amiens Métropole",
-          "gestionnaire": "PRIVE",
-          "rattachement": "confirme",
-          "motifRattachement": "Déchèterie intercommunale rattachée à CA Amiens Métropole (ADEME SINOE)",
-          "source": "ADEME SINOE",
-          "preuves": [
-            "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
-            "EPCI : CA Amiens Métropole (248000531)",
-            "Implantation : Amiens (80021)",
-            "Gestionnaire : PRIVE",
-            "Gestionnaire : ENTRE",
-            "Gestionnaire : REGIE"
-          ],
-          "idService": "decheterie-80021-5418"
-        },
-        {
-          "categorie": "Déchèterie",
-          "nom": "118983",
+          "nom": "Déchèterie Amiens Ouest (CA Amiens Métropole)",
           "adresse": "80000 Amiens",
           "implantationCommuneInsee": "80021",
           "implantationCommuneNom": "Amiens",
@@ -61709,7 +59604,7 @@
             "Implantation : Amiens (80021)",
             "Gestionnaire : ENTRE"
           ],
-          "idService": "decheterie-80021-118983"
+          "idService": "decheterie-80021-amiens-ouest"
         },
         {
           "categorie": "Service public",
@@ -61834,7 +59729,7 @@
       "servicesIntercommunaux": [
         {
           "categorie": "Déchèterie",
-          "nom": "5416",
+          "nom": "Déchèterie d'Albert (CC du Pays du Coquelicot)",
           "adresse": "80300 Albert",
           "implantationCommuneInsee": "80016",
           "implantationCommuneNom": "Albert",
@@ -61852,11 +59747,11 @@
             "Gestionnaire : PRIVE",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80016-5416"
+          "idService": "decheterie-80016-albert"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "106567",
+          "nom": "Déchèterie Acheux-en-amiénois (CC du Pays du Coquelicot)",
           "adresse": "80560 Acheux-en-Amiénois",
           "implantationCommuneInsee": "80003",
           "implantationCommuneNom": "Acheux-en-Amiénois",
@@ -61873,11 +59768,11 @@
             "Implantation : Acheux-en-Amiénois (80003)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80003-106567"
+          "idService": "decheterie-80003-acheux-en-amienois"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "94659",
+          "nom": "Déchèterie Mobiles (bray et Miraumont) (CC du Pays du Coquelicot)",
           "adresse": "80300 Albert",
           "implantationCommuneInsee": "80016",
           "implantationCommuneNom": "Albert",
@@ -61894,11 +59789,11 @@
             "Implantation : Albert (80016)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80016-94659"
+          "idService": "decheterie-80016-mobiles"
         },
         {
           "categorie": "Déchèterie",
-          "nom": "108940",
+          "nom": "Déchèterie Bray-sur-somme (CC du Pays du Coquelicot)",
           "adresse": "80340 Bray-sur-Somme",
           "implantationCommuneInsee": "80136",
           "implantationCommuneNom": "Bray-sur-Somme",
@@ -61915,7 +59810,7 @@
             "Implantation : Bray-sur-Somme (80136)",
             "Gestionnaire : REGIE"
           ],
-          "idService": "decheterie-80136-108940"
+          "idService": "decheterie-80136-bray-sur-somme"
         },
         {
           "categorie": "Service public",
