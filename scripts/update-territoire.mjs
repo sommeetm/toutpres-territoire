@@ -211,7 +211,7 @@ function extractSiteWeb(raw) {
   return "";
 }
 
-function cleanServicesList(services, maxItems = 25) {
+function cleanServicesList(services, maxItems = 40) {
   const seen = new Set();
   const out = [];
 
@@ -263,7 +263,7 @@ async function fetchCommunes80() {
   return res.json();
 }
 
-async function fetchServicesPublics80() {
+async function fetchServicesPublics80(communesBase = []) {
   const servicesByInsee = new Map();
   let servicesWithHoraires = 0;
   const limit = 100;
@@ -285,7 +285,6 @@ async function fetchServicesPublics80() {
 
     for (const r of records) {
       const insee = r.code_insee_commune;
-      if (!insee) continue;
 
       let adresseTexte = "";
       try {
@@ -299,6 +298,16 @@ async function fetchServicesPublics80() {
       } catch {
         adresseTexte = "";
       }
+
+      let targetInsee = insee;
+      if (!targetInsee && adresseTexte) {
+        const cpMatch = adresseTexte.match(/\b(80\d{3})\b/);
+        if (cpMatch) {
+          const foundByCp = communesBase.find((c) => c.codePostal === cpMatch[1]);
+          if (foundByCp) targetInsee = foundByCp.code;
+        }
+      }
+      if (!targetInsee) continue;
 
       let telephone = "";
       try {
@@ -334,8 +343,8 @@ async function fetchServicesPublics80() {
         horaires,
       };
 
-      if (!servicesByInsee.has(insee)) servicesByInsee.set(insee, []);
-      servicesByInsee.get(insee).push(item);
+      if (!servicesByInsee.has(targetInsee)) servicesByInsee.set(targetInsee, []);
+      servicesByInsee.get(targetInsee).push(item);
     }
 
     offset += limit;
@@ -349,22 +358,33 @@ async function fetchServicesPublics80() {
 
 async function main() {
   console.log("Mise à jour des données territoriales de la Somme (80)...");
-  const [rawCommunes, servicesByInsee, existingByInsee] = await Promise.all([
+  const [rawCommunes, existingByInsee] = await Promise.all([
     fetchCommunes80(),
-    fetchServicesPublics80(),
     readExistingServicesByInsee(),
   ]);
 
-  const communes = rawCommunes
-    .map((c) => {
-      const lon = c.centre?.coordinates?.[0] ?? 2.3;
-      const lat = c.centre?.coordinates?.[1] ?? 49.9;
-      const cp = c.codesPostaux?.[0] || "80000";
+  const communesBase = rawCommunes.map((c) => {
+    const lon = c.centre?.coordinates?.[0] ?? 2.3;
+    const lat = c.centre?.coordinates?.[1] ?? 49.9;
+    const cp = c.codesPostaux?.[0] || "80000";
+    return {
+      code: c.code,
+      nom: c.nom,
+      codePostal: cp,
+      population: c.population || 0,
+      lat: Number(lat.toFixed(5)),
+      lon: Number(lon.toFixed(5)),
+    };
+  });
 
+  const servicesByInsee = await fetchServicesPublics80(communesBase);
+
+  const communes = communesBase
+    .map((c) => {
       const prevServices = existingByInsee.get(c.code) || [];
       const mergedRaw = [...(servicesByInsee.get(c.code) || []), ...prevServices];
 
-      const cleanedServices = cleanServicesList(mergedRaw, 25);
+      const cleanedServices = cleanServicesList(mergedRaw, 40);
 
       const services =
         cleanedServices.length > 0
@@ -373,7 +393,7 @@ async function main() {
               {
                 categorie: "Mairie & démarches",
                 nom: `Mairie de ${c.nom}`,
-                adresse: `${cp} ${c.nom}`,
+                adresse: `${c.codePostal} ${c.nom}`,
                 telephone: "",
                 siteWeb: `https://lannuaire.service-public.gouv.fr/hauts-de-france/somme/mairie-${c.code}-01`,
               },
@@ -383,11 +403,11 @@ async function main() {
         id: `${slugify(c.nom)}-${c.code}`,
         insee: c.code,
         nom: c.nom,
-        codePostal: cp,
-        population: c.population || 0,
-        secteur: getSecteurFromCoords(lat, lon),
-        lat: Number(lat.toFixed(5)),
-        lon: Number(lon.toFixed(5)),
+        codePostal: c.codePostal,
+        population: c.population,
+        secteur: getSecteurFromCoords(c.lat, c.lon),
+        lat: c.lat,
+        lon: c.lon,
         marches: [],
         services,
       };
