@@ -1071,11 +1071,12 @@ async function fetchBasilicCulture(deptCode, communesBase, epcisCatalog) {
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
-async function discoverAdemeDecheterieDatasets() {
-  const candidates = new Set([
+async function discoverDecheterieSources() {
+  const ademeDatasets = new Set([
     "sinoe-(r)-annuaire-des-decheteries-dma",
     "sinoe-annuaire-des-decheteries",
   ]);
+  const datagouvResources = [];
 
   try {
     const res = await fetchWithRetry(
@@ -1089,14 +1090,50 @@ async function discoverAdemeDecheterieDatasets() {
         id &&
         normalizeKeyPart(`${id} ${ds.title || ""}`).includes("decheter")
       ) {
-        candidates.add(id);
+        ademeDatasets.add(id);
       }
     }
   } catch {
     // ignore catalog discovery error
   }
 
-  return Array.from(candidates);
+  try {
+    const res = await fetchWithRetry(
+      "https://www.data.gouv.fr/api/1/datasets/?q=decheteries%20sinoe&page_size=10",
+      {
+        retries: 2,
+        timeoutMs: 12000,
+        label: "data.gouv.fr (recherche déchèteries)",
+      }
+    );
+    const json = await res.json();
+    for (const ds of json.data || []) {
+      const titleNorm = normalizeKeyPart(ds.title || "");
+      if (
+        !titleNorm.includes("decheter") &&
+        !titleNorm.includes("dechetter") &&
+        !titleNorm.includes("sinoe")
+      ) {
+        continue;
+      }
+      for (const r of ds.resources || []) {
+        const fmt = normalizeKeyPart(r.format || "");
+        if (r.id && ["csv", "parquet", "json"].includes(fmt)) {
+          datagouvResources.push({
+            id: r.id,
+            title: cleanText(ds.title || ds.slug || r.id),
+          });
+        }
+      }
+    }
+  } catch {
+    // ignore data.gouv discovery error
+  }
+
+  return {
+    ademeDatasets: Array.from(ademeDatasets),
+    datagouvResources: datagouvResources.slice(0, 4),
+  };
 }
 
 function extractSinoeFields(row) {
@@ -1119,16 +1156,24 @@ function extractSinoeFields(row) {
     if (val === null || val === undefined) continue;
     const k = normalizeKeyPart(key);
     const s = typeof val === "string" ? cleanText(val) : cleanText(String(val));
+    if (!s) continue;
 
-    if (!out.dept && (k.includes("dept") || k.includes("departement")))
+    if (!out.dept && (k === "dept" || k === "dep" || k.includes("departement")))
       out.dept = s;
-    if (!out.cp && (k.includes("postal") || k === "cp")) out.cp = s;
-    if (!out.insee && k.includes("insee")) out.insee = s;
-    if (!out.commune && (k.includes("commune") || k.includes("ville")))
+    if (!out.cp && (k.includes("postal") || k === "cp" || k === "code postal"))
+      out.cp = s;
+    if (!out.insee && (k.includes("insee") || k === "depcom" || k === "codgeo"))
+      out.insee = s;
+    if (
+      !out.commune &&
+      (k.includes("commune") || k.includes("ville") || k === "localite")
+    )
       out.commune = s;
     if (
       !out.nom &&
-      (k.includes("service") ||
+      (k.includes("installation") ||
+        k.includes("decheter") ||
+        k.includes("service") ||
         k.includes("inst") ||
         k.includes("nom") ||
         k.includes("libelle"))
@@ -1136,10 +1181,21 @@ function extractSinoeFields(row) {
       out.nom = s;
     }
     if (!out.adresse && k.includes("adress")) out.adresse = s;
-    if (!out.maitreOuvrage && (k.includes("moa") || k.includes("maitre")))
+    if (
+      !out.maitreOuvrage &&
+      (k.includes("moa") ||
+        k.includes("maitre") ||
+        k.includes("collectivite") ||
+        k.includes("epci"))
+    ) {
       out.maitreOuvrage = s;
-    if (!out.gestionnaire && (k.includes("gest") || k.includes("exploit")))
+    }
+    if (
+      !out.gestionnaire &&
+      (k.includes("gest") || k.includes("exploit") || k.includes("operat"))
+    ) {
       out.gestionnaire = s;
+    }
     if (
       !out.communesDesservies &&
       (k.includes("desserv") ||
@@ -1164,11 +1220,12 @@ function extractSinoeFields(row) {
 async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   const byImplantationInsee = new Map();
   const intercommunauxByEpci = new Map();
-  const datasets = await discoverAdemeDecheterieDatasets();
+  const { ademeDatasets, datagouvResources } = await discoverDecheterieSources();
 
   let allLines = [];
-  let usedDatasetId = "";
-  for (const datasetId of datasets) {
+  let usedSourceLabel = "";
+
+  for (const datasetId of ademeDatasets) {
     try {
       const pageSize = 500;
       const collected = [];
@@ -1190,7 +1247,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
       }
       if (collected.length > 0) {
         allLines = collected;
-        usedDatasetId = datasetId;
+        usedSourceLabel = `ADEME SINOE (${datasetId})`;
         console.log(
           `ADEME SINOE : jeu '${datasetId}' chargé (${allLines.length} lignes).`
         );
@@ -1201,8 +1258,58 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
     }
   }
 
+  if (allLines.length === 0 && datagouvResources.length > 0) {
+    for (const resInfo of datagouvResources) {
+      try {
+        const columns = await getTabularColumns(
+          resInfo.id,
+          `data.gouv Déchèteries (${resInfo.id})`
+        );
+        const deptCol = columns.find((col) => {
+          const k = normalizeKeyPart(col);
+          return k === "dep" || k === "dept" || k.includes("departement");
+        });
+        const collected = [];
+        for (let page = 1; page <= 30; page++) {
+          const filterParam = deptCol
+            ? `&${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
+                deptCode
+              )}`
+            : "";
+          const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+            resInfo.id
+          )}/data/?page_size=500&page=${page}${filterParam}`;
+          const res = await fetchWithRetry(url, {
+            retries: 2,
+            timeoutMs: 15000,
+            label: `data.gouv Déchèteries (${resInfo.id}, page=${page})`,
+          });
+          const json = await res.json();
+          const rows = json.data || [];
+          if (rows.length === 0) break;
+          collected.push(...rows);
+          if (rows.length < 500) break;
+        }
+        if (collected.length > 0) {
+          allLines = collected;
+          usedSourceLabel = `data.gouv.fr - ${resInfo.title} (${resInfo.id})`;
+          console.log(
+            `Déchèteries data.gouv.fr (${resInfo.id}) : ${allLines.length} lignes chargées.`
+          );
+          break;
+        }
+      } catch (err) {
+        console.warn(
+          `Ressource déchèteries ${resInfo.id} inaccessible : ${err.message}`
+        );
+      }
+    }
+  }
+
   if (allLines.length === 0) {
-    console.warn(`ADEME SINOE (${deptCode}) : aucune donnée récupérable.`);
+    console.warn(
+      `Déchèteries (${deptCode}) : aucune donnée récupérable depuis ADEME ou data.gouv.fr.`
+    );
     return { byImplantationInsee, intercommunauxByEpci, ok: false };
   }
 
@@ -1247,8 +1354,16 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
         .join(" ")
     );
 
-    const epciMoa = matchEpciFromLabel(f.maitreOuvrage, epcisCatalog, communeImpl);
-    const epciGest = matchEpciFromLabel(f.gestionnaire, epcisCatalog, communeImpl);
+    const epciMoa = matchEpciFromLabel(
+      f.maitreOuvrage,
+      epcisCatalog,
+      communeImpl
+    );
+    const epciGest = matchEpciFromLabel(
+      f.gestionnaire,
+      epcisCatalog,
+      communeImpl
+    );
     const epciGestion = epciMoa || epciGest;
 
     if (communeImpl) {
@@ -1271,14 +1386,14 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
           "Établissement physiquement implanté sur la commune (ADEME SINOE)",
         source: "ADEME SINOE",
         preuves: [
-          `Source : ADEME SINOE (${usedDatasetId})`,
+          `Source : ${usedSourceLabel}`,
           `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
           ...(f.maitreOuvrage
-            ? [`Maître d'ouvrage SINOE : ${f.maitreOuvrage}`]
+            ? [`Maître d'ouvrage : ${f.maitreOuvrage}`]
             : []),
-          ...(f.gestionnaire ? [`Gestionnaire SINOE : ${f.gestionnaire}`] : []),
+          ...(f.gestionnaire ? [`Gestionnaire : ${f.gestionnaire}`] : []),
           ...(f.communesDesservies
-            ? [`Périmètre / desserte SINOE : ${f.communesDesservies}`]
+            ? [`Périmètre / desserte : ${f.communesDesservies}`]
             : []),
         ],
       };
@@ -1314,11 +1429,11 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
           : "Rattachement intercommunal partiel (ADEME SINOE)",
         source: "ADEME SINOE",
         preuves: [
-          `Source : ADEME SINOE (${usedDatasetId})`,
+          `Source : ${usedSourceLabel}`,
           `EPCI : ${epciGestion.nom} (${epciGestion.code})`,
           ...(communeImpl
             ? [`Implantation : ${communeImpl.nom} (${communeImpl.code})`]
-            : ["Implantation communale non précisée dans SINOE"]),
+            : ["Implantation communale non précisée"]),
           ...(f.maitreOuvrage ? [`MOA : ${f.maitreOuvrage}`] : []),
           ...(f.gestionnaire ? [`Gestionnaire : ${f.gestionnaire}`] : []),
           ...(f.communesDesservies
@@ -1335,7 +1450,7 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   }
 
   console.log(
-    `ADEME SINOE : ${byImplantationInsee.size} communes d'implantation, ${intercommunauxByEpci.size} EPCI alimentés.`
+    `Déchèteries : ${byImplantationInsee.size} communes d'implantation, ${intercommunauxByEpci.size} EPCI alimentés.`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok: true };
 }
