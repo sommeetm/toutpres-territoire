@@ -191,6 +191,22 @@ function buildDirectionsUrl(serviceName: string, address?: string): string | nul
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+function renderHoraireLigne(ligne: string) {
+  const sepIndex = ligne.indexOf(" : ");
+  if (sepIndex > 0) {
+    const jour = ligne.slice(0, sepIndex).trim();
+    const heures = ligne.slice(sepIndex + 3).trim();
+    return (
+      <>
+        <span className="font-bold text-[#E8CE91]">{jour}</span>
+        <span className="text-slate-400"> : </span>
+        <span className="text-slate-100">{heures}</span>
+      </>
+    );
+  }
+  return <span className="text-slate-100">{ligne}</span>;
+}
+
 function HorairesAccordion({ horaires }: { horaires?: string[] }) {
   const [open, setOpen] = useState(false);
 
@@ -217,7 +233,7 @@ function HorairesAccordion({ horaires }: { horaires?: string[] }) {
         <ul className="mt-2 rounded-xl bg-[#07111F]/80 border border-white/10 px-3 py-2 space-y-1 text-[11px] text-slate-200">
           {horaires.map((ligne, i) => (
             <li key={i} className="leading-snug">
-              {ligne}
+              {renderHoraireLigne(ligne)}
             </li>
           ))}
         </ul>
@@ -236,7 +252,7 @@ export default function TerritoireSommePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/data/territoire-somme.json")
+    fetch("/data/territoire-somme.json", { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error("Données territoriales indisponibles");
         return res.json();
