@@ -63,6 +63,27 @@ function formatPhoneFr(raw) {
   return cleanText(raw);
 }
 
+function hasStreetInAddress(adresse, communeNom = "", codePostal = "") {
+  const addr = cleanText(adresse);
+  if (!addr) return false;
+  let stripped = addr;
+  if (codePostal) {
+    stripped = stripped.replace(new RegExp(`\\b${codePostal}\\b`, "g"), "");
+  }
+  stripped = stripped.replace(/\b\d{5}\b/g, "");
+  if (communeNom) {
+    const normComm = normalizeKeyPart(communeNom);
+    const normStripped = normalizeKeyPart(stripped);
+    if (normStripped === normComm) return false;
+    stripped = stripped.replace(
+      new RegExp(communeNom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
+      ""
+    );
+  }
+  stripped = cleanText(stripped.replace(/[,;-]/g, " "));
+  return stripped.length >= 4;
+}
+
 function findDeptColumn(columns = []) {
   const candidates = [
     "dep",
@@ -209,37 +230,231 @@ function normalizeCategoryKey(cat) {
   return norm.replace(/s\b/g, "");
 }
 
-function buildServiceId(srv, fallbackIndex = 0) {
+function getDedupeSignature(srv) {
   const catKey = normalizeCategoryKey(srv.categorie) || "service-public";
-  const nomKey = normalizeKeyPart(srv.nom) || "service-sans-nom";
-  const addrKey = normalizeKeyPart(srv.adresse);
   const inseeKey = cleanText(srv.implantationCommuneInsee) || "sans-insee";
+  const nomNorm = normalizeKeyPart(srv.nom);
+  const commNorm = normalizeKeyPart(srv.implantationCommuneNom);
 
-  const discriminants = [catKey, nomKey, inseeKey];
-  if (addrKey) {
-    discriminants.push(addrKey);
-  } else {
-    const extra = [
-      normalizeKeyPart(srv.telephone),
-      normalizeKeyPart(srv.siteWeb),
-      normalizeKeyPart(srv.source),
-      `idx-${fallbackIndex}`,
-    ]
-      .filter(Boolean)
-      .join("~");
-    discriminants.push(extra || `idx-${fallbackIndex}`);
+  // Une seule mairie principale par commune (évite doublon Service-Public + OSM)
+  if (
+    catKey === "mairie & demarche" &&
+    !nomNorm.includes("annexe") &&
+    !nomNorm.includes("quartier") &&
+    !nomNorm.includes("deleguee")
+  ) {
+    return `mairie-principale|${inseeKey}`;
   }
 
-  return slugify(discriminants.join("-")) || `srv-${fallbackIndex}`;
+  // Unifie les points postaux génériques sur la même commune ("HANGEST EN SANTERRE MAIRIE AP" vs "Poste Annexe")
+  if (catKey === "la poste") {
+    const cleanPoste = nomNorm
+      .replace(commNorm, "")
+      .replace(/\b(la poste|poste|annexe|agence postale|communale|bureau de|relais|mairie|ap|rp)\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleanPoste) {
+      return `poste-commune|${inseeKey}`;
+    }
+  }
+
+  // Unifie les médiathèques / bibliothèques génériques sur la même commune
+  if (catKey === "bibliotheque & culture") {
+    const cleanBib = nomNorm
+      .replace(commNorm, "")
+      .replace(/\b(bibliotheque|mediatheque|municipale|communale|intercommunale|lecture publique)\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!cleanBib) {
+      return `bib-commune|${inseeKey}`;
+    }
+  }
+
+  // Unifie les déchèteries portant le même nom / commune
+  if (catKey === "decheterie") {
+    const cleanDech = nomNorm
+      .replace(/\(.*?\)/g, "")
+      .replace(/\b(decheterie|dechetterie|de|du|des|d|l)\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return `decheterie|${inseeKey}|${cleanDech || "principale"}`;
+  }
+
+  const cleanNom = nomNorm
+    .replace(commNorm, "")
+    .replace(/\b(de|du|des|d|l|le|la|les)\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return `${catKey}|${inseeKey}|${cleanNom || nomNorm}`;
+}
+
+function buildServiceId(srv, fallbackIndex = 0) {
+  const sig = getDedupeSignature(srv);
+  return slugify(sig) || `srv-${fallbackIndex}`;
+}
+
+function scoreServiceCompleteness(srv) {
+  let score = 0;
+  const sourceNorm = normalizeKeyPart(srv.source);
+
+  // Priorité aux sources officielles sur les sources complémentaires
+  if (sourceNorm.includes("service public")) score += 40;
+  else if (sourceNorm.includes("la poste")) score += 38;
+  else if (sourceNorm.includes("basilic")) score += 35;
+  else if (sourceNorm.includes("sinoe")) score += 35;
+  else if (sourceNorm.includes("finess")) score += 32;
+  else if (sourceNorm.includes("bpe")) score += 25;
+  else if (sourceNorm.includes("openstreetmap")) score += 10;
+
+  // Bonus important si l'adresse contient une vraie rue / numéro
+  if (
+    hasStreetInAddress(
+      srv.adresse,
+      srv.implantationCommuneNom,
+      ""
+    )
+  ) {
+    score += 30;
+  } else if (cleanText(srv.adresse)) {
+    score += 5;
+  }
+
+  if (Array.isArray(srv.horaires) && srv.horaires.length > 0) score += 15;
+  if (cleanText(srv.telephone)) score += 10;
+  if (cleanText(srv.siteWeb)) score += 10;
+  if (cleanText(srv.gestionnaire)) score += 5;
+  if (cleanText(srv.collectiviteCompetente)) score += 5;
+
+  return score;
+}
+
+function mergeTwoServices(primary, secondary) {
+  const bestAddress = hasStreetInAddress(
+    primary.adresse,
+    primary.implantationCommuneNom
+  )
+    ? primary.adresse
+    : hasStreetInAddress(secondary.adresse, secondary.implantationCommuneNom)
+    ? secondary.adresse
+    : primary.adresse || secondary.adresse;
+
+  const bestHoraires =
+    primary.horaires && primary.horaires.length > 0
+      ? primary.horaires
+      : secondary.horaires && secondary.horaires.length > 0
+      ? secondary.horaires
+      : undefined;
+
+  const mergedPreuves = Array.from(
+    new Set([...(primary.preuves || []), ...(secondary.preuves || [])])
+  );
+
+  return {
+    ...secondary,
+    ...primary,
+    adresse: bestAddress,
+    telephone: primary.telephone || secondary.telephone || "",
+    siteWeb: primary.siteWeb || secondary.siteWeb || "",
+    collectiviteCompetente:
+      primary.collectiviteCompetente || secondary.collectiviteCompetente || "",
+    gestionnaire: primary.gestionnaire || secondary.gestionnaire || "",
+    perimetreDesserte:
+      primary.perimetreDesserte || secondary.perimetreDesserte || undefined,
+    ...(bestHoraires ? { horaires: bestHoraires } : {}),
+    preuves: mergedPreuves,
+  };
 }
 
 function formatHeureCourte(val) {
   if (!val) return "";
-  const m = cleanText(val).match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  const m = cleanText(val).match(/^(\d{1,2})[:hH](\d{2})(?::\d{2})?$/);
   if (!m) return cleanText(val);
   const hh = m[1].padStart(2, "0");
   const mm = m[2];
-  return mm === "00" ? `${hh}h00` : `${hh}h${mm}`;
+  return `${hh}h${mm}`;
+}
+
+const OSM_DAY_MAP = {
+  mo: "Lundi",
+  tu: "Mardi",
+  we: "Mercredi",
+  th: "Jeudi",
+  fr: "Vendredi",
+  sa: "Samedi",
+  su: "Dimanche",
+};
+
+function translateOsmDayToken(token) {
+  const clean = cleanText(token).toLowerCase();
+  if (OSM_DAY_MAP[clean]) return OSM_DAY_MAP[clean];
+  const rangeMatch = clean.match(/^(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)$/);
+  if (rangeMatch) {
+    return `${OSM_DAY_MAP[rangeMatch[1]]} au ${OSM_DAY_MAP[rangeMatch[2]]}`;
+  }
+  return "";
+}
+
+function parseOsmOpeningHours(raw) {
+  const input = cleanText(raw);
+  if (!input) return [];
+
+  if (input.toLowerCase() === "24/7") {
+    return ["Ouvert 24h/24, 7j/7"];
+  }
+
+  const rules = input
+    .split(";")
+    .map((r) => cleanText(r))
+    .filter(Boolean);
+
+  const lines = [];
+
+  for (const rule of rules) {
+    const low = rule.toLowerCase();
+
+    // Ignorer les fermetures jours fériés ou dates ponctuelles passées
+    if (
+      low.startsWith("ph ") ||
+      low === "ph off" ||
+      /^\d{4}\b/.test(low) ||
+      low.endsWith(" off") ||
+      low.endsWith(" closed")
+    ) {
+      continue;
+    }
+
+    const match = rule.match(
+      /^([A-Za-z,\-\s]+?)\s+(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})*)$/
+    );
+    if (!match) continue;
+
+    const daysPart = cleanText(match[1]);
+    const timesPart = cleanText(match[2]);
+
+    const dayLabels = daysPart
+      .split(",")
+      .map((d) => translateOsmDayToken(d))
+      .filter(Boolean);
+
+    if (dayLabels.length === 0) continue;
+
+    const formattedRanges = timesPart
+      .split(",")
+      .map((slot) => {
+        const parts = slot.split("-").map((p) => formatHeureCourte(p));
+        return parts.length === 2 && parts[0] && parts[1]
+          ? `${parts[0]} - ${parts[1]}`
+          : "";
+      })
+      .filter(Boolean);
+
+    if (formattedRanges.length === 0) continue;
+
+    lines.push(`${dayLabels.join(", ")} : ${formattedRanges.join(" / ")}`);
+  }
+
+  return Array.from(new Set(lines)).slice(0, 12);
 }
 
 function extractHoraires(raw) {
@@ -251,6 +466,9 @@ function extractHoraires(raw) {
     try {
       parsed = JSON.parse(trimmed);
     } catch {
+      if (/\b(mo|tu|we|th|fr|sa|su|ph)\b/i.test(trimmed)) {
+        return parseOsmOpeningHours(trimmed);
+      }
       return trimmed
         .split(/\n|;|\|/)
         .map((s) => cleanText(s))
@@ -480,6 +698,82 @@ async function fetchWithRetry(
     }
   }
   throw lastError;
+}
+
+const reverseGeocodeCache = new Map();
+
+async function reverseGeocodeBan(lat, lon, expectedInsee = "") {
+  if (typeof lat !== "number" || typeof lon !== "number") return "";
+  const cacheKey = `${lat.toFixed(5)},${lon.toFixed(5)}`;
+  if (reverseGeocodeCache.has(cacheKey)) {
+    return reverseGeocodeCache.get(cacheKey);
+  }
+
+  try {
+    const url = `https://api-adresse.data.gouv.fr/reverse/?lon=${encodeURIComponent(
+      lon
+    )}&lat=${encodeURIComponent(lat)}&limit=1`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) {
+      reverseGeocodeCache.set(cacheKey, "");
+      return "";
+    }
+    const json = await res.json();
+    const feat = json?.features?.[0]?.properties;
+    if (!feat) {
+      reverseGeocodeCache.set(cacheKey, "");
+      return "";
+    }
+    if (expectedInsee && feat.citycode && feat.citycode !== expectedInsee) {
+      reverseGeocodeCache.set(cacheKey, "");
+      return "";
+    }
+    const label = cleanText(feat.label || "");
+    reverseGeocodeCache.set(cacheKey, label);
+    return label;
+  } catch {
+    reverseGeocodeCache.set(cacheKey, "");
+    return "";
+  }
+}
+
+async function enrichMissingAddressesWithBan(communes) {
+  let enrichedCount = 0;
+  let attempts = 0;
+
+  for (const comm of communes) {
+    for (const srv of comm.services || []) {
+      if (attempts >= 250) break;
+      if (
+        !hasStreetInAddress(srv.adresse, comm.nom, comm.codePostal) &&
+        typeof srv._lat === "number" &&
+        typeof srv._lon === "number"
+      ) {
+        attempts += 1;
+        const banAddr = await reverseGeocodeBan(
+          srv._lat,
+          srv._lon,
+          comm.insee
+        );
+        if (banAddr && hasStreetInAddress(banAddr, comm.nom, comm.codePostal)) {
+          srv.adresse = banAddr;
+          srv.preuves = Array.from(
+            new Set([
+              ...(srv.preuves || []),
+              "Adresse complétée via Base Adresse Nationale (BAN)",
+            ])
+          );
+          enrichedCount += 1;
+        }
+      }
+      delete srv._lat;
+      delete srv._lon;
+    }
+  }
+
+  console.log(
+    `Base Adresse Nationale (BAN) : ${enrichedCount} adresses complétées.`
+  );
 }
 
 async function getTabularColumns(resourceId, label = "tabular-api") {
@@ -1597,7 +1891,9 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
     console.warn(`FINESS (${deptCode}) : ${err.message}`);
   }
 
-  console.log(`FINESS (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`);
+  console.log(
+    `FINESS (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
+  );
   return { byImplantationInsee, ok };
 }
 
@@ -1719,7 +2015,9 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
     console.warn(`INSEE BPE (${deptCode}) : ${err.message}`);
   }
 
-  console.log(`INSEE BPE (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`);
+  console.log(
+    `INSEE BPE (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
+  );
   return { byImplantationInsee, ok };
 }
 
@@ -1877,6 +2175,10 @@ out center tags;
 
     const operator = cleanText(tags.operator || "");
     const horairesRaw = cleanText(tags.opening_hours || "");
+    const horairesParsed = horairesRaw
+      ? parseOsmOpeningHours(horairesRaw)
+      : [];
+
     const item = {
       categorie: classified.categorie,
       nom,
@@ -1885,7 +2187,7 @@ out center tags;
       implantationCommuneNom: communeImpl.nom,
       telephone: formatPhoneFr(tags.phone || tags["contact:phone"] || ""),
       siteWeb: extractSiteWeb(tags.website || tags["contact:website"] || ""),
-      ...(horairesRaw ? { horaires: [horairesRaw] } : {}),
+      ...(horairesParsed.length > 0 ? { horaires: horairesParsed } : {}),
       ...(operator ? { gestionnaire: operator } : {}),
       rattachement: "confirme",
       motifRattachement:
@@ -1896,6 +2198,9 @@ out center tags;
         `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
         ...(operator ? [`Opérateur OSM : ${operator}`] : []),
       ],
+      ...(typeof lat === "number" && typeof lon === "number"
+        ? { _lat: lat, _lon: lon }
+        : {}),
     };
 
     if (!byImplantationInsee.has(communeImpl.code)) {
@@ -1930,28 +2235,45 @@ out center tags;
 }
 
 function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
-  const seenIds = new Set();
-  const out = [];
+  const bySignature = new Map();
 
   for (let i = 0; i < (services || []).length; i++) {
-    const s = services[i];
-    if (!s || typeof s !== "object") continue;
-    const categorie = cleanText(s.categorie) || "Service public";
-    const nom = cleanText(s.nom) || "Service public";
-    const adresse = cleanText(s.adresse);
-    const idService =
-      cleanText(s.idService) ||
-      buildServiceId({ ...s, categorie, nom, adresse }, i);
+    const raw = services[i];
+    if (!raw || typeof raw !== "object") continue;
 
-    if (seenIds.has(idService)) continue;
-    seenIds.add(idService);
-
-    out.push({
-      ...s,
-      idService,
+    const categorie = cleanText(raw.categorie) || "Service public";
+    const nom = cleanText(raw.nom) || "Service public";
+    const adresse = cleanText(raw.adresse);
+    const normalizedItem = {
+      ...raw,
       categorie,
       nom,
       adresse,
+    };
+
+    const sig = getDedupeSignature(normalizedItem);
+    const existing = bySignature.get(sig);
+
+    if (!existing) {
+      bySignature.set(sig, normalizedItem);
+    } else {
+      const scoreExisting = scoreServiceCompleteness(existing);
+      const scoreNew = scoreServiceCompleteness(normalizedItem);
+      const merged =
+        scoreNew > scoreExisting
+          ? mergeTwoServices(normalizedItem, existing)
+          : mergeTwoServices(existing, normalizedItem);
+      bySignature.set(sig, merged);
+    }
+  }
+
+  const out = [];
+  let idx = 0;
+  for (const srv of bySignature.values()) {
+    const idService = buildServiceId(srv, idx++);
+    out.push({
+      ...srv,
+      idService,
     });
   }
 
@@ -2191,6 +2513,8 @@ async function main() {
     })
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
+  await enrichMissingAddressesWithBan(communes);
+
   const epcis = {};
   for (const [epciKey, epciEntry] of epcisCatalog.entries()) {
     const code = epciEntry.code || epciKey;
@@ -2200,13 +2524,19 @@ async function main() {
       ...(spRes.intercommunauxByEpci.get(code) || []),
       ...(osmRes.intercommunauxByEpci.get(code) || []),
     ];
+    const cleanedInterco = cleanServicesList(combinedInterco, 200).map((s) => {
+      const copy = { ...s };
+      delete copy._lat;
+      delete copy._lon;
+      return copy;
+    });
     epcis[code] = {
       code,
       nom: epciEntry.nom,
       nature: epciEntry.nature || "EPCI",
       communesMembresInsee: epciEntry.communesMembresInsee.sort(),
       competences: epciEntry.competences,
-      servicesIntercommunaux: cleanServicesList(combinedInterco, 200),
+      servicesIntercommunaux: cleanedInterco,
     };
   }
 
@@ -2243,7 +2573,9 @@ async function main() {
   if (temoin) {
     console.log(
       `Contrôle témoin ${temoin.nom} (${temoin.insee}) : ${temoin.services.length} services ->`,
-      temoin.services.map((s) => `${s.categorie}: ${s.nom} [${s.source}]`)
+      temoin.services.map(
+        (s) => `${s.categorie}: ${s.nom} | ${s.adresse} [${s.source}]`
+      )
     );
     const epciTemoin = temoin.epciCode ? epcis[temoin.epciCode] : null;
     if (epciTemoin) {
