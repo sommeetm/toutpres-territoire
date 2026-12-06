@@ -2,6 +2,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const OUTPUT_PATH = path.join(process.cwd(), "public", "data", "territoire-somme.json");
+const PROXIMITY_FALLBACK_KM = 10;
+
+// Cas particuliers manuels (optionnel) :
+// Clé = code INSEE de la commune ("80xxx")
+// addNames : sous-chaînes de noms de déchèteries à forcer
+// removeNames : sous-chaînes de noms de déchèteries à exclure
+const OVERRIDES_DECHETERIES = {
+  // Exemple :
+  // "80001": { addNames: ["déchèterie de"], removeNames: [] },
+};
 
 function slugify(str) {
   return String(str || "")
@@ -32,6 +42,17 @@ function formatPhoneFr(raw) {
     return national.match(/.{1,2}/g).join(" ");
   }
   return String(raw).replace(/\s+/g, " ").trim();
+}
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function getSecteurFromCoords(lat, lon) {
@@ -356,12 +377,80 @@ async function fetchServicesPublics80(communesBase = []) {
   return servicesByInsee;
 }
 
+function buildDecheteriesByInsee(decheteriesInstallations, communesBase) {
+  const byInsee = new Map();
+  const addForCommune = (insee, item) => {
+    if (!byInsee.has(insee)) byInsee.set(insee, []);
+    byInsee.get(insee).push(item);
+  };
+
+  // 1. Rattachement principal par EPCI de la commune d'implantation
+  const decheteriesByEpci = new Map();
+  for (const entry of decheteriesInstallations) {
+    const epci = entry.communeImplantation.epciCode;
+    if (!epci) continue;
+    if (!decheteriesByEpci.has(epci)) decheteriesByEpci.set(epci, []);
+    decheteriesByEpci.get(epci).push(entry);
+  }
+
+  for (const c of communesBase) {
+    if (c.epciCode && decheteriesByEpci.has(c.epciCode)) {
+      for (const entry of decheteriesByEpci.get(c.epciCode)) {
+        addForCommune(c.code, entry.item);
+      }
+    }
+  }
+
+  // 2. Proximité (<= 10 km) UNIQUEMENT pour les communes sans déchèterie dans leur EPCI
+  for (const c of communesBase) {
+    const currentList = byInsee.get(c.code) || [];
+    if (currentList.length > 0) continue;
+
+    for (const entry of decheteriesInstallations) {
+      const dist = distanceKm(
+        c.lat,
+        c.lon,
+        entry.communeImplantation.lat,
+        entry.communeImplantation.lon
+      );
+      if (dist <= PROXIMITY_FALLBACK_KM) {
+        addForCommune(c.code, entry.item);
+      }
+    }
+  }
+
+  // 3. Exceptions manuelles
+  for (const [insee, rule] of Object.entries(OVERRIDES_DECHETERIES)) {
+    const removeSubs = (rule.removeNames || []).map((s) => normalizeKeyPart(s));
+    const addSubs = (rule.addNames || []).map((s) => normalizeKeyPart(s));
+
+    let list = byInsee.get(insee) || [];
+    if (removeSubs.length > 0) {
+      list = list.filter(
+        (item) => !removeSubs.some((sub) => normalizeKeyPart(item.nom).includes(sub))
+      );
+    }
+    if (addSubs.length > 0) {
+      for (const entry of decheteriesInstallations) {
+        const normNom = normalizeKeyPart(entry.item.nom);
+        if (addSubs.some((sub) => normNom.includes(sub))) {
+          list.push(entry.item);
+        }
+      }
+    }
+    byInsee.set(insee, list);
+  }
+
+  return byInsee;
+}
+
 /**
  * Récupère les déchèteries actives de la Somme (80) depuis la base officielle ADEME SINOE
+ * et les rattache aux communes selon l'EPCI, un secours <= 10 km si aucun EPCI couvert,
+ * et les éventuelles exceptions manuelles.
  */
 async function fetchDecheteriesSinoe80(communesBase = []) {
-  const decheteriesByInsee = new Map();
-  let count = 0;
+  const installations = [];
 
   try {
     const url =
@@ -369,7 +458,7 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
     const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) {
       console.warn(`ADEME SINOE HTTP ${res.status}`);
-      return decheteriesByInsee;
+      return new Map();
     }
 
     const json = await res.json();
@@ -384,11 +473,15 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
       const adresseVoie = String(row.L_ADRESSE || "").trim();
       const maitreOuvrage = String(row.N_MOA || "").trim();
 
-      // Recherche de la commune d'implantation dans le référentiel 80
       const normCommune = normalizeKeyPart(communeNomRaw);
-      let targetCommune =
+      const targetCommune =
         communesBase.find((c) => normalizeKeyPart(c.nom) === normCommune) ||
-        communesBase.find((c) => c.codePostal === cp && normCommune && normalizeKeyPart(c.nom).includes(normCommune)) ||
+        communesBase.find(
+          (c) =>
+            c.codePostal === cp &&
+            normCommune &&
+            normalizeKeyPart(c.nom).includes(normCommune)
+        ) ||
         communesBase.find((c) => c.codePostal === cp);
 
       if (!targetCommune) continue;
@@ -411,19 +504,21 @@ async function fetchDecheteriesSinoe80(communesBase = []) {
         siteWeb: extractSiteWeb(row.SITE_WEB || row.URL || ""),
       };
 
-      if (!decheteriesByInsee.has(targetCommune.code)) {
-        decheteriesByInsee.set(targetCommune.code, []);
-      }
-      decheteriesByInsee.get(targetCommune.code).push(item);
-      count++;
+      installations.push({
+        communeImplantation: targetCommune,
+        item,
+      });
     }
 
-    console.log(`ADEME SINOE : ${count} déchèteries rattachées dans la Somme (80).`);
+    const byInsee = buildDecheteriesByInsee(installations, communesBase);
+    console.log(
+      `ADEME SINOE : ${installations.length} installations actives traitées, rattachées à ${byInsee.size} communes dans la Somme (80).`
+    );
+    return byInsee;
   } catch (err) {
     console.warn("Erreur lors de la récupération ADEME SINOE :", err.message);
+    return new Map();
   }
-
-  return decheteriesByInsee;
 }
 
 async function main() {
