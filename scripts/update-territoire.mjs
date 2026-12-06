@@ -459,6 +459,40 @@ async function fetchWithRetry(
   throw lastError;
 }
 
+async function getTabularColumns(resourceId, label = "tabular-api") {
+  try {
+    const res = await fetchWithRetry(
+      `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+        resourceId
+      )}/profile/`,
+      { retries: 1, timeoutMs: 10000, label: `${label} (profile)` }
+    );
+    const json = await res.json();
+    const header = json?.profile?.header;
+    if (Array.isArray(header)) return header;
+    if (json?.columns && Array.isArray(json.columns)) return json.columns;
+  } catch {
+    // fallback: inspect 1st row
+  }
+
+  try {
+    const res = await fetchWithRetry(
+      `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+        resourceId
+      )}/data/?page_size=1&page=1`,
+      { retries: 1, timeoutMs: 10000, label: `${label} (sample)` }
+    );
+    const json = await res.json();
+    const first = json?.data?.[0];
+    if (first && typeof first === "object") {
+      return Object.keys(first);
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
 async function fetchDepartementInfo(deptCode) {
   const url = `https://geo.api.gouv.fr/departements/${encodeURIComponent(
     deptCode
@@ -788,11 +822,9 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
 
   try {
     const pageSize = 500;
-    const qs = encodeURIComponent(
-      `code_insee:${deptCode}* OR code_postal:${deptCode}*`
-    );
-    for (let page = 1; page <= 10; page++) {
-      const url = `https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont/lines?qs=${qs}&size=${pageSize}&page=${page}`;
+    const qs = encodeURIComponent(`${deptCode}*`);
+    for (let page = 1; page <= 15; page++) {
+      const url = `https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont/lines?q=${qs}&size=${pageSize}&page=${page}`;
       const res = await fetchWithRetry(url, {
         retries: 2,
         timeoutMs: 15000,
@@ -805,12 +837,15 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
 
       for (const r of results) {
         const insee = cleanText(r.code_insee || r.code_insee_commune || "");
+        const cp = cleanText(r.code_postal || "");
+        if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) continue;
+
         const communeImpl =
           communesByCode.get(insee) ||
           resolveCommuneImplantation(
             {
               insee,
-              cp: cleanText(r.code_postal || ""),
+              cp,
               commune: cleanText(r.localite || r.commune || ""),
             },
             communesBase,
@@ -897,11 +932,32 @@ async function fetchBasilicCulture(deptCode, communesBase, epcisCatalog) {
       return { byImplantationInsee, intercommunauxByEpci, ok: false };
     }
 
+    const columns = await getTabularColumns(
+      tabularResource.id,
+      "Basilic Culture"
+    );
+    const deptCol = columns.find((col) => {
+      const k = normalizeKeyPart(col);
+      return (
+        k === "dep" ||
+        k === "departement" ||
+        k === "n departement" ||
+        k === "code departement"
+      );
+    });
+
+    if (!deptCol) {
+      console.warn(
+        `Basilic Culture : colonne département introuvable (${columns.join(", ")})`
+      );
+      return { byImplantationInsee, intercommunauxByEpci, ok: false };
+    }
+
     const pageSize = 500;
     for (let page = 1; page <= 20; page++) {
       const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
         tabularResource.id
-      )}/data/?N_Département__exact=${encodeURIComponent(
+      )}/data/?${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
         deptCode
       )}&page_size=${pageSize}&page=${page}`;
       const res = await fetchWithRetry(url, {
@@ -916,7 +972,10 @@ async function fetchBasilicCulture(deptCode, communesBase, epcisCatalog) {
 
       for (const row of rows) {
         const typeLieu = cleanText(
-          row.Type_équipement_ou_lieu ?? row.type_equipement_ou_lieu ?? ""
+          row.Type_équipement_ou_lieu ??
+            row.type_equipement_ou_lieu ??
+            row.Type_equipement_ou_lieu ??
+            ""
         );
         const normType = normalizeKeyPart(typeLieu);
         if (
@@ -1316,11 +1375,24 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
       return { byImplantationInsee, ok: false };
     }
 
+    const columns = await getTabularColumns(tabularResource.id, "INSEE BPE");
+    const deptCol = columns.find((col) => {
+      const k = normalizeKeyPart(col);
+      return k === "dep" || k === "departement" || k === "code departement";
+    });
+
+    if (!deptCol) {
+      console.warn(
+        `INSEE BPE : colonne département introuvable (${columns.join(", ")})`
+      );
+      return { byImplantationInsee, ok: false };
+    }
+
     const pageSize = 500;
     for (let page = 1; page <= 40; page++) {
       const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
         tabularResource.id
-      )}/data/?DEP__exact=${encodeURIComponent(
+      )}/data/?${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
         deptCode
       )}&page_size=${pageSize}&page=${page}`;
       const res = await fetchWithRetry(url, {
@@ -1457,8 +1529,8 @@ async function fetchOsmServices(deptCode, communesBase, epcisCatalog) {
   let ok = false;
 
   const query = `
-[out:json][timeout:45];
-area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${deptCode}"]->.dept;
+[out:json][timeout:30];
+area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
 (
   nwr["amenity"="townhall"](area.dept);
   nwr["amenity"="post_office"](area.dept);
@@ -1475,6 +1547,7 @@ out center tags;
 
   const endpoints = [
     "https://overpass-api.de/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
   ];
 
@@ -1487,7 +1560,7 @@ out center tags;
           "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
         },
         body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(50000),
+        signal: AbortSignal.timeout(35000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
