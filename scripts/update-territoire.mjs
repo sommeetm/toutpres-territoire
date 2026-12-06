@@ -353,7 +353,6 @@ function extractInseeCompetenceFromServicePublic(record, communesBase) {
     }
   }
 
-  // Filtre aux seules communes du département traité
   const validDeptCodes = new Set(communesBase.map((c) => c.code));
   return Array.from(inseeSet).filter((code) => validDeptCodes.has(code));
 }
@@ -388,7 +387,7 @@ async function fetchServicesPublicsAvecCompetenceGeo(deptCode, communesBase) {
 
     for (const r of records) {
       let adresseTexte = "";
-      let communeImplantationInsee = String(r.code_insee_commune || "").trim();
+      const communeImplantationInsee = String(r.code_insee_commune || "").trim();
       try {
         const adresses = typeof r.adresse === "string" ? JSON.parse(r.adresse) : r.adresse;
         const a = Array.isArray(adresses) ? adresses[0] : null;
@@ -615,10 +614,6 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
       .filter(Boolean)
       .join(" ");
 
-    // Identification stricte des communes desservies :
-    // 1) Liste explicite de communes desservies si fournie par SINOE
-    // 2) Sinon, uniquement si le maître d'ouvrage correspond explicitement au groupement compétent
-    //    de la commune ET que la desserte n'est pas restreinte à un sous-secteur non confirmé.
     const explicitDesserteInsee = new Set();
     if (f.communesDesservies) {
       const normDesserte = normalizeKeyPart(f.communesDesservies);
@@ -650,10 +645,6 @@ async function fetchSinoeDecheteries(deptCode, communesBase, groupementsByInsee)
         continue;
       }
 
-      // Si le rattachement passe uniquement par le groupement (MOA) sans liste nominative
-      // des communes desservies dans SINOE, on distingue le statut :
-      // - "confirme" si implantation directe ou liste explicite de desserte
-      // - "non_confirme" si rattachement déduit uniquement de l'appartenance au groupement organisateur
       const statut =
         isImplantation || isExplicitlyServed ? "confirme" : "non_confirme";
 
@@ -733,7 +724,6 @@ async function main() {
         ? c.codesPostaux
         : [`${deptCode}000`];
 
-    // Enrichit les groupements de la commune avec l'EPCI officiel de geo.api.gouv.fr
     const existingGroupements = groupementsByInsee.get(c.code) || [];
     if (
       c.epci?.code &&
@@ -821,7 +811,7 @@ async function main() {
   };
 
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
-  await fs.writeFile(outputPath, JSON.stringify(payload, null, 2), "utf-8");
+  await fs.writeFile(outputPath, JSON.stringify(payload), "utf-8");
   console.log(`Fichier généré (${outputPath}) : ${communes.length} communes enregistrées.`);
 }
 
