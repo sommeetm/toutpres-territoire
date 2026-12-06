@@ -15,9 +15,12 @@ import {
   Navigation,
   Phone,
   Search,
-  Sparkles,
+  ShieldCheck,
+  AlertTriangle,
   X,
 } from "lucide-react";
+
+type RattachementStatut = "confirme" | "non_confirme" | "inconnu";
 
 interface ServiceItem {
   categorie: string;
@@ -26,6 +29,18 @@ interface ServiceItem {
   telephone?: string;
   siteWeb?: string;
   horaires?: string[];
+  collectiviteCompetente?: string;
+  gestionnaire?: string;
+  rattachement?: RattachementStatut;
+  motifRattachement?: string;
+  source?: string;
+}
+
+interface GroupementTerritoire {
+  id?: string;
+  nom: string;
+  nature?: string;
+  competences?: string[];
 }
 
 interface CommuneTerritoire {
@@ -35,21 +50,12 @@ interface CommuneTerritoire {
   codePostal: string;
   epciCode?: string;
   epciNom?: string;
+  groupements?: GroupementTerritoire[];
   population: number;
   secteur: string;
   lat: number;
   lon: number;
   services: ServiceItem[];
-}
-
-interface NearbyServiceItem extends ServiceItem {
-  communeId: string;
-  communeNom: string;
-  codePostal: string;
-  epciNom?: string;
-  distanceKm: number;
-  isSameCommune: boolean;
-  isSameEpci: boolean;
 }
 
 interface TerritoirePayload {
@@ -61,13 +67,6 @@ interface TerritoirePayload {
   };
   communes: CommuneTerritoire[];
 }
-
-const RAYONS_KM = [
-  { value: 0, label: "Sur place" },
-  { value: 10, label: "< 10 km" },
-  { value: 15, label: "< 15 km" },
-  { value: 25, label: "< 25 km" },
-];
 
 const QUICK_CATEGORIES = [
   { id: "ALL", label: "Tous les services" },
@@ -154,27 +153,10 @@ function matchesQueryTokens(haystack: string, rawQuery: string): boolean {
   });
 }
 
-function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function formatDistance(km: number): string {
-  if (km < 1) return "< 1 km";
-  return `${km.toFixed(1).replace(".", ",")} km`;
-}
-
-function dedupeNearbyServices(items: NearbyServiceItem[]): NearbyServiceItem[] {
+function dedupeServices(items: ServiceItem[]): ServiceItem[] {
   const seenExact = new Set<string>();
   const seenDecheterieName = new Set<string>();
-  const out: NearbyServiceItem[] = [];
+  const out: ServiceItem[] = [];
 
   for (const item of items) {
     const catKey = normalizeCategoryKey(item.categorie);
@@ -273,50 +255,62 @@ function HorairesAccordion({ horaires }: { horaires?: string[] }) {
   );
 }
 
-function ServiceCard({
-  srv,
-  onSelectCommune,
-}: {
-  srv: NearbyServiceItem;
-  onSelectCommune: (communeId: string) => void;
-}) {
+function ServiceCard({ srv }: { srv: ServiceItem }) {
   const cleanUrl = normalizeExternalUrl(srv.siteWeb);
   const directionsUrl = buildDirectionsUrl(srv.nom, srv.adresse);
+  const statut = srv.rattachement || "inconnu";
 
   return (
-    <div className="rounded-2xl bg-[#091524]/60 border border-white/15 hover:border-[#31C6FF]/40 p-4 space-y-1.5 transition">
-      <div className="flex items-start justify-between gap-2">
+    <div className="rounded-2xl bg-[#091524]/60 border border-white/15 hover:border-[#31C6FF]/40 p-4 space-y-2 transition">
+      <div className="flex items-start justify-between gap-2 flex-wrap">
         <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
           {srv.categorie}
         </span>
 
-        {srv.isSameCommune ? (
-          <span className="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200">
-            Sur place
+        {statut === "confirme" ? (
+          <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200">
+            <ShieldCheck className="w-3 h-3" /> Rattachement confirmé
+          </span>
+        ) : statut === "non_confirme" ? (
+          <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200">
+            <AlertTriangle className="w-3 h-3" /> Desserte non confirmée
           </span>
         ) : (
-          <button
-            type="button"
-            onClick={() => onSelectCommune(srv.communeId)}
-            title={`Centrer sur ${srv.communeNom}`}
-            className={`shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full border transition cursor-pointer ${
-              srv.isSameEpci
-                ? "bg-amber-500/20 hover:bg-[#E8CE91] hover:text-[#07111F] border-amber-300/40 text-amber-200"
-                : "bg-[#1E4A5F]/80 hover:bg-[#31C6FF] hover:text-[#07111F] border-[#31C6FF]/35 text-[#9BE3FF]"
-            }`}
-          >
-            {srv.isSameEpci ? "Même EPCI • " : ""}
-            {srv.communeNom} • {formatDistance(srv.distanceKm)}
-          </button>
+          <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-500/20 border border-slate-300/30 text-slate-200">
+            <AlertTriangle className="w-3 h-3" /> Rattachement inconnu
+          </span>
         )}
       </div>
 
       <p className="text-sm font-black text-white leading-snug">{srv.nom}</p>
       {srv.adresse && <p className="text-xs text-slate-200/90">{srv.adresse}</p>}
 
+      {(srv.collectiviteCompetente || srv.gestionnaire || srv.motifRattachement || srv.source) && (
+        <div className="rounded-xl bg-[#07111F]/65 border border-white/10 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
+          {srv.collectiviteCompetente && (
+            <p>
+              <span className="text-slate-400">Collectivité / organisme :</span>{" "}
+              <strong className="text-slate-100">{srv.collectiviteCompetente}</strong>
+            </p>
+          )}
+          {srv.gestionnaire && srv.gestionnaire !== srv.collectiviteCompetente && (
+            <p>
+              <span className="text-slate-400">Gestionnaire :</span>{" "}
+              <strong className="text-slate-100">{srv.gestionnaire}</strong>
+            </p>
+          )}
+          {srv.motifRattachement && (
+            <p className="text-slate-300">{srv.motifRattachement}</p>
+          )}
+          {srv.source && (
+            <p className="text-[10px] text-slate-400">Source : {srv.source}</p>
+          )}
+        </div>
+      )}
+
       <HorairesAccordion horaires={srv.horaires} />
 
-      <div className="flex flex-wrap items-center gap-4 pt-1.5 text-xs font-bold">
+      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
         {srv.telephone && (
           <a
             href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
@@ -357,7 +351,6 @@ export default function TerritoireSommePage() {
   const [communeQuery, setCommuneQuery] = useState<string>("");
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
-  const [radiusKm, setRadiusKm] = useState<number>(15);
 
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
   const [geoInfo, setGeoInfo] = useState<string | null>(null);
@@ -386,7 +379,7 @@ export default function TerritoireSommePage() {
     const norm = normalizeSearch(communeQuery);
     if (norm.length < 2) return [];
     return data.communes
-      .filter((c) => includesTermAsWord(normalizeSearch(`${c.nom} ${c.codePostal}`), norm))
+      .filter((c) => includesTermAsWord(normalizeSearch(`${c.nom} ${c.codePostal} ${c.insee}`), norm))
       .slice(0, 8);
   }, [data, communeQuery]);
 
@@ -397,117 +390,21 @@ export default function TerritoireSommePage() {
       }
     }
     if (serviceQuery.trim().length > 0) {
-      const haystack = normalizeSearch(`${srv.categorie} ${srv.nom} ${srv.adresse}`);
+      const haystack = normalizeSearch(
+        `${srv.categorie} ${srv.nom} ${srv.adresse} ${srv.collectiviteCompetente || ""} ${
+          srv.gestionnaire || ""
+        }`
+      );
       return matchesQueryTokens(haystack, serviceQuery);
     }
     return true;
   };
 
-  const departmentWideServices = useMemo<NearbyServiceItem[]>(() => {
-    if (!data || commune) return [];
-    const hasFilter = selectedCategory !== "ALL" || serviceQuery.trim().length >= 2;
-    if (!hasFilter) return [];
-
-    const matches: NearbyServiceItem[] = [];
-    for (const c of data.communes) {
-      for (const srv of c.services) {
-        if (!matchesServiceFilters(srv)) continue;
-        matches.push({
-          ...srv,
-          communeId: c.id,
-          communeNom: c.nom,
-          codePostal: c.codePostal,
-          epciNom: c.epciNom,
-          distanceKm: 0,
-          isSameCommune: false,
-          isSameEpci: false,
-        });
-      }
-    }
-    return dedupeNearbyServices(matches).slice(0, 30);
-  }, [data, commune, selectedCategory, serviceQuery]);
-
-  const {
-    localServices,
-    epciOrNearbyServices,
-    nearestFallbackServices,
-    isStrictEpciDecheterieMode,
-    hasEpciDecheterie,
-  } = useMemo(() => {
-    if (!data || !commune) {
-      return {
-        localServices: [],
-        epciOrNearbyServices: [],
-        nearestFallbackServices: [],
-        isStrictEpciDecheterieMode: false,
-        hasEpciDecheterie: false,
-      };
-    }
-
-    const allWithDistance: NearbyServiceItem[] = [];
-
-    for (const c of data.communes) {
-      const isSame = c.id === commune.id;
-      const isSameEpci =
-        !isSame &&
-        Boolean(commune.epciCode) &&
-        Boolean(c.epciCode) &&
-        commune.epciCode === c.epciCode;
-      const dist = isSame ? 0 : distanceKm(commune.lat, commune.lon, c.lat, c.lon);
-
-      for (const srv of c.services) {
-        if (!matchesServiceFilters(srv)) continue;
-        allWithDistance.push({
-          ...srv,
-          communeId: c.id,
-          communeNom: c.nom,
-          codePostal: c.codePostal,
-          epciNom: c.epciNom,
-          distanceKm: dist,
-          isSameCommune: isSame,
-          isSameEpci,
-        });
-      }
-    }
-
-    // Priorité : sur place -> même intercommunalité (EPCI) -> distance croissante
-    allWithDistance.sort((a, b) => {
-      if (a.isSameCommune !== b.isSameCommune) return a.isSameCommune ? -1 : 1;
-      if (a.isSameEpci !== b.isSameEpci) return a.isSameEpci ? -1 : 1;
-      if (Math.abs(a.distanceKm - b.distanceKm) > 0.2) return a.distanceKm - b.distanceKm;
-      return a.nom.localeCompare(b.nom, "fr");
-    });
-
-    const dedupedAll = dedupeNearbyServices(allWithDistance);
-    const local = dedupedAll.filter((s) => s.isSameCommune);
-    const epciMatches = dedupedAll.filter((s) => !s.isSameCommune && s.isSameEpci);
-
-    const isDecheterieQuery =
-      normalizeCategoryKey(selectedCategory) === "decheterie" ||
-      normalizeSearch(serviceQuery).includes("decheter");
-
-    const epciHasDecheterie =
-      isDecheterieQuery && (local.length > 0 || epciMatches.length > 0);
-
-    const nearby = epciHasDecheterie
-      ? epciMatches
-      : radiusKm > 0
-      ? dedupedAll
-          .filter((s) => !s.isSameCommune && (s.isSameEpci || s.distanceKm <= radiusKm))
-          .slice(0, 30)
-      : [];
-
-    const fallback =
-      local.length === 0 && nearby.length === 0 ? dedupedAll.slice(0, 4) : [];
-
-    return {
-      localServices: local,
-      epciOrNearbyServices: nearby,
-      nearestFallbackServices: fallback,
-      isStrictEpciDecheterieMode: epciHasDecheterie,
-      hasEpciDecheterie: epciHasDecheterie,
-    };
-  }, [data, commune, selectedCategory, serviceQuery, radiusKm]);
+  const communeServices = useMemo<ServiceItem[]>(() => {
+    if (!commune) return [];
+    const filtered = (commune.services || []).filter(matchesServiceFilters);
+    return dedupeServices(filtered);
+  }, [commune, selectedCategory, serviceQuery]);
 
   function handleSelectCommune(id: string) {
     setSelectedId(id);
@@ -524,13 +421,20 @@ export default function TerritoireSommePage() {
     setGeoError(null);
   }
 
-  function selectNearestCommune(lat: number, lon: number, sourceLabel?: string) {
+  function selectCommuneByCoords(lat: number, lon: number) {
     if (!data) return;
     let nearest: CommuneTerritoire | null = null;
     let minDist = Infinity;
 
     for (const c of data.communes) {
-      const d = distanceKm(lat, lon, c.lat, c.lon);
+      const dLat = ((c.lat - lat) * Math.PI) / 180;
+      const dLon = ((c.lon - lon) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat * Math.PI) / 180) *
+          Math.cos((c.lat * Math.PI) / 180) *
+          Math.sin(dLon / 2) ** 2;
+      const d = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       if (d < minDist) {
         minDist = d;
         nearest = c;
@@ -540,12 +444,7 @@ export default function TerritoireSommePage() {
     if (nearest) {
       setSelectedId(nearest.id);
       setCommuneQuery("");
-      if (radiusKm === 0) setRadiusKm(15);
-      setGeoInfo(
-        sourceLabel
-          ? `Commune détectée : ${nearest.nom} (${nearest.codePostal})`
-          : `Position détectée : ${nearest.nom} (${nearest.codePostal})`
-      );
+      setGeoInfo(`Commune sélectionnée par position : ${nearest.nom} (${nearest.codePostal})`);
     }
   }
 
@@ -555,7 +454,7 @@ export default function TerritoireSommePage() {
       if (!res.ok) throw new Error("IP geoloc indisponible");
       const json = await res.json();
       if (json?.success && typeof json.latitude === "number" && typeof json.longitude === "number") {
-        selectNearestCommune(json.latitude, json.longitude, "ip");
+        selectCommuneByCoords(json.latitude, json.longitude);
         return true;
       }
     } catch {
@@ -584,7 +483,7 @@ export default function TerritoireSommePage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setGeoLoading(false);
-        selectNearestCommune(pos.coords.latitude, pos.coords.longitude);
+        selectCommuneByCoords(pos.coords.latitude, pos.coords.longitude);
       },
       async (err) => {
         if (err.code === err.PERMISSION_DENIED) {
@@ -633,10 +532,10 @@ export default function TerritoireSommePage() {
               <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique • Somme (80)
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Services utiles &amp; démarches autour de chez vous
+              Services rattachés à votre commune
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Recherchez une commune ou utilisez la géolocalisation pour voir les services sur place et de votre intercommunalité parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme.
+              Sélectionnez une commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme pour consulter les services publics et équipements dont le rattachement ou la compétence est établi par les données officielles.
             </p>
           </div>
         </div>
@@ -659,16 +558,15 @@ export default function TerritoireSommePage() {
           <>
             <section className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-4 sm:p-6 shadow-xl space-y-5">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {/* ÉTAPE 1 : OÙ */}
                 <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-[#31C6FF] flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" /> 1. Votre commune
+                      <MapPin className="w-3.5 h-3.5" /> 1. Commune sélectionnée
                     </span>
                     {commune ? (
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] font-bold text-[#E8CE91]">
-                          {commune.nom} ({commune.codePostal})
+                          {commune.nom} ({commune.codePostal} • INSEE {commune.insee})
                         </span>
                         <button
                           type="button"
@@ -687,7 +585,16 @@ export default function TerritoireSommePage() {
 
                   {commune?.epciNom && (
                     <p className="text-[11px] text-slate-300">
-                      Intercommunalité : <strong className="text-white">{commune.epciNom}</strong>
+                      EPCI : <strong className="text-white">{commune.epciNom}</strong>
+                    </p>
+                  )}
+
+                  {commune?.groupements && commune.groupements.length > 0 && (
+                    <p className="text-[11px] text-slate-300">
+                      Groupements / syndicats référencés :{" "}
+                      <strong className="text-white">
+                        {commune.groupements.map((g) => g.nom).filter(Boolean).join(" • ")}
+                      </strong>
                     </p>
                   )}
 
@@ -698,7 +605,7 @@ export default function TerritoireSommePage() {
                         type="text"
                         value={communeQuery}
                         onChange={(e) => setCommuneQuery(e.target.value)}
-                        placeholder="Rechercher une commune ou un code postal..."
+                        placeholder="Commune, code postal ou code INSEE..."
                         className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#13273B] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#31C6FF]"
                       />
                       {communeQuery && (
@@ -738,40 +645,12 @@ export default function TerritoireSommePage() {
                       ))}
                     </div>
                   )}
-
-                  {commune && (
-                    <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                      <span className="text-[11px] font-semibold text-slate-300">
-                        Périmètre :
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {RAYONS_KM.map((r) => {
-                          const active = radiusKm === r.value;
-                          return (
-                            <button
-                              key={r.value}
-                              type="button"
-                              onClick={() => setRadiusKm(r.value)}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
-                                active
-                                  ? "bg-[#31C6FF] text-[#07111F]"
-                                  : "bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10"
-                              }`}
-                            >
-                              {r.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
                 </div>
 
-                {/* ÉTAPE 2 : QUOI */}
                 <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-[#E8CE91] flex items-center gap-1.5">
-                      <Filter className="w-3.5 h-3.5" /> 2. Quel service ?
+                      <Filter className="w-3.5 h-3.5" /> 2. Catégorie ou service
                     </span>
                     {hasActiveServiceFilter && (
                       <button
@@ -793,7 +672,7 @@ export default function TerritoireSommePage() {
                       type="text"
                       value={serviceQuery}
                       onChange={(e) => setServiceQuery(e.target.value)}
-                      placeholder="Ex : déchèterie, mairie de quartier, gendarmerie, poste..."
+                      placeholder="Ex : déchèterie, mairie, gendarmerie, poste..."
                       className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#13273B] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#E8CE91]"
                     />
                     {serviceQuery && (
@@ -810,7 +689,8 @@ export default function TerritoireSommePage() {
 
                   <div className="flex flex-wrap gap-1.5">
                     {QUICK_CATEGORIES.map((cat) => {
-                      const active = normalizeCategoryKey(selectedCategory) === normalizeCategoryKey(cat.id);
+                      const active =
+                        normalizeCategoryKey(selectedCategory) === normalizeCategoryKey(cat.id);
                       return (
                         <button
                           key={cat.id}
@@ -832,7 +712,7 @@ export default function TerritoireSommePage() {
 
               {geoInfo && (
                 <p className="text-xs font-bold text-emerald-100 bg-[#092B23]/80 border border-emerald-300/35 rounded-2xl px-3.5 py-2.5">
-                  {geoInfo} • Services sur place et de votre intercommunalité / alentours.
+                  {geoInfo}
                 </p>
               )}
 
@@ -843,141 +723,55 @@ export default function TerritoireSommePage() {
               )}
             </section>
 
-            {!commune && departmentWideServices.length === 0 && (
+            {!commune && (
               <section className="rounded-3xl bg-[#13273B]/80 border border-white/15 p-6 sm:p-8 text-center space-y-2">
                 <p className="text-base font-black text-white">
-                  Commencez par saisir une commune ou cliquer sur « Me géolocaliser »
+                  Sélectionnez une commune pour afficher les services qui lui sont rattachés
                 </p>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                  Vous verrez les services sur place ainsi que ceux rattachés à votre intercommunalité et aux communes voisines.
+                  Le rattachement repose sur la commune (code INSEE), ses groupements / compétences et les périmètres établis dans les données officielles — jamais sur la simple proximité kilométrique.
                 </p>
-              </section>
-            )}
-
-            {!commune && departmentWideServices.length > 0 && (
-              <section className="rounded-3xl bg-[#13273B] border border-white/15 p-5 sm:p-6 shadow-xl space-y-4">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <h2 className="text-lg sm:text-xl font-black text-white">
-                    Services trouvés dans la Somme ({departmentWideServices.length}
-                    {departmentWideServices.length === 30 ? "+" : ""})
-                  </h2>
-                  <span className="text-xs text-slate-300">
-                    Cliquez sur une commune pour voir son intercommunalité
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {departmentWideServices.map((srv, idx) => (
-                    <ServiceCard
-                      key={`dept-${srv.communeId}-${idx}`}
-                      srv={srv}
-                      onSelectCommune={handleSelectCommune}
-                    />
-                  ))}
-                </div>
               </section>
             )}
 
             {commune && (
-              <section className="space-y-6">
-                <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
-                        <Building2 className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                          Sur place • {commune.epciNom || commune.secteur}
-                        </p>
-                        <h2 className="text-xl font-black text-white">
-                          À {commune.nom} ({commune.codePostal})
-                        </h2>
-                      </div>
+              <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
+                      <Building2 className="w-5 h-5" />
                     </div>
-                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
-                      {localServices.length} {localServices.length > 1 ? "services" : "service"}
-                    </span>
-                  </div>
-
-                  {localServices.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {localServices.map((srv, idx) => (
-                        <ServiceCard
-                          key={`local-${idx}`}
-                          srv={srv}
-                          onSelectCommune={handleSelectCommune}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-200/90 bg-[#091524]/35 rounded-2xl px-4 py-3 border border-white/10">
-                      Aucun service correspondant directement sur la commune de {commune.nom}.
-                      {(radiusKm > 0 || isStrictEpciDecheterieMode) &&
-                        " Consultez les services de votre intercommunalité ou des environs ci-dessous."}
-                    </p>
-                  )}
-                </article>
-
-                {epciOrNearbyServices.length > 0 && (
-                  <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <div className="flex items-center gap-2.5">
-                        <div className="p-2.5 rounded-2xl bg-[#167D67]/30 border border-emerald-300/30 text-emerald-300">
-                          <Sparkles className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
-                            {hasEpciDecheterie
-                              ? `Rattachement intercommunal • ${commune.epciNom || "Votre EPCI"}`
-                              : `${commune.epciNom ? `${commune.epciNom} • ` : ""}Rayon de ${radiusKm} km`}
-                          </p>
-                          <h2 className="text-lg sm:text-xl font-black text-white">
-                            {hasEpciDecheterie
-                              ? `Déchèterie(s) dont dépend ${commune.nom}`
-                              : `Services rattachés & à proximité de ${commune.nom}`}
-                          </h2>
-                        </div>
-                      </div>
-                      <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/70 border border-white/10 text-slate-300">
-                        {hasEpciDecheterie ? "Compétence EPCI" : "Priorité intercommunalité"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {epciOrNearbyServices.map((srv, idx) => (
-                        <ServiceCard
-                          key={`nearby-${srv.communeId}-${idx}`}
-                          srv={srv}
-                          onSelectCommune={handleSelectCommune}
-                        />
-                      ))}
-                    </div>
-                  </article>
-                )}
-
-                {nearestFallbackServices.length > 0 && (
-                  <article className="rounded-3xl bg-[#13273B] border border-[#E8CE91]/35 p-5 sm:p-6 shadow-xl space-y-4">
                     <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
-                        Aucun résultat dans ce périmètre
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
+                        Commune {commune.insee} • {commune.epciNom || "EPCI non précisé"}
                       </p>
-                      <h2 className="text-lg font-black text-white">
-                        Les plus proches dans la Somme depuis {commune.nom}
+                      <h2 className="text-xl font-black text-white">
+                        Services rattachés à {commune.nom} ({commune.codePostal})
                       </h2>
                     </div>
+                  </div>
+                  <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
+                    {communeServices.length} {communeServices.length > 1 ? "résultats" : "résultat"}
+                  </span>
+                </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {nearestFallbackServices.map((srv, idx) => (
-                        <ServiceCard
-                          key={`fallback-${srv.communeId}-${idx}`}
-                          srv={srv}
-                          onSelectCommune={handleSelectCommune}
-                        />
-                      ))}
-                    </div>
-                  </article>
+                {communeServices.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {communeServices.map((srv, idx) => (
+                      <ServiceCard key={`srv-${commune.insee}-${idx}`} srv={srv} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-[#091524]/45 border border-white/10 p-4 text-xs text-slate-200/90 space-y-1">
+                    <p className="font-bold text-white">
+                      Aucun service ou équipement rattaché confirmé dans les données officielles pour ce critère.
+                    </p>
+                    <p>
+                      L&apos;information est inconnue ou non confirmée pour la commune de {commune.nom} ({commune.insee}) ; aucun résultat hors périmètre n&apos;est ajouté par proximité.
+                    </p>
+                  </div>
                 )}
-              </section>
+              </article>
             )}
           </>
         )}
