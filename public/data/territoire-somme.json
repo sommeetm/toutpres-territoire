@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T18:49:13.124Z",
+  "updatedAt": "2026-12-06T19:00:07.697Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -1663,7 +1663,7 @@
         },
         {
           "categorie": "Mairie & démarches",
-          "nom": "Mairie - Albert",
+          "nom": "Point justice Mairie d'Albert",
           "adresse": "Place Émile-Leturcq 80301 Albert Cedex",
           "implantationCommuneInsee": "80016",
           "implantationCommuneNom": "Albert",
@@ -22453,7 +22453,7 @@
         },
         {
           "categorie": "Mairie & démarches",
-          "nom": "Mairie - Friville-Escarbotin",
+          "nom": "Point justice de la Mairie de Friville-Escarbotin",
           "adresse": "Place Jean-Jaurès 80530 Friville-Escarbotin",
           "implantationCommuneInsee": "80368",
           "implantationCommuneNom": "Friville-Escarbotin",
@@ -26268,7 +26268,7 @@
       "services": [
         {
           "categorie": "Mairie & démarches",
-          "nom": "Mairie - Hombleux",
+          "nom": "Mairie - Grécourt",
           "adresse": "3 rue de l'Église 80400 Hombleux",
           "implantationCommuneInsee": "80442",
           "implantationCommuneNom": "Hombleux",
