@@ -242,7 +242,6 @@ function getDedupeSignature(srv) {
   const nomNorm = normalizeKeyPart(srv.nom);
   const commNorm = normalizeKeyPart(srv.implantationCommuneNom);
 
-  // Une seule mairie principale par commune (évite doublon Service-Public + OSM)
   if (
     catKey === "mairie & demarche" &&
     !nomNorm.includes("annexe") &&
@@ -252,7 +251,6 @@ function getDedupeSignature(srv) {
     return `mairie-principale|${inseeKey}`;
   }
 
-  // Unifie les points postaux génériques sur la même commune ("HANGEST EN SANTERRE MAIRIE AP" vs "Poste Annexe")
   if (catKey === "la poste") {
     const cleanPoste = nomNorm
       .replace(commNorm, "")
@@ -267,7 +265,6 @@ function getDedupeSignature(srv) {
     }
   }
 
-  // Unifie les déchèteries portant le même nom / commune
   if (catKey === "decheterie") {
     const cleanDech = nomNorm
       .replace(/\(.*?\)/g, "")
@@ -277,8 +274,6 @@ function getDedupeSignature(srv) {
     return `decheterie|${inseeKey}|${cleanDech || "principale"}`;
   }
 
-  // Pour les autres catégories (Bibliothèque & culture, Santé & urgences, etc.),
-  // on conserve un identifiant distinct par établissement nommé
   const cleanNom = nomNorm
     .replace(commNorm, "")
     .replace(/\b(de|du|des|d|l|le|la|les)\b/g, "")
@@ -298,7 +293,6 @@ function scoreServiceCompleteness(srv) {
   const sourceNorm = normalizeKeyPart(srv.source);
   const nomNorm = normalizeKeyPart(srv.nom);
 
-  // Priorité aux sources officielles sur les sources complémentaires
   if (sourceNorm.includes("service public")) score += 40;
   else if (sourceNorm.includes("la poste")) score += 38;
   else if (sourceNorm.includes("basilic")) score += 35;
@@ -307,12 +301,13 @@ function scoreServiceCompleteness(srv) {
   else if (sourceNorm.includes("bpe")) score += 25;
   else if (sourceNorm.includes("openstreetmap")) score += 15;
 
-  // Préfère un nom explicite (ex. "Médiathèque", "Pharmacie Bertoux-Forestier")
-  if (nomNorm && !/^(service public|equipement public|etablissement de sante)$/.test(nomNorm)) {
+  if (
+    nomNorm &&
+    !/^(service public|equipement public|etablissement de sante)$/.test(nomNorm)
+  ) {
     score += 12;
   }
 
-  // Bonus important si l'adresse contient une vraie rue / numéro
   if (hasStreetInAddress(srv.adresse, srv.implantationCommuneNom, "")) {
     score += 30;
   } else if (cleanText(srv.adresse)) {
@@ -1154,7 +1149,9 @@ async function fetchServicesPublics(deptCode, communesBase) {
   }
 
   console.log(
-    `Annuaire Service-Public : ${byImplantationInsee.size} communes alimentées.`
+    `Annuaire Service-Public : ${byImplantationInsee.size} communes alimentées (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
@@ -1245,7 +1242,9 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
   }
 
   console.log(
-    `Open Data La Poste : ${byImplantationInsee.size} communes alimentées.`
+    `Open Data La Poste : ${byImplantationInsee.size} communes alimentées (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, ok };
 }
@@ -1402,7 +1401,9 @@ async function fetchBasilicCulture(deptCode, communesBase, epcisCatalog) {
   }
 
   console.log(
-    `Basilic Culture : ${byImplantationInsee.size} communes alimentées.`
+    `Basilic Culture : ${byImplantationInsee.size} communes alimentées (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
@@ -1783,7 +1784,9 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   }
 
   console.log(
-    `ADEME SINOE (${deptCode}) : ${byImplantationInsee.size} communes d'implantation, ${intercommunauxByEpci.size} EPCI alimentés.`
+    `ADEME SINOE (${deptCode}) : ${byImplantationInsee.size} communes d'implantation, ${intercommunauxByEpci.size} EPCI alimentés (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok: true };
 }
@@ -1798,154 +1801,174 @@ async function fetchFinessEtablissements(deptCode, communesBase) {
       "finess%20etablissements",
       "finess%20structures",
       "finess%20sante",
+      "finess",
     ];
-    let tabularResource = null;
+    const candidateResources = [];
 
     for (const q of queries) {
-      const res = await fetchWithRetry(
-        `https://www.data.gouv.fr/api/1/datasets/?q=${q}&page_size=10`,
-        { retries: 2, timeoutMs: 12000, label: `data.gouv.fr (${q})` }
-      );
-      const json = await res.json();
+      try {
+        const res = await fetchWithRetry(
+          `https://www.data.gouv.fr/api/1/datasets/?q=${q}&page_size=10`,
+          { retries: 2, timeoutMs: 12000, label: `data.gouv.fr (${q})` }
+        );
+        const json = await res.json();
 
-      for (const ds of json.data || []) {
-        for (const r of ds.resources || []) {
-          const fmt = normalizeKeyPart(r.format || "");
-          if (r.id && ["csv", "parquet", "json"].includes(fmt)) {
-            tabularResource = r;
-            break;
+        for (const ds of json.data || []) {
+          for (const r of ds.resources || []) {
+            const fmt = normalizeKeyPart(r.format || "");
+            if (r.id && ["csv", "parquet", "json"].includes(fmt)) {
+              candidateResources.push(r);
+            }
           }
         }
-        if (tabularResource) break;
+      } catch {
+        // continue
       }
-      if (tabularResource) break;
     }
 
-    if (!tabularResource?.id) {
-      return { byImplantationInsee, ok: false };
-    }
+    for (const r of candidateResources.slice(0, 8)) {
+      try {
+        const columns = await getTabularColumns(r.id, `FINESS (${r.id})`);
+        if (columns.length === 0) continue;
+        const deptCol = findDeptColumn(columns);
 
-    const columns = await getTabularColumns(tabularResource.id, "FINESS");
-    const deptCol = findDeptColumn(columns);
+        const pageSize = 500;
+        let loadedFromThis = 0;
 
-    const pageSize = 500;
-    for (let page = 1; page <= 30; page++) {
-      const filterParam = deptCol
-        ? `&${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
-            deptCode
-          )}`
-        : "";
-      const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
-        tabularResource.id
-      )}/data/?page_size=${pageSize}&page=${page}${filterParam}`;
-      const rRes = await fetchWithRetry(url, {
-        retries: 2,
-        timeoutMs: 15000,
-        label: `FINESS (${deptCode}, page=${page})`,
-      });
-      const rJson = await rRes.json();
-      const rows = rJson.data || [];
-      if (rows.length === 0) break;
-      ok = true;
+        for (let page = 1; page <= 25; page++) {
+          const filterParam = deptCol
+            ? `&${encodeURIComponent(deptCol)}__exact=${encodeURIComponent(
+                deptCode
+              )}`
+            : "";
+          const url = `https://tabular-api.data.gouv.fr/api/resources/${encodeURIComponent(
+            r.id
+          )}/data/?page_size=${pageSize}&page=${page}${filterParam}`;
+          const rRes = await fetchWithRetry(url, {
+            retries: 2,
+            timeoutMs: 15000,
+            label: `FINESS (${r.id}, page=${page})`,
+          });
+          const rJson = await rRes.json();
+          const rows = rJson.data || [];
+          if (rows.length === 0) break;
 
-      for (const row of rows) {
-        const insee = cleanText(
-          row.commune ??
-            row.code_commune ??
-            row.code_insee ??
-            row.COM ??
-            row.DEPCOM ??
-            ""
-        );
-        const cp = cleanText(row.code_postal ?? row.cp ?? row.CP ?? "");
-        const depVal = cleanText(
-          deptCol ? row[deptCol] : row.departement ?? row.dep ?? ""
-        );
-        if (
-          depVal !== deptCode &&
-          !insee.startsWith(deptCode) &&
-          !cp.startsWith(deptCode)
-        ) {
-          continue;
+          for (const row of rows) {
+            const insee = cleanText(
+              row.commune ??
+                row.code_commune ??
+                row.code_insee ??
+                row.COM ??
+                row.DEPCOM ??
+                row.commune_insee ??
+                ""
+            );
+            const cp = cleanText(row.code_postal ?? row.cp ?? row.CP ?? "");
+            const depVal = cleanText(
+              deptCol ? row[deptCol] : row.departement ?? row.dep ?? ""
+            );
+            if (
+              depVal !== deptCode &&
+              !insee.startsWith(deptCode) &&
+              !cp.startsWith(deptCode)
+            ) {
+              continue;
+            }
+
+            const commune =
+              communesByCode.get(insee) ||
+              resolveCommuneImplantation(
+                {
+                  insee,
+                  cp,
+                  commune: cleanText(
+                    row.commune_libelle ?? row.ville ?? row.nom_commune ?? ""
+                  ),
+                },
+                communesBase,
+                deptCode
+              );
+            if (!commune) continue;
+
+            const libelle = cleanText(
+              row.rs ??
+                row.raison_sociale ??
+                row.libelle ??
+                row.nom ??
+                row.structure_nom ??
+                ""
+            );
+            const categorieLib = cleanText(
+              row.libelle_categorie_etablissement ??
+                row.libcategetab ??
+                row.categorie ??
+                row.type_structure ??
+                ""
+            );
+            const cat = normalizeServiceCategory(categorieLib, libelle);
+            if (cat !== "Santé & urgences") continue;
+
+            const nomFinal =
+              libelle ||
+              `${categorieLib || "Établissement de santé"} - ${commune.nom}`;
+            const adresse = cleanText(
+              [
+                row.adresse ?? row.ligneacheminement ?? row.voie ?? "",
+                cp || commune.codePostal,
+                commune.nom,
+              ]
+                .filter(Boolean)
+                .join(" ")
+            );
+
+            const item = {
+              categorie: "Santé & urgences",
+              nom: nomFinal,
+              adresse,
+              implantationCommuneInsee: commune.code,
+              implantationCommuneNom: commune.nom,
+              telephone: formatPhoneFr(row.telephone ?? row.tel ?? ""),
+              siteWeb: "",
+              rattachement: "confirme",
+              motifRattachement:
+                "Établissement sanitaire ou médico-social implanté sur la commune (FINESS)",
+              source: "FINESS",
+              preuves: [
+                `Source : FINESS (ressource ${r.id})`,
+                `Commune d'implantation : ${commune.nom} (${commune.code})`,
+                ...(categorieLib ? [`Catégorie FINESS : ${categorieLib}`] : []),
+              ],
+            };
+
+            if (!byImplantationInsee.has(commune.code)) {
+              byImplantationInsee.set(commune.code, []);
+            }
+            byImplantationInsee.get(commune.code).push(item);
+            loadedFromThis += 1;
+          }
+
+          if (rows.length < pageSize) break;
         }
 
-        const commune =
-          communesByCode.get(insee) ||
-          resolveCommuneImplantation(
-            {
-              insee,
-              cp,
-              commune: cleanText(row.commune_libelle ?? row.ville ?? ""),
-            },
-            communesBase,
-            deptCode
+        if (loadedFromThis > 0) {
+          ok = true;
+          console.log(
+            `FINESS : ressource ${r.id} exploitable (${loadedFromThis} entrées ${deptCode}).`
           );
-        if (!commune) continue;
-
-        const libelle = cleanText(
-          row.rs ??
-            row.raison_sociale ??
-            row.libelle ??
-            row.nom ??
-            row.structure_nom ??
-            ""
-        );
-        const categorieLib = cleanText(
-          row.libelle_categorie_etablissement ??
-            row.libcategetab ??
-            row.categorie ??
-            row.type_structure ??
-            ""
-        );
-        const cat = normalizeServiceCategory(categorieLib, libelle);
-        if (cat !== "Santé & urgences") continue;
-
-        const nomFinal =
-          libelle ||
-          `${categorieLib || "Établissement de santé"} - ${commune.nom}`;
-        const adresse = cleanText(
-          [
-            row.adresse ?? row.ligneacheminement ?? row.voie ?? "",
-            cp || commune.codePostal,
-            commune.nom,
-          ]
-            .filter(Boolean)
-            .join(" ")
-        );
-
-        const item = {
-          categorie: "Santé & urgences",
-          nom: nomFinal,
-          adresse,
-          implantationCommuneInsee: commune.code,
-          implantationCommuneNom: commune.nom,
-          telephone: formatPhoneFr(row.telephone ?? row.tel ?? ""),
-          siteWeb: "",
-          rattachement: "confirme",
-          motifRattachement:
-            "Établissement sanitaire ou médico-social implanté sur la commune (FINESS)",
-          source: "FINESS",
-          preuves: [
-            `Source : FINESS (ressource ${tabularResource.id})`,
-            `Commune d'implantation : ${commune.nom} (${commune.code})`,
-            ...(categorieLib ? [`Catégorie FINESS : ${categorieLib}`] : []),
-          ],
-        };
-
-        if (!byImplantationInsee.has(commune.code)) {
-          byImplantationInsee.set(commune.code, []);
+          break;
         }
-        byImplantationInsee.get(commune.code).push(item);
+      } catch {
+        // try next resource
       }
-
-      if (rows.length < pageSize) break;
     }
   } catch (err) {
     console.warn(`FINESS (${deptCode}) : ${err.message}`);
   }
 
   console.log(
-    `FINESS (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
+    `FINESS (${deptCode}) : ${byImplantationInsee.size} communes alimentées (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, ok };
 }
@@ -2070,7 +2093,9 @@ async function fetchInseeBpeEquipements(deptCode, communesBase) {
   }
 
   console.log(
-    `INSEE BPE (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
+    `INSEE BPE (${deptCode}) : ${byImplantationInsee.size} communes alimentées (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, ok };
 }
@@ -2114,9 +2139,14 @@ function classifyOsmTags(tags = {}) {
     };
   }
   if (
-    ["doctors", "clinic", "hospital", "pharmacy", "dentist", "nursing_home"].includes(
-      amenity
-    ) ||
+    [
+      "doctors",
+      "clinic",
+      "hospital",
+      "pharmacy",
+      "dentist",
+      "nursing_home",
+    ].includes(amenity) ||
     [
       "centre",
       "doctor",
@@ -2175,23 +2205,41 @@ async function fetchOsmServices(deptCode, communesBase, epcisCatalog) {
   const intercommunauxByEpci = new Map();
   let ok = false;
 
-  const query = `
+  const selectors = `
+  nwr["amenity"="townhall"];
+  nwr["amenity"="post_office"];
+  nwr["post_office"];
+  nwr["amenity"="library"];
+  nwr["amenity"="recycling"]["recycling_type"="centre"];
+  nwr["amenity"="waste_disposal"];
+  nwr["amenity"="police"];
+  nwr["amenity"~"^(doctors|clinic|hospital|pharmacy|dentist|nursing_home)$"];
+  nwr["healthcare"~"^(centre|doctor|pharmacy|clinic|hospital|dentist|physiotherapist|nurse|midwife|psychotherapist|podiatrist|speech_therapist|laboratory)$"];
+  nwr["tourism"="information"]["information"="office"];
+  `.trim();
+
+  const areaQuery = `
 [out:json][timeout:35];
 area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
 (
-  nwr["amenity"="townhall"](area.dept);
-  nwr["amenity"="post_office"](area.dept);
-  nwr["post_office"](area.dept);
-  nwr["amenity"="library"](area.dept);
-  nwr["amenity"="recycling"]["recycling_type"="centre"](area.dept);
-  nwr["amenity"="waste_disposal"](area.dept);
-  nwr["amenity"="police"](area.dept);
-  nwr["amenity"~"^(doctors|clinic|hospital|pharmacy|dentist|nursing_home)$"](area.dept);
-  nwr["healthcare"~"^(centre|doctor|pharmacy|clinic|hospital|dentist|physiotherapist|nurse|midwife|psychotherapist|podiatrist|speech_therapist|laboratory)$"](area.dept);
-  nwr["tourism"="information"]["information"="office"](area.dept);
+${selectors.replace(/^/gm, "  (area.dept)")}
 );
 out center tags;
   `.trim();
+
+  // Bounding box repli pour le département 80 (Somme)
+  const bboxQuery = `
+[out:json][timeout:35];
+(
+${selectors.replace(/^/gm, "  (49.6,1.35,50.35,3.2)")}
+);
+out center tags;
+  `.trim();
+
+  const queriesToTry = [
+    { name: "area-80", query: areaQuery },
+    { name: "bbox-somme", query: bboxQuery },
+  ];
 
   const endpoints = [
     "https://overpass-api.de/api/interpreter",
@@ -2200,29 +2248,34 @@ out center tags;
   ];
 
   let elements = [];
-  for (const endpoint of endpoints) {
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-        },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: AbortSignal.timeout(40000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      elements = Array.isArray(json.elements) ? json.elements : [];
-      ok = elements.length > 0;
-      if (ok) {
-        console.log(
-          `OpenStreetMap (${endpoint}) : ${elements.length} objets bruts récupérés.`
+  for (const qObj of queriesToTry) {
+    for (const endpoint of endpoints) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+          },
+          body: `data=${encodeURIComponent(qObj.query)}`,
+          signal: AbortSignal.timeout(40000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        elements = Array.isArray(json.elements) ? json.elements : [];
+        if (elements.length > 0) {
+          ok = true;
+          console.log(
+            `OpenStreetMap (${qObj.name} @ ${endpoint}) : ${elements.length} objets bruts récupérés.`
+          );
+          break;
+        }
+      } catch (err) {
+        console.warn(
+          `OpenStreetMap (${qObj.name} @ ${endpoint}) : ${err.message}`
         );
-        break;
       }
-    } catch (err) {
-      console.warn(`OpenStreetMap (${endpoint}) : ${err.message}`);
     }
+    if (elements.length > 0) break;
   }
 
   for (const el of elements) {
@@ -2324,7 +2377,9 @@ out center tags;
   }
 
   console.log(
-    `OpenStreetMap (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
+    `OpenStreetMap (${deptCode}) : ${byImplantationInsee.size} communes alimentées (80415=${
+      (byImplantationInsee.get("80415") || []).length
+    }).`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
