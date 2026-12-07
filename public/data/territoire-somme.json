@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T23:27:54.254Z",
+  "updatedAt": "2026-12-07T23:29:35.100Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -15,6 +15,11 @@
       "name": "sante",
       "statut": "ok",
       "count": 621
+    },
+    {
+      "name": "decheteries",
+      "statut": "ok",
+      "count": 0
     }
   ],
   "communes": [
