@@ -160,10 +160,32 @@ function normalizeSearch(str: string): string {
 function normalizeCategoryKey(cat: string): string {
   const norm = normalizeSearch(cat);
   if (!norm) return "";
+  if (norm === "all") return "all";
   if (norm.includes("decheter") || norm.includes("recycl")) {
     return "decheterie";
   }
+  if (norm.includes("sante") || norm.includes("urgence")) {
+    return "sante";
+  }
+  if (norm.includes("gendarmerie") || norm.includes("police")) {
+    return "gendarmerie";
+  }
+  if (norm.includes("tourisme")) {
+    return "tourisme";
+  }
+  if (norm.includes("mairie")) {
+    return "mairie";
+  }
   return norm.replace(/s\b/g, "");
+}
+
+function serviceMatchesCategory(serviceCategorie: string, filterCategory: string): boolean {
+  if (!filterCategory || filterCategory === "ALL") return true;
+  const srvKey = normalizeCategoryKey(serviceCategorie);
+  const filterKey = normalizeCategoryKey(filterCategory);
+  if (!srvKey || !filterKey) return false;
+  if (srvKey === filterKey) return true;
+  return srvKey.startsWith(filterKey) || filterKey.startsWith(srvKey);
 }
 
 function getServiceCanonicalKey(srv: ServiceItem, fallbackIndex = 0): string {
@@ -495,10 +517,8 @@ export default function TerritoireSommePage() {
   }, [data, communeQuery]);
 
   const matchesServiceFilters = (srv: ServiceItem) => {
-    if (selectedCategory !== "ALL") {
-      if (normalizeCategoryKey(srv.categorie) !== normalizeCategoryKey(selectedCategory)) {
-        return false;
-      }
+    if (!serviceMatchesCategory(srv.categorie, selectedCategory)) {
+      return false;
     }
     if (serviceQuery.trim().length > 0) {
       const haystack = normalizeSearch(
@@ -591,7 +611,7 @@ export default function TerritoireSommePage() {
           const srv = otherCommune.services[i];
           const key = getServiceCanonicalKey(srv, i);
           if (intercoKeys.has(key)) continue;
-          if (srv.communeStrict || normalizeCategoryKey(srv.categorie) === "mairie & demarche") {
+          if (srv.communeStrict || normalizeCategoryKey(srv.categorie) === "mairie") {
             continue;
           }
           if (!matchesServiceFilters(srv)) continue;
@@ -905,8 +925,7 @@ export default function TerritoireSommePage() {
 
                   <div className="flex flex-wrap gap-1.5">
                     {QUICK_CATEGORIES.map((cat) => {
-                      const active =
-                        normalizeCategoryKey(selectedCategory) === normalizeCategoryKey(cat.id);
+                      const active = selectedCategory === cat.id;
                       return (
                         <button
                           key={cat.id}
