@@ -1805,9 +1805,12 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   const queries = [
     "maison de sante",
     "maison medicale",
+    "maison pluriprofessionnelle",
     "pole de sante",
     "centre de sante",
+    "centre medical",
     "sisa",
+    "msp",
     "cabinet medical",
     "pharmacie",
     "infirmier",
@@ -1816,6 +1819,7 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   ];
 
   const seenSiret = new Set();
+  let consecutive429 = 0;
 
   const ingestSirenePage = (results = []) => {
     for (const ent of results) {
@@ -1923,7 +1927,15 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   };
 
   for (const q of queries) {
-    for (let page = 1; page <= 12; page++) {
+    if (consecutive429 >= 4) {
+      console.warn(
+        "Recherche Entreprises : trop d'erreurs HTTP 429 consécutives, pause de 6s avant suite..."
+      );
+      await sleep(6000);
+      consecutive429 = 0;
+    }
+
+    for (let page = 1; page <= 8; page++) {
       try {
         const url = `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(
           q
@@ -1935,25 +1947,41 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
         });
         const json = await res.json();
         const results = json.results || [];
+        consecutive429 = 0;
         if (results.length === 0) break;
         ok = true;
         ingestSirenePage(results);
         if (results.length < 25) break;
-        await sleep(160);
+        await sleep(450);
       } catch (err) {
-        console.warn(`Recherche Entreprises (${q}) : ${err.message}`);
+        if (String(err.message).includes("429")) {
+          consecutive429 += 1;
+          await sleep(2500);
+        } else {
+          console.warn(`Recherche Entreprises (${q}) : ${err.message}`);
+        }
         break;
       }
     }
   }
 
-  const communesSansSante = communesBase.filter(
-    (c) => !(byImplantationInsee.get(c.code) || []).length
+  const maxCommuneLookups = Number(
+    process.env.MAX_SIRENE_COMMUNE_LOOKUPS || 60
   );
+  const communesSansSante = communesBase
+    .filter((c) => !(byImplantationInsee.get(c.code) || []).length)
+    .slice(0, maxCommuneLookups);
   const healthNafParam =
     "47.73Z,86.10Z,86.21Z,86.22C,86.23Z,86.90A,86.90B,86.90E,86.90F";
 
   for (let idx = 0; idx < communesSansSante.length; idx++) {
+    if (consecutive429 >= 5) {
+      console.warn(
+        "Recherche Entreprises Commune : limite HTTP 429 atteinte, arrêt du complément par commune."
+      );
+      break;
+    }
+
     const comm = communesSansSante[idx];
     try {
       const url = `https://recherche-entreprises.api.gouv.fr/search?code_commune=${encodeURIComponent(
@@ -1968,17 +1996,19 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
       });
       const json = await res.json();
       const results = json.results || [];
+      consecutive429 = 0;
       if (results.length > 0) {
         ok = true;
         ingestSirenePage(results);
       }
-    } catch {
-      // Poursuit sur les autres communes sans interrompre la génération
+    } catch (err) {
+      if (String(err.message).includes("429")) {
+        consecutive429 += 1;
+        await sleep(2000);
+      }
     }
 
-    if (idx % 5 === 4) {
-      await sleep(1000);
-    }
+    await sleep(500);
   }
 
   console.log(
