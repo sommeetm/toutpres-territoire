@@ -2,6 +2,7 @@ import path from "node:path";
 import { cleanText, slugify } from "./lib/formatters.mjs";
 import { fetchTerritoireBase, writeJsonAtomic } from "./lib/io.mjs";
 import { collectMairies } from "./collectors/mairies.mjs";
+import { collectSante } from "./collectors/sante.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
@@ -19,6 +20,49 @@ function getOutputPath(deptCode) {
   );
 }
 
+function buildFallbackMairie(c) {
+  return {
+    id: `mairie-principale-${c.code}`,
+    idService: `mairie-principale-${c.code}`,
+    categorie: "Mairie & démarches",
+    categorieAffichage: "Mairie & démarches",
+    type: "mairie_principale",
+    nom: `Mairie - ${c.nom}`,
+    commune: c.nom,
+    codeInsee: c.code,
+    codePostal: c.codePostal || null,
+    adresse: `${c.codePostal || ""} ${c.nom}`.trim(),
+    implantationCommuneInsee: c.code,
+    implantationCommuneNom: c.nom,
+    communeStrict: true,
+    gestionnaire: `Commune de ${c.nom}`,
+    telephone: null,
+    email: null,
+    siteWeb: null,
+    latitude: c.lat,
+    longitude: c.lon,
+    siret: null,
+    osmId: null,
+    statutVerification: "confirme",
+    rattachement: "confirme",
+    motifRattachement:
+      "Commune officielle référencée dans l'API Géo",
+    source: {
+      type: "api_geo",
+      url: "https://geo.api.gouv.fr/",
+    },
+    sources: [
+      {
+        type: "api_geo",
+        url: "https://geo.api.gouv.fr/",
+        dateCollecte: COLLECT_DATE,
+      },
+    ],
+    dateCollecte: COLLECT_DATE,
+    preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
+  };
+}
+
 async function main() {
   const deptCode = cleanText(DEFAULT_DEPT_CODE);
   const outputPath = getOutputPath(deptCode);
@@ -27,56 +71,21 @@ async function main() {
   const { deptInfo, communesBase, epcisCatalog } =
     await fetchTerritoireBase(deptCode);
 
-  const mairiesByInsee = await collectMairies(deptCode, communesBase);
+  const [mairiesByInsee, santeByInsee] = await Promise.all([
+    collectMairies(deptCode, communesBase),
+    collectSante(deptCode, communesBase),
+  ]);
+
+  let totalServices = 0;
 
   const communes = communesBase
     .map((c) => {
       const mairies = mairiesByInsee.get(c.code) || [];
-      const services =
-        mairies.length > 0
-          ? mairies
-          : [
-              {
-                id: `mairie-principale-${c.code}`,
-                idService: `mairie-principale-${c.code}`,
-                categorie: "Mairie & démarches",
-                categorieAffichage: "Mairie & démarches",
-                type: "mairie_principale",
-                nom: `Mairie - ${c.nom}`,
-                commune: c.nom,
-                codeInsee: c.code,
-                codePostal: c.codePostal || null,
-                adresse: `${c.codePostal} ${c.nom}`,
-                implantationCommuneInsee: c.code,
-                implantationCommuneNom: c.nom,
-                communeStrict: true,
-                gestionnaire: `Commune de ${c.nom}`,
-                telephone: null,
-                email: null,
-                siteWeb: null,
-                latitude: c.lat,
-                longitude: c.lon,
-                siret: null,
-                osmId: null,
-                statutVerification: "confirme",
-                rattachement: "confirme",
-                motifRattachement:
-                  "Commune officielle référencée dans l'API Géo",
-                source: {
-                  type: "api_geo",
-                  url: "https://geo.api.gouv.fr/",
-                },
-                sources: [
-                  {
-                    type: "api_geo",
-                    url: "https://geo.api.gouv.fr/",
-                    dateCollecte: COLLECT_DATE,
-                  },
-                ],
-                dateCollecte: COLLECT_DATE,
-                preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
-              },
-            ];
+      const baseMairies = mairies.length > 0 ? mairies : [buildFallbackMairie(c)];
+      const santeItems = santeByInsee.get(c.code) || [];
+      const services = [...baseMairies, ...santeItems];
+
+      totalServices += services.length;
 
       return {
         id: `${slugify(c.nom)}-${c.code}`,
@@ -117,7 +126,7 @@ async function main() {
 
   await writeJsonAtomic(outputPath, payload);
   console.log(
-    `Fichier généré (${outputPath}) : ${communes.length} communes enregistrées.`
+    `Fichier généré (${outputPath}) : ${communes.length} communes, ${totalServices} services enregistrés.`
   );
 }
 
