@@ -759,7 +759,12 @@ async function fetchWithRetry(
       console.warn(
         `${label} : tentative ${attempt}/${retries} échouée (${err.message})`
       );
-      if (attempt < retries) await sleep(1200 * attempt);
+      if (attempt < retries) {
+        const waitMs = String(err.message).includes("429")
+          ? 4000 * attempt
+          : 1200 * attempt;
+        await sleep(waitMs);
+      }
     }
   }
   throw lastError;
@@ -1927,21 +1932,21 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   };
 
   for (const q of queries) {
-    if (consecutive429 >= 4) {
+    if (consecutive429 >= 3) {
       console.warn(
-        "Recherche Entreprises : trop d'erreurs HTTP 429 consécutives, pause de 6s avant suite..."
+        "Recherche Entreprises : quota HTTP 429 atteint, pause de 8s..."
       );
-      await sleep(6000);
+      await sleep(8000);
       consecutive429 = 0;
     }
 
-    for (let page = 1; page <= 8; page++) {
+    for (let page = 1; page <= 6; page++) {
       try {
         const url = `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(
           q
         )}&departement=${encodeURIComponent(deptCode)}&per_page=25&page=${page}`;
         const res = await fetchWithRetry(url, {
-          retries: 2,
+          retries: 1,
           timeoutMs: 12000,
           label: `Recherche Entreprises Santé (${q}, p=${page})`,
         });
@@ -1952,11 +1957,11 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
         ok = true;
         ingestSirenePage(results);
         if (results.length < 25) break;
-        await sleep(450);
+        await sleep(600);
       } catch (err) {
         if (String(err.message).includes("429")) {
           consecutive429 += 1;
-          await sleep(2500);
+          await sleep(4500);
         } else {
           console.warn(`Recherche Entreprises (${q}) : ${err.message}`);
         }
@@ -1966,7 +1971,7 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   }
 
   const maxCommuneLookups = Number(
-    process.env.MAX_SIRENE_COMMUNE_LOOKUPS || 60
+    process.env.MAX_SIRENE_COMMUNE_LOOKUPS || 40
   );
   const communesSansSante = communesBase
     .filter((c) => !(byImplantationInsee.get(c.code) || []).length)
@@ -1975,7 +1980,7 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
     "47.73Z,86.10Z,86.21Z,86.22C,86.23Z,86.90A,86.90B,86.90E,86.90F";
 
   for (let idx = 0; idx < communesSansSante.length; idx++) {
-    if (consecutive429 >= 5) {
+    if (consecutive429 >= 3) {
       console.warn(
         "Recherche Entreprises Commune : limite HTTP 429 atteinte, arrêt du complément par commune."
       );
@@ -2004,11 +2009,11 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
     } catch (err) {
       if (String(err.message).includes("429")) {
         consecutive429 += 1;
-        await sleep(2000);
+        await sleep(4500);
       }
     }
 
-    await sleep(500);
+    await sleep(700);
   }
 
   console.log(
@@ -2117,37 +2122,52 @@ function classifyOsmTags(tags = {}) {
   return null;
 }
 
+function buildOverpassUnion(filterBlock, scopeExpr) {
+  const filters = filterBlock
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const lines = [];
+  for (const f of filters) {
+    const cleanFilter = f.replace(/^nwr/, "").replace(/;$/, "");
+    lines.push(`  node${cleanFilter}${scopeExpr};`);
+    lines.push(`  way${cleanFilter}${scopeExpr};`);
+    lines.push(`  relation${cleanFilter}${scopeExpr};`);
+  }
+  return lines.join("\n");
+}
+
 async function fetchOsmServices(deptCode, communesBase, epcisCatalog) {
   const byImplantationInsee = new Map();
   const intercommunauxByEpci = new Map();
   let ok = false;
 
-  const selectors = `
-  nwr["amenity"="townhall"];
-  nwr["amenity"="post_office"];
-  nwr["post_office"];
-  nwr["amenity"="library"];
-  nwr["amenity"="recycling"]["recycling_type"="centre"];
-  nwr["amenity"="waste_disposal"];
-  nwr["amenity"="police"];
-  nwr["amenity"~"^(doctors|clinic|hospital|pharmacy|dentist|nursing_home)$"];
-  nwr["healthcare"~"^(centre|doctor|pharmacy|clinic|hospital|dentist|physiotherapist|nurse|midwife|psychotherapist|podiatrist|speech_therapist|laboratory)$"];
-  nwr["tourism"="information"]["information"="office"];
+  const filterBlock = `
+  ["amenity"="townhall"];
+  ["amenity"="post_office"];
+  ["post_office"];
+  ["amenity"="library"];
+  ["amenity"="recycling"]["recycling_type"="centre"];
+  ["amenity"="waste_disposal"];
+  ["amenity"="police"];
+  ["amenity"~"^(doctors|clinic|hospital|pharmacy|dentist|nursing_home)$"];
+  ["healthcare"~"^(centre|doctor|pharmacy|clinic|hospital|dentist|physiotherapist|nurse|midwife|psychotherapist|podiatrist|speech_therapist|laboratory)$"];
+  ["tourism"="information"]["information"="office"];
   `.trim();
 
   const areaQuery = `
-[out:json][timeout:35];
+[out:json][timeout:60];
 area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
 (
-${selectors.replace(/^/gm, "  (area.dept)")}
+${buildOverpassUnion(filterBlock, "(area.dept)")}
 );
 out center tags;
   `.trim();
 
   const bboxQuery = `
-[out:json][timeout:35];
+[out:json][timeout:60];
 (
-${selectors.replace(/^/gm, "  (49.6,1.35,50.35,3.2)")}
+${buildOverpassUnion(filterBlock, "(49.6,1.35,50.35,3.2)")}
 );
 out center tags;
   `.trim();
@@ -2158,9 +2178,9 @@ out center tags;
   ];
 
   const endpoints = [
-    "https://overpass.private.coffee/api/interpreter",
     "https://overpass-api.de/api/interpreter",
     "https://lz4.overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
   ];
 
   let elements = [];
@@ -2170,12 +2190,12 @@ out center tags;
         const res = await fetch(endpoint, {
           method: "POST",
           headers: {
-            Accept: "*/*",
+            Accept: "application/json",
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
             "User-Agent": "ToutPresTerritoire/0.1",
           },
           body: `data=${encodeURIComponent(qObj.query)}`,
-          signal: AbortSignal.timeout(40000),
+          signal: AbortSignal.timeout(45000),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
