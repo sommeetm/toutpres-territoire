@@ -8,7 +8,7 @@ import {
   normalizeKeyPart,
   slugify,
 } from "../lib/formatters.mjs";
-import { fetchWithRetry, sleep } from "../lib/io.mjs";
+import { fetchWithRetry, readCache, sleep, writeCache } from "../lib/io.mjs";
 import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
@@ -123,6 +123,234 @@ function resolveCommuneFromTags(tags, lat, lon, communesBase, communesByCode) {
     if (match) return match;
   }
   return findNearestCommune(lat, lon, communesBase, 8);
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#039;|&apos;/gi, "'")
+    .replace(/&eacute;/gi, "é")
+    .replace(/&egrave;/gi, "è")
+    .replace(/&ecirc;/gi, "ê")
+    .replace(/&agrave;/gi, "à")
+    .replace(/&acirc;/gi, "â")
+    .replace(/&ocirc;/gi, "ô")
+    .replace(/&ucirc;/gi, "û")
+    .replace(/&ugrave;/gi, "ù")
+    .replace(/&ccedil;/gi, "ç")
+    .replace(/&Eacute;/gi, "É")
+    .replace(/&Egrave;/gi, "È")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+
+function htmlToLines(html) {
+  const withoutScripts = String(html || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ");
+
+  const withBreaks = withoutScripts
+    .replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/td|\/th|\/section|\/article)\b[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ");
+
+  return decodeHtmlEntities(withBreaks)
+    .split("\n")
+    .map((line) => cleanText(line))
+    .filter(Boolean);
+}
+
+async function fetchHtmlCached(url, cacheNamespace, cacheKey) {
+  const cached = await readCache(cacheNamespace, cacheKey, {
+    maxAgeMs: 7 * 24 * 3600 * 1000,
+  });
+  if (typeof cached === "string") {
+    return cached;
+  }
+
+  const res = await fetch(url, {
+    headers: {
+      Accept: "text/html,application/xhtml+xml",
+      "User-Agent": "ToutPresTerritoire/0.2",
+    },
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+  const html = await res.text();
+  await writeCache(cacheNamespace, cacheKey, html);
+  return html;
+}
+
+function discoverOfficialMairieUrls(baseUrl, html) {
+  const urls = new Set();
+  const base = new URL(baseUrl);
+  const hrefRegex = /href\s*=\s*["']([^"'#]+)["']/gi;
+  let match;
+
+  while ((match = hrefRegex.exec(html)) !== null) {
+    const rawHref = cleanText(match[1]);
+    if (!rawHref) continue;
+    try {
+      const resolved = new URL(rawHref, base);
+      if (resolved.hostname !== base.hostname) continue;
+      const pathNorm = normalizeKeyPart(decodeURIComponent(resolved.pathname));
+      if (
+        /\b(mairies|mairie\s+annexe|mairie\s+de\s+secteur|mairie\s+de\s+quartier|mairies\s+d|mairies\s+de)\b/.test(
+          pathNorm
+        )
+      ) {
+        urls.add(resolved.toString());
+      }
+    } catch {
+      // ignorer les liens invalides
+    }
+  }
+
+  return Array.from(urls).slice(0, 6);
+}
+
+function extractSecondaryMairiesFromLines(lines, commune, pageUrl) {
+  const results = [];
+  const addressPattern =
+    /\b(\d{1,4}(?:\s*(?:bis|ter))?\s+(?:rue|avenue|av\.?|boulevard|bd\.?|place|pl\.?|chaussee|chaussée|chemin|allée|allee|impasse|cours|quai|route|square|mail)\b[^,\n]{2,80})/i;
+  const phonePattern = /\b(0[1-9](?:[\s.-]?\d{2}){4})\b/;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineNorm = normalizeKeyPart(line);
+    if (!lineNorm || line.length > 90) continue;
+    if (isExcludedLabelOrTag(lineNorm)) continue;
+    if (!hasSecondaryMarker(lineNorm)) continue;
+
+    // Éviter les phrases longues ou liens génériques
+    if (lineNorm.split(" ").length > 8) continue;
+
+    const windowLines = lines.slice(i + 1, i + 8);
+    let foundAdresse = null;
+    let foundPhone = null;
+
+    for (const nextLine of windowLines) {
+      const nextNorm = normalizeKeyPart(nextLine);
+      if (nextLine.length <= 90 && hasSecondaryMarker(nextNorm)) {
+        break;
+      }
+
+      if (!foundAdresse) {
+        const addrMatch = nextLine.match(addressPattern);
+        if (addrMatch) {
+          const cpMatch = nextLine.match(/\b(\d{5})\b/);
+          const cp = cpMatch ? cpMatch[1] : commune.codePostal;
+          foundAdresse = cleanText(`${addrMatch[1]} ${cp} ${commune.nom}`);
+        }
+      }
+
+      if (!foundPhone) {
+        const phoneMatch = nextLine.match(phonePattern);
+        if (phoneMatch) {
+          foundPhone = formatPhoneFr(phoneMatch[1]) || null;
+        }
+      }
+    }
+
+    if (!foundAdresse) continue;
+
+    const nom = cleanText(line.replace(/[:\-–]+$/, ""));
+    results.push({
+      id: `officiel-${commune.code}-${slugify(nom)}`,
+      idService: `officiel-${commune.code}-${slugify(nom)}`,
+      categorie: "Mairie & démarches",
+      categorieAffichage: "Mairie & démarches",
+      type: "mairie_annexe",
+      nom,
+      commune: commune.nom,
+      codeInsee: commune.code,
+      codePostal: commune.codePostal || null,
+      adresse: foundAdresse,
+      implantationCommuneInsee: commune.code,
+      implantationCommuneNom: commune.nom,
+      communeStrict: true,
+      gestionnaire: `Commune de ${commune.nom}`,
+      telephone: foundPhone,
+      email: null,
+      siteWeb: pageUrl,
+      latitude: commune.lat,
+      longitude: commune.lon,
+      siret: null,
+      osmId: null,
+      statutVerification: "confirme",
+      rattachement: "confirme",
+      motifRattachement:
+        "Mairie annexe / de secteur extraite du site officiel de la commune",
+      source: {
+        type: "site_officiel",
+        url: pageUrl,
+      },
+      sources: [
+        {
+          type: "site_officiel",
+          url: pageUrl,
+          dateCollecte: COLLECT_DATE,
+        },
+      ],
+      dateCollecte: COLLECT_DATE,
+      preuves: [
+        `Source : Site officiel (${pageUrl})`,
+        `Code INSEE : ${commune.code}`,
+      ],
+    });
+  }
+
+  return results;
+}
+
+async function fetchOfficialWebsiteSecondaryMairies(
+  servicePublicItems,
+  communesByCode
+) {
+  const candidates = [];
+
+  for (const mainItem of servicePublicItems) {
+    if (mainItem.type !== "mairie_principale" || !mainItem.siteWeb) continue;
+    const commune = communesByCode.get(mainItem.codeInsee);
+    if (!commune || (commune.population || 0) < 15000) continue;
+
+    try {
+      const homeHtml = await fetchHtmlCached(
+        mainItem.siteWeb,
+        "official-site-home",
+        `home:${commune.code}:${mainItem.siteWeb}`
+      );
+      const subUrls = discoverOfficialMairieUrls(mainItem.siteWeb, homeHtml);
+
+      for (const pageUrl of subUrls) {
+        try {
+          const pageHtml = await fetchHtmlCached(
+            pageUrl,
+            "official-site-mairies",
+            `page:${commune.code}:${pageUrl}`
+          );
+          const lines = htmlToLines(pageHtml);
+          const extracted = extractSecondaryMairiesFromLines(
+            lines,
+            commune,
+            pageUrl
+          );
+          candidates.push(...extracted);
+          await sleep(150);
+        } catch {
+          // ignorer une sous-page inaccessible
+        }
+      }
+    } catch {
+      // ignorer si le site officiel est temporairement inaccessible
+    }
+  }
+
+  return candidates;
 }
 
 async function fetchServicePublicMairies(deptCode, communesByCode) {
@@ -560,7 +788,17 @@ export async function collectMairies(deptCode, communesBase) {
     fetchOverpassCandidatesDept(deptCode, communesBase, communesByCode),
   ]);
 
-  const allRaw = [...servicePublicItems, ...overpassItems, ...sireneItems];
+  const officialSiteItems = await fetchOfficialWebsiteSecondaryMairies(
+    servicePublicItems,
+    communesByCode
+  );
+
+  const allRaw = [
+    ...servicePublicItems,
+    ...officialSiteItems,
+    ...overpassItems,
+    ...sireneItems,
+  ];
 
   for (const rawItem of allRaw) {
     let normalizedItem = { ...rawItem };
@@ -618,7 +856,7 @@ export async function collectMairies(deptCode, communesBase) {
   }
 
   console.log(
-    `[Mairies] ${totalPublished} fiches publiées (${totalAnnexes} annexes/secteurs) sur ${byInsee.size} communes (OSM: ${overpassItems.length}, SIRENE: ${sireneItems.length}).`
+    `[Mairies] ${totalPublished} fiches publiées (${totalAnnexes} annexes/secteurs) sur ${byInsee.size} communes (Site officiel: ${officialSiteItems.length}, OSM: ${overpassItems.length}, SIRENE: ${sireneItems.length}).`
   );
   return byInsee;
 }
