@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T07:52:29.818Z",
+  "updatedAt": "2026-12-07T08:58:37.759Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -10011,9 +10011,13 @@
           "preuves": [
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Bernaville (80086)",
+            "Code NAF : 66.19A",
+            "SIRET : 75271357800017",
             "Code NAF : 86.22C",
             "SIRET : 32806907500047"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "sante-urgence-80086-maison-medicale"
         },
         {
@@ -12958,6 +12962,25 @@
         },
         {
           "categorie": "Santé & urgences",
+          "nom": "SCM DE LA MAISON DE SANTE DE BRAY SUR SOMME",
+          "adresse": "RUE DES PETITS PAS 80340 BRAY-SUR-SOMME",
+          "implantationCommuneInsee": "80136",
+          "implantationCommuneNom": "Bray-sur-Somme",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Bray-sur-Somme (80136)",
+            "Code NAF : 66.19A",
+            "SIRET : 87898659500014"
+          ],
+          "idService": "sante-urgence-80136-maison-sante"
+        },
+        {
+          "categorie": "Santé & urgences",
           "nom": "SISA DES PETITS PAS",
           "adresse": "RUE DES PETITS PAS 80340 BRAY-SUR-SOMME",
           "implantationCommuneInsee": "80136",
@@ -15331,6 +15354,25 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80177-agence-postale-communale"
+        },
+        {
+          "categorie": "Santé & urgences",
+          "nom": "MAISON DE SANTE DE CARTIGNY",
+          "adresse": "12 CHAUSSEE DE BINARD 80200 CARTIGNY",
+          "implantationCommuneInsee": "80177",
+          "implantationCommuneNom": "Cartigny",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Cartigny (80177)",
+            "Code NAF : 66.19A",
+            "SIRET : 82191461100016"
+          ],
+          "idService": "sante-urgence-80177-maison-sante"
         }
       ]
     },
@@ -20651,6 +20693,25 @@
         },
         {
           "categorie": "Santé & urgences",
+          "nom": "MAISON DE SANTE DE DREUIL",
+          "adresse": "1 AVENUE JULES FERRY 80470 DREUIL-LES-AMIENS",
+          "implantationCommuneInsee": "80256",
+          "implantationCommuneNom": "Dreuil-lès-Amiens",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Dreuil-lès-Amiens (80256)",
+            "Code NAF : 66.19A",
+            "SIRET : 94884264600010"
+          ],
+          "idService": "sante-urgence-80256-maison-sante-dreuil"
+        },
+        {
+          "categorie": "Santé & urgences",
           "nom": "PHARMACIE PAVAUT",
           "adresse": "2 RUE JULES FERRY 80470 DREUIL-LES-AMIENS",
           "implantationCommuneInsee": "80256",
@@ -21632,6 +21693,25 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80271-bureau-poste"
+        },
+        {
+          "categorie": "Santé & urgences",
+          "nom": "MAISON DE SANTE D'EPEHY",
+          "adresse": "5 VAL DES MOULINS 80740 EPEHY",
+          "implantationCommuneInsee": "80271",
+          "implantationCommuneNom": "Épehy",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Épehy (80271)",
+            "Code NAF : 66.19A",
+            "SIRET : 80243149400011"
+          ],
+          "idService": "sante-urgence-80271-maison-sante"
         },
         {
           "categorie": "Santé & urgences",
@@ -24166,6 +24246,25 @@
         },
         {
           "categorie": "Santé & urgences",
+          "nom": "SCM MAISON MEDICALE DE FLESSELLES",
+          "adresse": "619 RUE ST VAST 80260 FLESSELLES",
+          "implantationCommuneInsee": "80316",
+          "implantationCommuneNom": "Flesselles",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Flesselles (80316)",
+            "Code NAF : 66.19A",
+            "SIRET : 50008188000014"
+          ],
+          "idService": "sante-urgence-80316-maison-medicale"
+        },
+        {
+          "categorie": "Santé & urgences",
           "nom": "HELENE BARDAINNE (FAMECHON) (HELENE FAMECHON BARDAINNE)",
           "adresse": "MAISON MEDICALE 619 RUE DE SAINT VAAST 80260 FLESSELLES",
           "implantationCommuneInsee": "80316",
@@ -24536,6 +24635,25 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80318-bureau-poste"
+        },
+        {
+          "categorie": "Santé & urgences",
+          "nom": "SOC GESTION MAISON MEDICALE FLIXECOURT",
+          "adresse": "CHE CHEMIN DE LA CATICHE 80420 FLIXECOURT",
+          "implantationCommuneInsee": "80318",
+          "implantationCommuneNom": "Flixecourt",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Flixecourt (80318)",
+            "Code NAF : 66.19A",
+            "SIRET : 44394619900017"
+          ],
+          "idService": "sante-urgence-80318-soc-gestion-maison-medicale"
         },
         {
           "categorie": "Santé & urgences",
@@ -38943,6 +39061,25 @@
         },
         {
           "categorie": "Santé & urgences",
+          "nom": "MAISON MEDICALE DU SAINT LANDON",
+          "adresse": "4 RUE DES DRAGONESSES 80540 MOLLIENS-DREUIL",
+          "implantationCommuneInsee": "80554",
+          "implantationCommuneNom": "Molliens-Dreuil",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Molliens-Dreuil (80554)",
+            "Code NAF : 66.19A",
+            "SIRET : 80222029300012"
+          ],
+          "idService": "sante-urgence-80554-maison-medicale-saint-landon"
+        },
+        {
+          "categorie": "Santé & urgences",
           "nom": "NATHALIE BAUDRY",
           "adresse": "MAISON MEDICALE DU SAINT LANDON 4 RUE DES DRAGONESSES 80540 MOLLIENS-DREUIL",
           "implantationCommuneInsee": "80554",
@@ -43908,6 +44045,25 @@
         },
         {
           "categorie": "Santé & urgences",
+          "nom": "MAISON MEDICALE DE PICQUIGNY",
+          "adresse": "49 PL DU GENERAL DE GAULLE 80310 PICQUIGNY",
+          "implantationCommuneInsee": "80622",
+          "implantationCommuneNom": "Picquigny",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Picquigny (80622)",
+            "Code NAF : 66.19A",
+            "SIRET : 30052123400025"
+          ],
+          "idService": "sante-urgence-80622-maison-medicale"
+        },
+        {
+          "categorie": "Santé & urgences",
           "nom": "PHARMACIE DEMOULIN-LEROI",
           "adresse": "167 RUE DE LA CHAUSSEE TIRANCOURT 80310 PICQUIGNY",
           "implantationCommuneInsee": "80622",
@@ -48275,6 +48431,28 @@
         },
         {
           "categorie": "Santé & urgences",
+          "nom": "SCM DE LA MAISON DE SANTE DU GRAND ROYE",
+          "adresse": "2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
+          "implantationCommuneInsee": "80685",
+          "implantationCommuneNom": "Roye",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Roye (80685)",
+            "Code NAF : 66.19A",
+            "SIRET : 82934757400024",
+            "SIRET : 82934757400016"
+          ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "sante-urgence-80685-maison-sante-grand"
+        },
+        {
+          "categorie": "Santé & urgences",
           "nom": "THIERRY GARCIA",
           "adresse": "MAISON DE SANTE PLURIDISCIPLINAIRE 2 RUE DOCTEUR ALEXANDRE REMOND 80700 ROYE",
           "implantationCommuneInsee": "80685",
@@ -48537,6 +48715,25 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80686-agence-postale-communale"
+        },
+        {
+          "categorie": "Santé & urgences",
+          "nom": "SCM DE LA MAISON DE SANTE DE RUBEMPRE",
+          "adresse": "15 RUE NOTRE-DAME 80260 RUBEMPRE",
+          "implantationCommuneInsee": "80686",
+          "implantationCommuneNom": "Rubempré",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Rubempré (80686)",
+            "Code NAF : 66.19A",
+            "SIRET : 80837018300010"
+          ],
+          "idService": "sante-urgence-80686-maison-sante"
         },
         {
           "categorie": "Santé & urgences",
@@ -48868,6 +49065,44 @@
             "Gestionnaire : PRIVE"
           ],
           "idService": "decheterie-80688-rue"
+        },
+        {
+          "categorie": "Santé & urgences",
+          "nom": "MAISON MEDICALE DES CAUDRON",
+          "adresse": "33 AVENUE DES FRERES CAUDRON 80120 RUE",
+          "implantationCommuneInsee": "80688",
+          "implantationCommuneNom": "Rue",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Rue (80688)",
+            "Code NAF : 66.19A",
+            "SIRET : 85409889400017"
+          ],
+          "idService": "sante-urgence-80688-maison-medicale-caudron"
+        },
+        {
+          "categorie": "Santé & urgences",
+          "nom": "SCM RUENNE MAISON MEDICALE DE LA MAYE",
+          "adresse": "6 PLACE DU GENERAL DE GAULLE 80120 RUE",
+          "implantationCommuneInsee": "80688",
+          "implantationCommuneNom": "Rue",
+          "telephone": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Commune d'implantation : Rue (80688)",
+            "Code NAF : 66.19A",
+            "SIRET : 51939484500019"
+          ],
+          "idService": "sante-urgence-80688-nne-maison-medicale-maye"
         },
         {
           "categorie": "Santé & urgences",
@@ -58052,7 +58287,7 @@
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie Sailly-saillisel (CC de la Haute Somme (Combles - Péronne - Roisel))",
-          "adresse": "80360 Sailly-Saillisel",
+          "adresse": "Rue du Meunier 80360 Sailly-Saillisel",
           "implantationCommuneInsee": "80695",
           "implantationCommuneNom": "Sailly-Saillisel",
           "telephone": "03 22 84 27 51",
@@ -58066,7 +58301,8 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "EPCI : CC de la Haute Somme (Combles - Péronne - Roisel) (200037059)",
             "Implantation : Sailly-Saillisel (80695)",
-            "Gestionnaire : REGIE"
+            "Gestionnaire : REGIE",
+            "Adresse déchèterie précisée via BAN"
           ],
           "idService": "decheterie-80695-sailly-saillisel"
         },
