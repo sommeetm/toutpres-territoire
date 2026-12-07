@@ -8,6 +8,7 @@ import {
 } from "./lib/runner.mjs";
 import { collectMairies } from "./collectors/mairies.mjs";
 import { collectSante } from "./collectors/sante.mjs";
+import { collectDecheteries } from "./collectors/decheteries.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
@@ -16,6 +17,12 @@ const COLLECT_DATE = new Date().toISOString().slice(0, 10);
 const COLLECTORS = [
   { name: "mairies", run: collectMairies, critical: true, timeoutMs: 300_000 },
   { name: "sante", run: collectSante, critical: false, timeoutMs: 600_000 },
+  {
+    name: "decheteries",
+    run: collectDecheteries,
+    critical: false,
+    timeoutMs: 300_000,
+  },
 ];
 
 function getOutputPath(deptCode) {
