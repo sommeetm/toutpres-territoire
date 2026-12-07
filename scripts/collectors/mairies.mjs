@@ -1,4 +1,3 @@
-
 import {
   cleanText,
   extractEmail,
@@ -67,7 +66,7 @@ function hasSecondaryMarker(nomNorm, tags = {}) {
   ) {
     return true;
   }
-  return /\b(mairie\s+annexe|mairie\s+(de\s+)?secteur|mairie\s+(de\s+)?quartier|mairie\s+deleguee)\b/.test(
+  return /\b(mairie\s+annexe|mairie\s+(de\s+)?secteur|mairie\s+(de\s+)?quartier|mairie\s+deleguee|antenne\s+(de\s+)?mairie)\b/.test(
     nomNorm
   );
 }
@@ -80,7 +79,7 @@ function isStrictServicePublicMairie(record) {
   return pivotNorm === "mairie" || /\bmairie\b/.test(nomNorm);
 }
 
-function findNearestCommune(lat, lon, communesBase, maxKm = 6) {
+function findNearestCommune(lat, lon, communesBase, maxKm = 8) {
   if (typeof lat !== "number" || typeof lon !== "number") return null;
   let best = null;
   let bestDist = Infinity;
@@ -107,12 +106,23 @@ function resolveCommuneFromTags(tags, lat, lon, communesBase, communesByCode) {
   if (insee && communesByCode.has(insee)) {
     return communesByCode.get(insee);
   }
+  const postcode = cleanText(tags["addr:postcode"] || "");
+  if (postcode) {
+    const cpMatches = communesBase.filter(
+      (c) => c.codePostal === postcode || (c.codesPostaux || []).includes(postcode)
+    );
+    if (cpMatches.length === 1) return cpMatches[0];
+    if (cpMatches.length > 1) {
+      const nearestByCp = findNearestCommune(lat, lon, cpMatches, 15);
+      if (nearestByCp) return nearestByCp;
+    }
+  }
   const city = normalizeKeyPart(tags["addr:city"] || "");
   if (city) {
     const match = communesBase.find((c) => normalizeKeyPart(c.nom) === city);
     if (match) return match;
   }
-  return findNearestCommune(lat, lon, communesBase, 6);
+  return findNearestCommune(lat, lon, communesBase, 8);
 }
 
 async function fetchServicePublicMairies(deptCode, communesByCode) {
@@ -178,7 +188,7 @@ async function fetchServicePublicMairies(deptCode, communesByCode) {
         idService: secondary
           ? `mairie-annexe-${insee}-${slugify(nom)}`
           : `mairie-principale-${insee}`,
-        categorie: secondary ? "mairie_annexe" : "Mairie & démarches",
+        categorie: "Mairie & démarches",
         categorieAffichage: "Mairie & démarches",
         type: secondary ? "mairie_annexe" : "mairie_principale",
         nom,
@@ -229,15 +239,22 @@ async function fetchServicePublicMairies(deptCode, communesByCode) {
   return items;
 }
 
-async function fetchOverpassCandidatesDept(deptCode, communesBase, communesByCode) {
+async function fetchOverpassCandidatesDept(
+  deptCode,
+  communesBase,
+  communesByCode
+) {
   const query = `
-[out:json][timeout:15];
-area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
+[out:json][timeout:20];
+area["ISO3166-2"="FR-${deptCode}"]["admin_level"="6"]->.dept;
 (
   node["townhall:type"](area.dept);
   way["townhall:type"](area.dept);
+  relation["townhall:type"](area.dept);
   node["amenity"="townhall"](area.dept);
   way["amenity"="townhall"](area.dept);
+  node["name"~"mairie",i](area.dept);
+  way["name"~"mairie",i](area.dept);
 );
 out center tags;
   `.trim();
@@ -251,7 +268,7 @@ out center tags;
     try {
       const res = await fetchWithRetry(endpoint, {
         retries: 1,
-        timeoutMs: 12000,
+        timeoutMs: 15000,
         label: `Overpass (${deptCode})`,
         fetchOptions: {
           method: "POST",
@@ -261,7 +278,7 @@ out center tags;
           body: `data=${encodeURIComponent(query)}`,
         },
         cacheNamespace: "overpass-dept",
-        cacheKey: `dept:${deptCode}:${query}`,
+        cacheKey: `dept-v2:${deptCode}:${query}`,
         cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
       });
       const json = await res.json();
@@ -303,7 +320,7 @@ out center tags;
         candidates.push({
           id: `osm-${commune.code}-${slugify(`${nom}-${osmId}`)}`,
           idService: `osm-${commune.code}-${slugify(`${nom}-${osmId}`)}`,
-          categorie: "mairie_annexe",
+          categorie: "Mairie & démarches",
           categorieAffichage: "Mairie & démarches",
           type: "mairie_annexe",
           nom,
@@ -322,8 +339,10 @@ out center tags;
           siteWeb:
             extractSiteWeb(tags.website || tags["contact:website"] || "") ||
             null,
-          latitude: typeof latRaw === "number" ? Number(latRaw.toFixed(6)) : commune.lat,
-          longitude: typeof lonRaw === "number" ? Number(lonRaw.toFixed(6)) : commune.lon,
+          latitude:
+            typeof latRaw === "number" ? Number(latRaw.toFixed(6)) : commune.lat,
+          longitude:
+            typeof lonRaw === "number" ? Number(lonRaw.toFixed(6)) : commune.lon,
           siret: null,
           osmId,
           statutVerification: "a_verifier",
@@ -370,7 +389,7 @@ async function fetchSireneSecondaryCandidates(deptCode, communesByCode) {
         q
       )}&departement=${encodeURIComponent(
         deptCode
-      )}&activite_principale=84.11Z&per_page=25&page=1`;
+      )}&per_page=25&page=1`;
       const res = await fetchWithRetry(url, {
         retries: 1,
         timeoutMs: 8000,
@@ -418,7 +437,7 @@ async function fetchSireneSecondaryCandidates(deptCode, communesByCode) {
             idService: siret
               ? `siret-${siret}`
               : `sirene-${insee}-${slugify(nom)}`,
-            categorie: "mairie_annexe",
+            categorie: "Mairie & démarches",
             categorieAffichage: "Mairie & démarches",
             type: "mairie_annexe",
             nom,
@@ -441,7 +460,7 @@ async function fetchSireneSecondaryCandidates(deptCode, communesByCode) {
             statutVerification: "a_verifier",
             rattachement: "a_verifier",
             motifRattachement:
-              "Candidat mairie annexe / secteur / quartier repéré via SIRENE (84.11Z)",
+              "Candidat mairie annexe / secteur / quartier repéré via SIRENE",
             source: {
               type: "sirene",
               url: siret
@@ -546,7 +565,6 @@ export async function collectMairies(deptCode, communesBase) {
   for (const rawItem of allRaw) {
     let normalizedItem = { ...rawItem };
 
-    // N'interroger la BAN que sur les candidats secondaires (annexes / secteurs / quartiers)
     if (rawItem.type === "mairie_annexe") {
       const banCheck = await geocodeAndVerifyCommune({
         adresse: rawItem.adresse,
@@ -580,12 +598,14 @@ export async function collectMairies(deptCode, communesBase) {
   }
 
   let totalPublished = 0;
+  let totalAnnexes = 0;
   for (const item of dedupeMap.values()) {
     if (item.statutVerification === "non_confirme") continue;
     const list = byInsee.get(item.codeInsee) || [];
     list.push(item);
     byInsee.set(item.codeInsee, list);
     totalPublished += 1;
+    if (item.type === "mairie_annexe") totalAnnexes += 1;
   }
 
   for (const list of byInsee.values()) {
@@ -598,7 +618,7 @@ export async function collectMairies(deptCode, communesBase) {
   }
 
   console.log(
-    `[Mairies] ${totalPublished} fiches publiées sur ${byInsee.size} communes.`
+    `[Mairies] ${totalPublished} fiches publiées (${totalAnnexes} annexes/secteurs) sur ${byInsee.size} communes (OSM: ${overpassItems.length}, SIRENE: ${sireneItems.length}).`
   );
   return byInsee;
 }
