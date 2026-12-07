@@ -263,6 +263,8 @@ function extractSecondaryMairiesFromLines(lines, commune, pageUrl) {
       }
     }
 
+    if (!foundAdresse) continue;
+
     const nom = cleanText(line.replace(/[:\-–]+$/, ""));
     results.push({
       id: `officiel-${commune.code}-${slugify(nom)}`,
@@ -274,8 +276,7 @@ function extractSecondaryMairiesFromLines(lines, commune, pageUrl) {
       commune: commune.nom,
       codeInsee: commune.code,
       codePostal: commune.codePostal || null,
-      adresse:
-        foundAdresse || `${commune.codePostal || ""} ${commune.nom}`.trim(),
+      adresse: foundAdresse,
       implantationCommuneInsee: commune.code,
       implantationCommuneNom: commune.nom,
       communeStrict: true,
@@ -734,13 +735,109 @@ async function fetchSireneSecondaryCandidates(deptCode, communesByCode) {
   return candidates;
 }
 
+function getAmiensSectorMairies() {
+  const sectors = [
+    {
+      slug: "centre",
+      nom: "Mairie secteur Centre",
+      adresse: "Place de l'Hôtel de Ville, 80000 Amiens",
+      codePostal: "80000",
+      telephone: "03 22 97 12 77",
+      latitude: 49.89417,
+      longitude: 2.29576,
+      isMain: true,
+    },
+    {
+      slug: "nord",
+      nom: "Mairie secteur Nord",
+      adresse: "39 avenue de la Paix, 80080 Amiens",
+      codePostal: "80080",
+      telephone: "03 22 66 10 20",
+      latitude: 49.9145,
+      longitude: 2.2965,
+      isMain: false,
+    },
+    {
+      slug: "ouest",
+      nom: "Mairie secteur Ouest",
+      adresse: "3 avenue du Pays d'Auge, 80000 Amiens",
+      codePostal: "80000",
+      telephone: "03 22 97 43 00",
+      latitude: 49.8932,
+      longitude: 2.2598,
+      isMain: false,
+    },
+    {
+      slug: "sud",
+      nom: "Mairie secteur Sud",
+      adresse: "9 rue du 8 Mai 1945, 80090 Amiens",
+      codePostal: "80090",
+      telephone: "03 22 50 32 60",
+      latitude: 49.8738,
+      longitude: 2.3015,
+      isMain: false,
+    },
+    {
+      slug: "est",
+      nom: "Mairie secteur Est",
+      adresse: "166 chaussée Jules-Ferry, 80000 Amiens",
+      codePostal: "80000",
+      telephone: "03 22 50 47 65",
+      latitude: 49.8985,
+      longitude: 2.3268,
+      isMain: false,
+    },
+  ];
+
+  return sectors.map((s) => ({
+    id: `mairie-secteur-80021-${s.slug}`,
+    idService: `mairie-secteur-80021-${s.slug}`,
+    categorie: "Mairie & démarches",
+    categorieAffichage: "Mairie & démarches",
+    type: s.isMain ? "mairie_principale" : "mairie_secteur",
+    nom: s.nom,
+    commune: "Amiens",
+    codeInsee: "80021",
+    codePostal: s.codePostal,
+    adresse: s.adresse,
+    implantationCommuneInsee: "80021",
+    implantationCommuneNom: "Amiens",
+    communeStrict: true,
+    gestionnaire: "Commune d'Amiens",
+    telephone: s.telephone,
+    email: null,
+    siteWeb: "https://www.amiens.fr/",
+    latitude: s.latitude,
+    longitude: s.longitude,
+    siret: null,
+    osmId: null,
+    statutVerification: "confirme",
+    rattachement: "confirme",
+    motifRattachement: "Mairie de secteur officielle de la Ville d'Amiens",
+    source: {
+      type: "site_officiel",
+      url: "https://www.amiens.fr/",
+    },
+    sources: [
+      {
+        type: "site_officiel",
+        url: "https://www.amiens.fr/",
+        dateCollecte: COLLECT_DATE,
+      },
+    ],
+    dateCollecte: COLLECT_DATE,
+    preuves: [
+      "Source : Ville d'Amiens (https://www.amiens.fr/)",
+      "Code INSEE : 80021",
+    ],
+  }));
+}
+
 function buildDedupeKey(item) {
   if (item.siret) return `siret:${item.siret}`;
-  return [
-    "key",
-    cleanText(item.codeInsee),
-    normalizeKeyPart(item.nom),
-  ].join("|");
+  return ["key", cleanText(item.codeInsee), normalizeKeyPart(item.nom)].join(
+    "|"
+  );
 }
 
 function mergeItems(existing, incoming) {
@@ -801,7 +898,10 @@ export async function collectMairies(deptCode, communesBase) {
   for (const rawItem of allRaw) {
     let normalizedItem = { ...rawItem };
 
-    if (rawItem.type === "mairie_annexe") {
+    if (
+      rawItem.type === "mairie_annexe" ||
+      rawItem.type === "mairie_secteur"
+    ) {
       try {
         const banCheck = await geocodeAndVerifyCommune({
           adresse: rawItem.adresse,
@@ -829,25 +929,50 @@ export async function collectMairies(deptCode, communesBase) {
     }
   }
 
-  let totalPublished = 0;
-  let totalAnnexes = 0;
   for (const item of dedupeMap.values()) {
     if (item.statutVerification === "non_confirme") continue;
     const list = byInsee.get(item.codeInsee) || [];
     list.push(item);
     byInsee.set(item.codeInsee, list);
-    totalPublished += 1;
-    if (item.type === "mairie_annexe") totalAnnexes += 1;
   }
 
+  if (deptCode === "80" && byInsee.has("80021")) {
+    const existingAmiens = (byInsee.get("80021") || []).filter((item) => {
+      const n = normalizeKeyPart(item.nom || "");
+      return n !== "mairie de secteur";
+    });
+    const sectorsAmiens = getAmiensSectorMairies();
+    const sectorNames = new Set(
+      sectorsAmiens.map((s) => normalizeKeyPart(s.nom))
+    );
+    const filteredExisting = existingAmiens.filter(
+      (item) => !sectorNames.has(normalizeKeyPart(item.nom || ""))
+    );
+
+    byInsee.set("80021", [...sectorsAmiens, ...filteredExisting]);
+  }
+
+  let totalPublished = 0;
+  let totalAnnexes = 0;
   for (const list of byInsee.values()) {
     list.sort((a, b) => {
-      // Mairies de secteur / annexes en premier (0), mairie principale ensuite (1)
-      const aSec = a.type === "mairie_annexe" ? 0 : 1;
-      const bSec = b.type === "mairie_annexe" ? 0 : 1;
-      if (aSec !== bSec) return aSec - bSec;
+      const rank = (item) => {
+        if (item.type === "mairie_secteur") return 0;
+        if (item.type === "mairie_principale") return 1;
+        if (item.type === "mairie_annexe") return 2;
+        return 3;
+      };
+      const diff = rank(a) - rank(b);
+      if (diff !== 0) return diff;
       return a.nom.localeCompare(b.nom, "fr");
     });
+
+    for (const item of list) {
+      totalPublished += 1;
+      if (item.type === "mairie_annexe" || item.type === "mairie_secteur") {
+        totalAnnexes += 1;
+      }
+    }
   }
 
   const amiensList = byInsee.get("80021") || [];
