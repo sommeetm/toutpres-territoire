@@ -82,12 +82,14 @@ jobs:
       - name: Build Next.js static site
         run: npm run build
 
-      - name: Verify static output directory
+      - name: Inspect ./out contents
         run: |
           if [ ! -d "./out" ]; then
-            echo "Erreur : le dossier ./out n'existe pas après npm run build. Vérifiez output: 'export' dans next.config."
+            echo "Erreur : le dossier ./out n'existe pas après npm run build."
             exit 1
           fi
+          ls -la ./out
+          find ./out -maxdepth 3
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
