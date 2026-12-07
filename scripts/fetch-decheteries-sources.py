@@ -24,11 +24,12 @@ def collect_sinoe_somme() -> list[dict]:
     size = 200
     after = None
     pages = 0
+    raw_dept_rows = 0
 
-    while pages < 30:
+    while pages < 40:
         pages += 1
         params = {
-            "qs": 'C_DEPT:"80"',
+            "q": "80",
             "size": str(size),
         }
         if after:
@@ -41,9 +42,13 @@ def collect_sinoe_somme() -> list[dict]:
             break
 
         for row in rows:
-            if str(row.get("C_DEPT") or "").strip() != "80":
+            c_dept = str(row.get("C_DEPT") or "").strip()
+            c_comm = str(row.get("C_COMM") or "").strip()
+            cp_site = str(row.get("CP_SITE") or "").strip()
+            if c_dept != "80" and not c_comm.startswith("80") and not cp_site.startswith("80"):
                 continue
 
+            raw_dept_rows += 1
             c_service = str(row.get("C_SERVICE") or "").strip()
             if not c_service:
                 continue
@@ -52,7 +57,6 @@ def collect_sinoe_somme() -> list[dict]:
             d_modif = str(row.get("D_MODIF") or "")
             existing = by_service.get(c_service)
 
-            # Conserver uniquement la version la plus récente de chaque déchèterie
             if existing is None or (annee, d_modif) > (
                 existing["_annee"],
                 existing["_d_modif"],
@@ -66,8 +70,8 @@ def collect_sinoe_somme() -> list[dict]:
                     "nom": str(row.get("N_SERVICE") or "").strip(),
                     "adresse_1": str(row.get("AD1_SITE") or "").strip(),
                     "adresse_2": str(row.get("AD2_SITE") or "").strip(),
-                    "code_postal": str(row.get("CP_SITE") or "").strip(),
-                    "code_insee": str(row.get("C_COMM") or "").strip(),
+                    "code_postal": cp_site,
+                    "code_insee": c_comm,
                     "ville": str(row.get("L_VILLE_SITE") or "").strip(),
                     "telephone": str(row.get("TEL_SERVICE") or "").strip(),
                     "acteur_nom": str(row.get("N_ACTEUR") or "").strip(),
@@ -95,7 +99,9 @@ def collect_sinoe_somme() -> list[dict]:
         items.append(item)
 
     items.sort(key=lambda x: (x["code_insee"], x["nom"]))
-    print(f"[Déchèteries Python] ADEME SINOE (80) : {len(items)} déchèteries uniques retenues.")
+    print(
+        f"[Déchèteries Python] ADEME SINOE (80) : {raw_dept_rows} lignes brutes, {len(items)} déchèteries uniques retenues (sur {pages} pages)."
+    )
     return items
 
 
