@@ -500,6 +500,8 @@ function extractHoraires(raw) {
 }
 
 function extractLaPosteHoraires(record) {
+  if (!record || typeof record !== "object") return [];
+
   const days = [
     ["Lundi", record.horaires_lundi],
     ["Mardi", record.horaires_mardi],
@@ -519,7 +521,18 @@ function extractLaPosteHoraires(record) {
       .replace(/\s*;\s*|\s*\/\s*/g, " / ");
     lines.push(`${label} : ${formatted}`);
   }
-  return lines;
+  if (lines.length > 0) return lines;
+
+  for (const [key, val] of Object.entries(record)) {
+    if (!val) continue;
+    const kn = normalizeKeyPart(key);
+    if (kn.includes("horaire") || kn.includes("ouverture")) {
+      const extracted = extractHoraires(val);
+      if (extracted.length > 0) return extracted;
+    }
+  }
+
+  return [];
 }
 
 function normalizeLaPostePointType(rawType = "", rawLabel = "") {
@@ -543,20 +556,30 @@ function normalizeLaPostePointType(rawType = "", rawLabel = "") {
 }
 
 function buildLaPosteDisplayName(rawLabel, normalizedType, communeNom) {
-  let label = cleanText(rawLabel) || `Point de contact La Poste - ${communeNom}`;
+  const cleanRaw = cleanText(rawLabel);
+
   if (normalizedType === "Agence postale communale") {
-    if (/\bAP\b/.test(label)) {
-      label = label.replace(/\bAP\b/, "Agence postale communale");
-    } else if (!/agence postale communale/i.test(label)) {
-      label = `${label} — Agence postale communale`;
-    }
-  } else if (
-    normalizedType === "Relais poste commerçant" &&
-    !/relais poste/i.test(label)
-  ) {
-    label = `${label} — Relais poste commerçant`;
+    return `Agence postale communale — ${communeNom}`;
   }
-  return cleanText(label);
+  if (normalizedType === "Agence postale intercommunale") {
+    return `Agence postale intercommunale — ${communeNom}`;
+  }
+  if (normalizedType === "Relais poste commerçant") {
+    const enseigne = cleanRaw
+      .replace(
+        new RegExp(communeNom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
+        ""
+      )
+      .replace(/\b(RP|RELAIS POSTE|LA POSTE)\b/gi, "")
+      .trim();
+    return enseigne
+      ? `Relais poste commerçant (${enseigne}) — ${communeNom}`
+      : `Relais poste commerçant — ${communeNom}`;
+  }
+  if (normalizedType === "Bureau de poste") {
+    return `Bureau de poste — ${communeNom}`;
+  }
+  return cleanRaw || `Point de contact La Poste — ${communeNom}`;
 }
 
 function normalizeUrlCandidate(val) {
@@ -1173,12 +1196,79 @@ async function fetchLaPosteDatasetLines(datasetId, deptCode, labelPrefix) {
 
 function getLaPostePointKey(r) {
   return cleanText(
-    r.identifiant_du_site ||
+    r.identifiant ||
+      r.identifiant_du_site ||
       r.id_site ||
-      r.identifiant ||
       r.code_site ||
       ""
   );
+}
+
+function parseLaPosteOuverturRows(rows = []) {
+  const dayNames = [
+    "Dimanche",
+    "Lundi",
+    "Mardi",
+    "Mercredi",
+    "Jeudi",
+    "Vendredi",
+    "Samedi",
+  ];
+  const orderedDays = [
+    "Lundi",
+    "Mardi",
+    "Mercredi",
+    "Jeudi",
+    "Vendredi",
+    "Samedi",
+    "Dimanche",
+  ];
+  const byDay = new Map();
+
+  for (const row of rows) {
+    const direct = extractLaPosteHoraires(row);
+    if (direct.length > 0) {
+      return direct;
+    }
+
+    const dateStr = cleanText(
+      row.date || row.date_ouverture || row.jour || ""
+    );
+    const plage = cleanText(
+      row.plage_horaire ||
+        row.plages_horaires ||
+        row.horaires_ouverture ||
+        (row.heure_debut && row.heure_fin
+          ? `${formatHeureCourte(row.heure_debut)} - ${formatHeureCourte(
+              row.heure_fin
+            )}`
+          : "")
+    );
+    if (!dateStr || !plage || /ferm[ée]/i.test(plage)) continue;
+
+    let dayLabel = "";
+    const parsedDate = new Date(dateStr);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      dayLabel = dayNames[parsedDate.getUTCDay()];
+    } else {
+      const found = orderedDays.find((d) =>
+        normalizeKeyPart(dateStr).startsWith(normalizeKeyPart(d))
+      );
+      if (found) dayLabel = found;
+    }
+
+    if (dayLabel && !byDay.has(dayLabel)) {
+      const formatted = plage
+        .replace(/(\d{1,2}):(\d{2})/g, "$1h$2")
+        .replace(/\s*-\s*/g, " - ")
+        .replace(/\s*;\s*|\s*\/\s*/g, " / ");
+      byDay.set(dayLabel, formatted);
+    }
+  }
+
+  return orderedDays
+    .filter((d) => byDay.has(d))
+    .map((d) => `${d} : ${byDay.get(d)}`);
 }
 
 async function fetchLaPostePointsContact(deptCode, communesBase) {
@@ -1188,9 +1278,11 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
 
   try {
     const [baseLines, detailLines, horairesLines] = await Promise.all([
-      fetchLaPosteDatasetLines("laposte-poincont", deptCode, "La Poste Poincont").catch(
-        () => []
-      ),
+      fetchLaPosteDatasetLines(
+        "laposte-poincont",
+        deptCode,
+        "La Poste Poincont"
+      ).catch(() => []),
       fetchLaPosteDatasetLines(
         "laposte-poincont2",
         deptCode,
@@ -1257,7 +1349,7 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
       );
       const typeNormalise = normalizeLaPostePointType(rawType, rawLabel);
       const libelle = buildLaPosteDisplayName(
-        rawLabel || typeNormalise,
+        rawLabel,
         typeNormalise,
         communeImpl.nom
       );
@@ -1281,27 +1373,12 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
         "https://localiser.laposte.fr/";
 
       let horairesPoste = extractLaPosteHoraires(mergedRaw);
-      if (horairesPoste.length === 0 && pointKey && horairesByKey.has(pointKey)) {
-        const hEntries = horairesByKey.get(pointKey) || [];
-        for (const hRow of hEntries) {
-          horairesPoste.push(...extractLaPosteHoraires(hRow));
-          horairesPoste.push(
-            ...extractHoraires(hRow.horaires || hRow.plages_ouverture || "")
-          );
-        }
-        horairesPoste = Array.from(new Set(horairesPoste)).slice(0, 12);
-      }
-
-      const servicesDisponibles = [];
-      for (const [k, v] of Object.entries(mergedRaw)) {
-        const kn = normalizeKeyPart(k);
-        const vn = normalizeKeyPart(String(v ?? ""));
-        if (
-          (kn.includes("service") || kn.includes("equipement")) &&
-          (vn === "oui" || vn === "true" || vn === "1" || vn === "disponible")
-        ) {
-          servicesDisponibles.push(cleanText(k.replace(/_/g, " ")));
-        }
+      if (
+        horairesPoste.length === 0 &&
+        pointKey &&
+        horairesByKey.has(pointKey)
+      ) {
+        horairesPoste = parseLaPosteOuverturRows(horairesByKey.get(pointKey));
       }
 
       const item = {
@@ -1322,10 +1399,8 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
           "Source : Open Data La Poste",
           `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
           `Type de point de contact : ${typeNormalise}`,
+          ...(rawLabel ? [`Libellé réseau La Poste : ${rawLabel}`] : []),
           ...(pointKey ? [`Identifiant point de contact : ${pointKey}`] : []),
-          ...(servicesDisponibles.length > 0
-            ? [`Services/équipements : ${servicesDisponibles.slice(0, 6).join(", ")}`]
-            : []),
         ],
       };
 
