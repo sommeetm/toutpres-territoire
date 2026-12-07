@@ -1,12 +1,22 @@
 import path from "node:path";
 import { cleanText, slugify } from "./lib/formatters.mjs";
 import { fetchTerritoireBase, writeJsonAtomic } from "./lib/io.mjs";
+import {
+  dedupeAndSortServices,
+  loadPreviousByCollector,
+  runCollectors,
+} from "./lib/runner.mjs";
 import { collectMairies } from "./collectors/mairies.mjs";
 import { collectSante } from "./collectors/sante.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
+
+const COLLECTORS = [
+  { name: "mairies", run: collectMairies, critical: true, timeoutMs: 300_000 },
+  { name: "sante", run: collectSante, critical: false, timeoutMs: 600_000 },
+];
 
 function getOutputPath(deptCode) {
   if (deptCode === "80") {
@@ -71,20 +81,36 @@ async function main() {
   const { deptInfo, communesBase, epcisCatalog } =
     await fetchTerritoireBase(deptCode);
 
-  const [mairiesByInsee, santeByInsee] = await Promise.all([
-    collectMairies(deptCode, communesBase),
-    collectSante(deptCode, communesBase),
-  ]);
+  const previousByCollector = await loadPreviousByCollector(outputPath);
+  const { results, report } = await runCollectors(
+    COLLECTORS,
+    deptCode,
+    communesBase,
+    previousByCollector
+  );
+
+  console.table(report);
 
   let totalServices = 0;
 
   const communes = communesBase
     .map((c) => {
-      const mairies = mairiesByInsee.get(c.code) || [];
-      const baseMairies = mairies.length > 0 ? mairies : [buildFallbackMairie(c)];
-      const santeItems = santeByInsee.get(c.code) || [];
-      const services = [...baseMairies, ...santeItems];
+      const mergedRaw = [];
 
+      for (const [collectorName, byInsee] of results.entries()) {
+        let items = byInsee.get(c.code) || [];
+        if (collectorName === "mairies" && items.length === 0) {
+          items = [buildFallbackMairie(c)];
+        }
+        for (const item of items) {
+          mergedRaw.push({
+            ...item,
+            collecteur: item.collecteur || collectorName,
+          });
+        }
+      }
+
+      const services = dedupeAndSortServices(mergedRaw);
       totalServices += services.length;
 
       return {
@@ -120,6 +146,7 @@ async function main() {
       nom: deptInfo.nom || `Département ${deptCode}`,
       totalCommunes: communes.length,
     },
+    collecteurs: report,
     communes,
     epcis,
   };
