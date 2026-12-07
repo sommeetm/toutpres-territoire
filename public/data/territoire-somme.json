@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T05:17:38.989Z",
+  "updatedAt": "2026-12-07T06:31:26.484Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -668,7 +668,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ABBEVILLE INTERMARCHE SUPER RP",
+          "nom": "ABBEVILLE INTERMARCHE SUPER RP — Relais poste commerçant",
           "adresse": "18 RUE DE MENCHECOURT 80100 ABBEVILLE",
           "implantationCommuneInsee": "80001",
           "implantationCommuneNom": "Abbeville",
@@ -678,15 +678,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Abbeville (80001)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80001-intermarche-super-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80001-intermarche-super-rp-relais-poste-commercant"
         },
         {
           "categorie": "La Poste",
-          "nom": "ABBEVILLE SAINT VULFRAN MAIRIE AP",
+          "nom": "ABBEVILLE SAINT VULFRAN MAIRIE Agence postale communale",
           "adresse": "31 RUE SAINT VULFRAN 80100 ABBEVILLE",
           "implantationCommuneInsee": "80001",
           "implantationCommuneNom": "Abbeville",
@@ -696,11 +698,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Abbeville (80001)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80001-saint-vulfran-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80001-saint-vulfran-mairie-agence-postale-communale"
         },
         {
           "categorie": "La Poste",
@@ -714,10 +718,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Abbeville (80001)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80001-clemenceau"
         },
         {
@@ -732,15 +739,18 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Abbeville (80001)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80001-hyper-u-bp"
         },
         {
           "categorie": "La Poste",
-          "nom": "ABBEVILLE SOLEIL LEVANT BURALIST RP",
+          "nom": "ABBEVILLE SOLEIL LEVANT BURALIST RP — Relais poste commerçant",
           "adresse": "90 PLACE CHANTAL LEBLANC 80100 ABBEVILLE",
           "implantationCommuneInsee": "80001",
           "implantationCommuneNom": "Abbeville",
@@ -750,11 +760,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Abbeville (80001)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80001-soleil-levant-buralist-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80001-soleil-levant-buralist-rp-relais-poste-commercant"
         },
         {
           "categorie": "Déchèterie",
@@ -1321,10 +1333,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Acheux-en-Amiénois (80003)",
             "Type de point de contact : Agence postale intercommunale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80003-intercommunal-ap"
         },
         {
@@ -1744,10 +1758,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ailly-le-Haut-Clocher (80009)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80009-bp"
         },
         {
@@ -1886,10 +1902,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ailly-sur-Noye (80010)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80010-bp"
         },
         {
@@ -2054,10 +2072,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ailly-sur-Somme (80011)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80011-bp"
         },
         {
@@ -2253,10 +2273,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Airaines (80013)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80013-bp"
         },
         {
@@ -2705,10 +2727,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Albert (80016)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80016"
         },
         {
@@ -3142,7 +3167,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ALLERY MAIRIE AP",
+          "nom": "ALLERY MAIRIE Agence postale communale",
           "adresse": "8 PLACE DE LA MAIRIE 80270 ALLERY",
           "implantationCommuneInsee": "80019",
           "implantationCommuneNom": "Allery",
@@ -3152,10 +3177,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Allery (80019)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80019"
         }
       ]
@@ -6114,7 +6141,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "AMIENS CARREFOUR VALLEE ST LADRE RP",
+          "nom": "AMIENS CARREFOUR VALLEE ST LADRE RP — Relais poste commerçant",
           "adresse": "AVENUE DE L EUROPE CARREFOUR 80000 AMIENS",
           "implantationCommuneInsee": "80021",
           "implantationCommuneNom": "Amiens",
@@ -6124,11 +6151,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Amiens (80021)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80021-carrefour-vallee-st-ladre-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80021-carrefour-vallee-st-ladre-rp-relais-poste-commercant"
         },
         {
           "categorie": "La Poste",
@@ -6142,10 +6171,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Amiens (80021)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80021-coeur-ville"
         },
         {
@@ -6160,10 +6192,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Amiens (80021)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80021-faubourg-hem-bp"
         },
         {
@@ -6178,10 +6213,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Amiens (80021)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80021-tour-perret"
         }
       ]
@@ -6638,7 +6676,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ARREST MAIRIE AP",
+          "nom": "ARREST MAIRIE Agence postale communale",
           "adresse": "PLACE ROBERT BECQUET 80820 ARREST",
           "implantationCommuneInsee": "80029",
           "implantationCommuneNom": "Arrest",
@@ -6648,10 +6686,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Arrest (80029)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80029"
         },
         {
@@ -6765,7 +6805,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ARVILLERS MAIRIE AP",
+          "nom": "ARVILLERS MAIRIE Agence postale communale",
           "adresse": "1 PLACE DE L EGLISE 80910 ARVILLERS",
           "implantationCommuneInsee": "80031",
           "implantationCommuneNom": "Arvillers",
@@ -6775,10 +6815,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Arvillers (80031)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80031"
         }
       ]
@@ -6919,7 +6961,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ATHIES MAIRIE AP",
+          "nom": "ATHIES MAIRIE Agence postale communale",
           "adresse": "2 RUE DU DESSOUS AGENCE POSTALE COMMUNALE 80200 ATHIES",
           "implantationCommuneInsee": "80034",
           "implantationCommuneNom": "Athies",
@@ -6929,10 +6971,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Athies (80034)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80034"
         }
       ]
@@ -7178,7 +7222,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "AULT MAIRIE AP",
+          "nom": "AULT MAIRIE Agence postale communale",
           "adresse": "27 BIS GRANDE RUE 80460 AULT",
           "implantationCommuneInsee": "80039",
           "implantationCommuneNom": "Ault",
@@ -7188,10 +7232,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ault (80039)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80039"
         },
         {
@@ -8378,10 +8424,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Beaucamps-le-Vieux (80062)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80062-bp"
         },
         {
@@ -8507,7 +8555,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BEAUCHAMPS PRESSE BURALISTE RP",
+          "nom": "BEAUCHAMPS PRESSE BURALISTE RP — Relais poste commerçant",
           "adresse": "86 GRAND RUE 80770 BEAUCHAMPS",
           "implantationCommuneInsee": "80063",
           "implantationCommuneNom": "Beauchamps",
@@ -8517,11 +8565,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Beauchamps (80063)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80063-presse-buraliste-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80063-presse-buraliste-rp-relais-poste-commercant"
         },
         {
           "categorie": "Déchèterie",
@@ -8918,7 +8968,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BEAUQUESNE MAIRIE AP",
+          "nom": "BEAUQUESNE MAIRIE Agence postale communale",
           "adresse": "29 PLACE PUBLIQUE 80600 BEAUQUESNE",
           "implantationCommuneInsee": "80070",
           "implantationCommuneNom": "Beauquesne",
@@ -8928,10 +8978,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Beauquesne (80070)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80070"
         },
         {
@@ -9046,10 +9098,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Beauval (80071)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80071-bp"
         },
         {
@@ -9064,10 +9118,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Beauval (80071)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80071-maison-presse-burali-lpp"
         },
         {
@@ -9793,7 +9849,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BERNAVILLE MAIRIE AP",
+          "nom": "BERNAVILLE MAIRIE Agence postale communale",
           "adresse": "16 RUE DU GENERAL JEAN CREPIN 80370 BERNAVILLE",
           "implantationCommuneInsee": "80086",
           "implantationCommuneNom": "Bernaville",
@@ -9803,10 +9859,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Bernaville (80086)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80086"
         },
         {
@@ -10189,7 +10247,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BERTEAUCOURT LE SULKY PMU BURALI RP",
+          "nom": "BERTEAUCOURT LE SULKY PMU BURALI RP — Relais poste commerçant",
           "adresse": "4 RUE LUCIEN PEYRAT 80850 BERTEAUCOURT LES DAMES",
           "implantationCommuneInsee": "80093",
           "implantationCommuneNom": "Berteaucourt-les-Dames",
@@ -10199,11 +10257,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Berteaucourt-les-Dames (80093)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80093-berteaucourt-sulky-pmu-burali-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80093-berteaucourt-sulky-pmu-burali-rp-relais-poste-commercant"
         }
       ]
     },
@@ -10373,10 +10433,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Béthencourt-sur-Mer (80096)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80096-bp"
         },
         {
@@ -10391,10 +10453,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Béthencourt-sur-Mer (80096)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80096-buraliste-lpp"
         },
         {
@@ -10608,10 +10672,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Bettencourt-Saint-Ouen (80100)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80100-bettencourt-picardy-fdj-buralis-lpp"
         }
       ]
@@ -10661,7 +10727,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BEUVRAIGNES MAIRIE AP",
+          "nom": "BEUVRAIGNES MAIRIE Agence postale communale",
           "adresse": "PLACE DE LA MAIRIE 80700 BEUVRAIGNES",
           "implantationCommuneInsee": "80101",
           "implantationCommuneNom": "Beuvraignes",
@@ -10671,10 +10737,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Beuvraignes (80101)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80101"
         }
       ]
@@ -11623,7 +11691,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BOUQUEMAISON MAIRIE AP",
+          "nom": "BOUQUEMAISON MAIRIE Agence postale communale",
           "adresse": "5 RUE DE SAINT POL 80600 BOUQUEMAISON",
           "implantationCommuneInsee": "80122",
           "implantationCommuneNom": "Bouquemaison",
@@ -11633,10 +11701,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Bouquemaison (80122)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80122"
         }
       ]
@@ -11907,7 +11977,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "BOUVAINCOURT SUR BRESLE MAIRIE AP",
+          "nom": "BOUVAINCOURT SUR BRESLE MAIRIE Agence postale communale",
           "adresse": "43 RUE DE LA REPUBLIQUE 80220 BOUVAINCOURT SUR BRESLE",
           "implantationCommuneInsee": "80127",
           "implantationCommuneNom": "Bouvaincourt-sur-Bresle",
@@ -11917,10 +11987,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Bouvaincourt-sur-Bresle (80127)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80127"
         }
       ]
@@ -12275,10 +12347,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Boves (80131)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80131-bp"
         },
         {
@@ -12688,10 +12762,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Bray-sur-Somme (80136)",
             "Type de point de contact : Agence postale intercommunale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80136-intercommunale-ap"
         },
         {
@@ -14079,7 +14155,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "CAIX MAIRIE AP",
+          "nom": "CAIX MAIRIE Agence postale communale",
           "adresse": "PLACE DU 8 MAI 80170 CAIX",
           "implantationCommuneInsee": "80162",
           "implantationCommuneNom": "Caix",
@@ -14089,10 +14165,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Caix (80162)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80162"
         }
       ]
@@ -14252,10 +14330,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Camon (80164)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80164-bp"
         },
         {
@@ -14502,10 +14582,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Canaples (80166)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80166-bp"
         },
         {
@@ -14622,7 +14704,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "CANDAS MAIRIE AP",
+          "nom": "CANDAS MAIRIE Agence postale communale",
           "adresse": "6 RUE DE L EGLISE 80750 CANDAS",
           "implantationCommuneInsee": "80168",
           "implantationCommuneNom": "Candas",
@@ -14632,10 +14714,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Candas (80168)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80168"
         }
       ]
@@ -15001,7 +15085,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "CARTIGNY MAIRIE AP",
+          "nom": "CARTIGNY MAIRIE Agence postale communale",
           "adresse": "26 RUE GRANDE 80200 CARTIGNY",
           "implantationCommuneInsee": "80177",
           "implantationCommuneNom": "Cartigny",
@@ -15011,10 +15095,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Cartigny (80177)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80177"
         }
       ]
@@ -15225,10 +15311,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Cayeux-sur-Mer (80182)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80182-bp"
         },
         {
@@ -15523,10 +15611,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Chaulnes (80186)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80186-bp"
         },
         {
@@ -15541,10 +15631,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Chaulnes (80186)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80186-cafe-commerce-buralist-lpp"
         },
         {
@@ -15698,7 +15790,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "CHEPY MAIRIE AP",
+          "nom": "CHEPY MAIRIE Agence postale communale",
           "adresse": "12 RUE DU BOIS 80210 CHEPY",
           "implantationCommuneInsee": "80190",
           "implantationCommuneNom": "Chépy",
@@ -15708,10 +15800,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Chépy (80190)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80190"
         },
         {
@@ -16417,7 +16511,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "COMBLES MAIRIE AP",
+          "nom": "COMBLES MAIRIE Agence postale communale",
           "adresse": "12 RUE DES LAURIERS 80360 COMBLES",
           "implantationCommuneInsee": "80204",
           "implantationCommuneNom": "Combles",
@@ -16427,10 +16521,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Combles (80204)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80204"
         },
         {
@@ -16557,7 +16653,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "CONDE FOLIE MAIRIE AP",
+          "nom": "CONDE FOLIE MAIRIE Agence postale communale",
           "adresse": "5 PLACE DU 8 MAI 80890 CONDE FOLIE",
           "implantationCommuneInsee": "80205",
           "implantationCommuneNom": "Condé-Folie",
@@ -16567,10 +16663,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Condé-Folie (80205)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80205"
         }
       ]
@@ -16825,10 +16923,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Conty (80211)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80211-bp"
         },
         {
@@ -16843,10 +16943,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Conty (80211)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80211-carrefour-contact-lpp"
         },
         {
@@ -17096,10 +17198,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Corbie (80212)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80212-bp"
         },
         {
@@ -17114,10 +17219,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Corbie (80212)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80212-civape-presse-buraliste-lpp"
         },
         {
@@ -17776,10 +17883,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Crécy-en-Ponthieu (80222)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80222-bp"
         },
         {
@@ -18456,7 +18565,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "DAOURS MAIRIE AP",
+          "nom": "DAOURS MAIRIE Agence postale communale",
           "adresse": "PLACE DU GENERAL LECLERC 80800 DAOURS",
           "implantationCommuneInsee": "80234",
           "implantationCommuneNom": "Daours",
@@ -18466,10 +18575,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Daours (80234)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80234"
         },
         {
@@ -18686,10 +18797,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Dargnies (80235)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80235-bp"
         }
       ]
@@ -18740,7 +18853,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "DAVENESCOURT MAIRIE AP",
+          "nom": "DAVENESCOURT MAIRIE Agence postale communale",
           "adresse": "16 GRANDE RUE 80500 DAVENESCOURT",
           "implantationCommuneInsee": "80236",
           "implantationCommuneNom": "Davenescourt",
@@ -18750,10 +18863,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Davenescourt (80236)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80236"
         }
       ]
@@ -19058,7 +19173,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "DOMART EN PONTHIEU BURALISTE RP",
+          "nom": "DOMART EN PONTHIEU BURALISTE RP — Relais poste commerçant",
           "adresse": "47 RUE GASTON MORIN CAFE DE LA POSTE 80620 DOMART EN PONTHIEU",
           "implantationCommuneInsee": "80241",
           "implantationCommuneNom": "Domart-en-Ponthieu",
@@ -19068,11 +19183,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Domart-en-Ponthieu (80241)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80241-buraliste-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80241-buraliste-rp-relais-poste-commercant"
         }
       ]
     },
@@ -19346,7 +19463,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "DOMPIERRE BECQUINCOURT MAIRIE AP",
+          "nom": "DOMPIERRE BECQUINCOURT MAIRIE Agence postale communale",
           "adresse": "3 PLACE CATELAS 80980 DOMPIERRE BECQUINCOURT",
           "implantationCommuneInsee": "80247",
           "implantationCommuneNom": "Dompierre-Becquincourt",
@@ -19356,10 +19473,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Dompierre-Becquincourt (80247)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80247"
         },
         {
@@ -19922,10 +20041,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Doullens (80253)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80253-bp"
         },
         {
@@ -19940,10 +20062,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Doullens (80253)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80253-havanitos-buraliste-lpp"
         },
         {
@@ -20169,7 +20293,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "DREUIL LES AMIENS MAIRIE AP",
+          "nom": "DREUIL LES AMIENS MAIRIE Agence postale communale",
           "adresse": "32 RUE JEAN JAURES 80470 DREUIL LES AMIENS",
           "implantationCommuneInsee": "80256",
           "implantationCommuneNom": "Dreuil-lès-Amiens",
@@ -20179,10 +20303,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Dreuil-lès-Amiens (80256)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80256"
         },
         {
@@ -20395,7 +20521,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "DRUCAT LE RELAIS DU PLESSIEL BUR RP",
+          "nom": "DRUCAT LE RELAIS DU PLESSIEL BUR RP — Relais poste commerçant",
           "adresse": "870 ROUTE NATIONALE 80132 DRUCAT",
           "implantationCommuneInsee": "80260",
           "implantationCommuneNom": "Drucat",
@@ -20405,11 +20531,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Drucat (80260)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80260-relais-plessiel-bur-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80260-relais-plessiel-bur-rp-relais-poste-commercant"
         },
         {
           "categorie": "Santé & urgences",
@@ -20567,10 +20695,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Dury (80261)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80261-amiens-sud-bp"
         },
         {
@@ -21141,10 +21272,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Épehy (80271)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80271-bp"
         },
         {
@@ -21469,7 +21602,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "EQUANCOURT MAIRIE AP",
+          "nom": "EQUANCOURT MAIRIE Agence postale communale",
           "adresse": "4 RUE DE FINS 80360 EQUANCOURT",
           "implantationCommuneInsee": "80275",
           "implantationCommuneNom": "Équancourt",
@@ -21479,10 +21612,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Équancourt (80275)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80275"
         }
       ]
@@ -21642,7 +21777,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ERCHEU MAIRIE AP",
+          "nom": "ERCHEU MAIRIE Agence postale communale",
           "adresse": "1 RUE DU BOIS 80400 ERCHEU",
           "implantationCommuneInsee": "80279",
           "implantationCommuneNom": "Ercheu",
@@ -21652,10 +21787,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ercheu (80279)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80279"
         }
       ]
@@ -21908,7 +22045,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ESMERY HALLON MAIRIE AP",
+          "nom": "ESMERY HALLON MAIRIE Agence postale communale",
           "adresse": "33 GRANDE RUE 80400 ESMERY HALLON",
           "implantationCommuneInsee": "80284",
           "implantationCommuneNom": "Esmery-Hallon",
@@ -21918,10 +22055,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Esmery-Hallon (80284)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80284"
         }
       ]
@@ -22082,7 +22221,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ESTREES DENIECOURT MAIRIE AP",
+          "nom": "ESTREES DENIECOURT MAIRIE Agence postale communale",
           "adresse": "38 CHAUSSEE BRUNEHAUT 80200 ESTREES DENIECOURT",
           "implantationCommuneInsee": "80288",
           "implantationCommuneNom": "Estrées-Deniécourt",
@@ -22092,15 +22231,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Estrées-Deniécourt (80288)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80288"
         },
         {
           "categorie": "La Poste",
-          "nom": "ESTREES DENIECOURT L ATELIER 25 RP",
+          "nom": "ESTREES DENIECOURT L ATELIER 25 RP — Relais poste commerçant",
           "adresse": "42 BIS CHAUSSEE BRUNEHAUT 80200 ESTREES DENIECOURT",
           "implantationCommuneInsee": "80288",
           "implantationCommuneNom": "Estrées-Deniécourt",
@@ -22110,11 +22251,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Estrées-Deniécourt (80288)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80288-atelier-25-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80288-atelier-25-rp-relais-poste-commercant"
         }
       ]
     },
@@ -22227,7 +22370,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ESTREES MONS MAIRIE AP",
+          "nom": "ESTREES MONS MAIRIE Agence postale communale",
           "adresse": "ROUTE NATIONALE 80200 ESTREES MONS",
           "implantationCommuneInsee": "80557",
           "implantationCommuneNom": "Estrées-Mons",
@@ -22237,10 +22380,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Estrées-Mons (80557)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80557"
         }
       ]
@@ -22578,7 +22723,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ETRICOURT MANANCOURT MAIRIE AP",
+          "nom": "ETRICOURT MANANCOURT MAIRIE Agence postale communale",
           "adresse": "16 GRANDE RUE 80360 ETRICOURT MANANCOURT",
           "implantationCommuneInsee": "80298",
           "implantationCommuneNom": "Étricourt-Manancourt",
@@ -22588,10 +22733,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Étricourt-Manancourt (80298)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80298"
         }
       ]
@@ -22884,7 +23031,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "FERRIERES MAIRIE AP",
+          "nom": "FERRIERES MAIRIE Agence postale communale",
           "adresse": "9 RUE DE LA LIBERATION 80470 FERRIERES",
           "implantationCommuneInsee": "80305",
           "implantationCommuneNom": "Ferrières",
@@ -22894,10 +23041,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ferrières (80305)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80305"
         }
       ]
@@ -23065,10 +23214,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Feuquières-en-Vimeu (80308)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80308-bp"
         },
         {
@@ -23579,10 +23730,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Flesselles (80316)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80316-bp"
         },
         {
@@ -23969,10 +24122,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Flixecourt (80318)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80318-bp"
         },
         {
@@ -24775,10 +24930,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Fort-Mahon-Plage (80333)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80333-bp"
         },
         {
@@ -24793,10 +24950,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Fort-Mahon-Plage (80333)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80333-presse-spar-lpp"
         },
         {
@@ -26201,7 +26360,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "FRESSENNEVILLE MAIRIE AP",
+          "nom": "FRESSENNEVILLE MAIRIE Agence postale communale",
           "adresse": "25 RUE JEAN JAURES 80390 FRESSENNEVILLE",
           "implantationCommuneInsee": "80360",
           "implantationCommuneNom": "Fressenneville",
@@ -26211,10 +26370,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Fressenneville (80360)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80360"
         },
         {
@@ -26797,10 +26958,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Friville-Escarbotin (80368)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80368"
         },
         {
@@ -27149,10 +27312,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Gamaches (80373)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80373-bp"
         },
         {
@@ -27334,10 +27499,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Gauville (80375)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80375-intermarche-super-lpp"
         }
       ]
@@ -27946,7 +28113,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "GRIVESNES MAIRIE AP",
+          "nom": "GRIVESNES MAIRIE Agence postale communale",
           "adresse": "PLACE DE ROUEN 80250 GRIVESNES",
           "implantationCommuneInsee": "80390",
           "implantationCommuneNom": "Grivesnes",
@@ -27956,10 +28123,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Grivesnes (80390)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80390"
         }
       ]
@@ -28098,7 +28267,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "GRUNY MAIRIE AP",
+          "nom": "GRUNY MAIRIE Agence postale communale",
           "adresse": "RUE DE L EGLISE 80700 GRUNY",
           "implantationCommuneInsee": "80393",
           "implantationCommuneNom": "Gruny",
@@ -28108,10 +28277,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Gruny (80393)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80393"
         }
       ]
@@ -28205,7 +28376,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "GUESCHART MAIRIE AP",
+          "nom": "GUESCHART MAIRIE Agence postale communale",
           "adresse": "2 RUE DU GENERAL LECLERC MAIRIE 80150 GUESCHART",
           "implantationCommuneInsee": "80396",
           "implantationCommuneNom": "Gueschart",
@@ -28215,10 +28386,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Gueschart (80396)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80396"
         }
       ]
@@ -28357,7 +28530,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "GUILLAUCOURT MAIRIE AP",
+          "nom": "GUILLAUCOURT MAIRIE Agence postale communale",
           "adresse": "18 BIS GRANDE RUE 80170 GUILLAUCOURT",
           "implantationCommuneInsee": "80400",
           "implantationCommuneNom": "Guillaucourt",
@@ -28367,10 +28540,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Guillaucourt (80400)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80400"
         }
       ]
@@ -28670,15 +28845,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Hallencourt (80406)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80406-bp"
         },
         {
           "categorie": "La Poste",
-          "nom": "HALLENCOURT MAIRIE AP",
+          "nom": "HALLENCOURT MAIRIE Agence postale communale",
           "adresse": "4 ALLEE DES TISSERANDS 80490 HALLENCOURT",
           "implantationCommuneInsee": "80406",
           "implantationCommuneNom": "Hallencourt",
@@ -28688,10 +28865,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Hallencourt (80406)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80406"
         },
         {
@@ -29158,10 +29337,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ham (80410)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80410-bp"
         },
         {
@@ -29176,10 +29358,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ham (80410)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80410-caprice-buraliste-lpp"
         },
         {
@@ -29483,7 +29667,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HANGEST EN SANTERRE MAIRIE AP",
+          "nom": "HANGEST EN SANTERRE MAIRIE Agence postale communale",
           "adresse": "14 RUE DE LA TOUR 80134 HANGEST EN SANTERRE",
           "implantationCommuneInsee": "80415",
           "implantationCommuneNom": "Hangest-en-Santerre",
@@ -29493,10 +29677,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Hangest-en-Santerre (80415)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80415"
         },
         {
@@ -29567,7 +29753,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HANGEST SUR SOMME MAIRIE AP",
+          "nom": "HANGEST SUR SOMME MAIRIE Agence postale communale",
           "adresse": "RUE CAHOS MAIRIE 80310 HANGEST SUR SOMME",
           "implantationCommuneInsee": "80416",
           "implantationCommuneNom": "Hangest-sur-Somme",
@@ -29577,10 +29763,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Hangest-sur-Somme (80416)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80416"
         }
       ]
@@ -29649,7 +29837,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HARBONNIERES MAIRIE AP",
+          "nom": "HARBONNIERES MAIRIE Agence postale communale",
           "adresse": "PLACE DU JEU DE PAUME LPAC 80131 HARBONNIERES",
           "implantationCommuneInsee": "80417",
           "implantationCommuneNom": "Harbonnières",
@@ -29659,10 +29847,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Harbonnières (80417)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80417"
         },
         {
@@ -30101,7 +30291,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HEILLY MAIRIE AP",
+          "nom": "HEILLY MAIRIE Agence postale communale",
           "adresse": "PLACE DU GENERAL DE GAULLE 80800 HEILLY",
           "implantationCommuneInsee": "80426",
           "implantationCommuneNom": "Heilly",
@@ -30111,10 +30301,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Heilly (80426)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80426"
         }
       ]
@@ -30713,7 +30905,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HEUDICOURT MAIRIE AP",
+          "nom": "HEUDICOURT MAIRIE Agence postale communale",
           "adresse": "2 PLACE DE LA MAIRIE 80122 HEUDICOURT",
           "implantationCommuneInsee": "80438",
           "implantationCommuneNom": "Heudicourt",
@@ -30723,10 +30915,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Heudicourt (80438)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80438"
         }
       ]
@@ -30886,7 +31080,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HOMBLEUX MAIRIE AP",
+          "nom": "HOMBLEUX MAIRIE Agence postale communale",
           "adresse": "3 RUE DE L EGLISE 80400 HOMBLEUX",
           "implantationCommuneInsee": "80442",
           "implantationCommuneNom": "Hombleux",
@@ -30896,10 +31090,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Hombleux (80442)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80442"
         }
       ]
@@ -30986,7 +31182,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HORNOY LE BOURG MAIRIE AP",
+          "nom": "HORNOY LE BOURG MAIRIE Agence postale communale",
           "adresse": "9 RUE CHARLES DUFOUR 80640 HORNOY LE BOURG",
           "implantationCommuneInsee": "80443",
           "implantationCommuneNom": "Hornoy-le-Bourg",
@@ -30996,10 +31192,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Hornoy-le-Bourg (80443)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80443"
         },
         {
@@ -31241,7 +31439,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "HUPPY MAIRIE AP",
+          "nom": "HUPPY MAIRIE Agence postale communale",
           "adresse": "9 RUE DES MOULINS 80140 HUPPY",
           "implantationCommuneInsee": "80446",
           "implantationCommuneNom": "Huppy",
@@ -31251,10 +31449,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Huppy (80446)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80446"
         },
         {
@@ -31610,7 +31810,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "L ETOILE MAIRIE AP",
+          "nom": "L ETOILE MAIRIE Agence postale communale",
           "adresse": "8 RUE DE LA POSTE 80830 L ETOILE",
           "implantationCommuneInsee": "80296",
           "implantationCommuneNom": "L'Étoile",
@@ -31620,10 +31820,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : L'Étoile (80296)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80296"
         }
       ]
@@ -32469,7 +32671,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LANCHERES MAIRIE AP",
+          "nom": "LANCHERES MAIRIE Agence postale communale",
           "adresse": "154 RUE DE L ABBE DUCROCQ 80230 LANCHERES",
           "implantationCommuneInsee": "80464",
           "implantationCommuneNom": "Lanchères",
@@ -32479,10 +32681,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Lanchères (80464)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80464"
         }
       ]
@@ -32773,7 +32977,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LE BOISLE COCCIMARKET RP",
+          "nom": "LE BOISLE COCCIMARKET RP — Relais poste commerçant",
           "adresse": "26 ROUTE NATIONALE 80150 LE BOISLE",
           "implantationCommuneInsee": "80109",
           "implantationCommuneNom": "Le Boisle",
@@ -32783,11 +32987,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Le Boisle (80109)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80109-coccimarket-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80109-coccimarket-rp-relais-poste-commercant"
         },
         {
           "categorie": "Santé & urgences",
@@ -32947,10 +33153,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Le Crotoy (80228)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80228-bp"
         },
         {
@@ -32965,10 +33173,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Le Crotoy (80228)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80228-cafe-printemps-burali-lpp"
         },
         {
@@ -33141,7 +33351,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LE HAMEL MAIRIE AP",
+          "nom": "LE HAMEL MAIRIE Agence postale communale",
           "adresse": "79 RUE DU 11 NOVEMBRE 80800 LE HAMEL",
           "implantationCommuneInsee": "80411",
           "implantationCommuneNom": "Le Hamel",
@@ -33151,10 +33361,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Le Hamel (80411)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80411"
         }
       ]
@@ -33448,7 +33660,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LE QUESNEL MAIRIE AP",
+          "nom": "LE QUESNEL MAIRIE Agence postale communale",
           "adresse": "8 bis RUE DU 8 MAI 1945 80118 LE QUESNEL",
           "implantationCommuneInsee": "80652",
           "implantationCommuneNom": "Le Quesnel",
@@ -33458,10 +33670,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Le Quesnel (80652)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80652"
         }
       ]
@@ -33980,7 +34194,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LIGNIERES CHATELAIN MAIRIE AP",
+          "nom": "LIGNIERES CHATELAIN MAIRIE Agence postale communale",
           "adresse": "16 PLACE DE LA MAIRIE 80290 LIGNIERES CHATELAIN",
           "implantationCommuneInsee": "80479",
           "implantationCommuneNom": "Lignières-Châtelain",
@@ -33990,10 +34204,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Lignières-Châtelain (80479)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80479"
         },
         {
@@ -34251,7 +34467,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LIOMER MAIRIE AP",
+          "nom": "LIOMER MAIRIE Agence postale communale",
           "adresse": "6 B RUE DU GENERAL LECLERC AGENCE POSTALE COMMUNALE 80430 LIOMER",
           "implantationCommuneInsee": "80484",
           "implantationCommuneNom": "Liomer",
@@ -34261,10 +34477,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Liomer (80484)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80484"
         },
         {
@@ -34391,7 +34609,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LONG MAIRIE AP",
+          "nom": "LONG MAIRIE Agence postale communale",
           "adresse": "GRANDE RUE MAIRIE 80510 LONG",
           "implantationCommuneInsee": "80486",
           "implantationCommuneNom": "Long",
@@ -34401,10 +34619,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Long (80486)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80486"
         }
       ]
@@ -34526,10 +34746,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Longpré-les-Corps-Saints (80488)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80488-bp"
         },
         {
@@ -34742,10 +34964,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Longueau (80489)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80489-bp"
         },
         {
@@ -34760,10 +34985,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Longueau (80489)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80489-maison-presse-buraliste-lpp"
         },
         {
@@ -35222,7 +35449,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MAILLY MAILLET MAIRIE AP",
+          "nom": "MAILLY MAILLET MAIRIE Agence postale communale",
           "adresse": "2 RUE LEPAGE 80560 MAILLY MAILLET",
           "implantationCommuneInsee": "80498",
           "implantationCommuneNom": "Mailly-Maillet",
@@ -35232,10 +35459,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Mailly-Maillet (80498)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80498"
         },
         {
@@ -35574,7 +35803,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MARCELCAVE MAIRIE AP",
+          "nom": "MARCELCAVE MAIRIE Agence postale communale",
           "adresse": "6 RUE DE LA MAIRIE LPAC 80800 MARCELCAVE",
           "implantationCommuneInsee": "80507",
           "implantationCommuneNom": "Marcelcave",
@@ -35584,10 +35813,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Marcelcave (80507)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80507"
         },
         {
@@ -35719,7 +35950,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MARCHELEPOT MAIRIE AP",
+          "nom": "MARCHELEPOT MAIRIE Agence postale communale",
           "adresse": "4 RUE DE LA POSTE 80200 MARCHELEPOT MISERY",
           "implantationCommuneInsee": "80509",
           "implantationCommuneNom": "Marchélepot-Misery",
@@ -35729,11 +35960,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Marchélepot-Misery (80509)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80509-marchelepot-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80509-marchelepot-mairie-agence-postale-communale"
         }
       ]
     },
@@ -35927,7 +36160,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MARICOURT AU CHANT DU COQ BURALI RP",
+          "nom": "MARICOURT AU CHANT DU COQ BURALI RP — Relais poste commerçant",
           "adresse": "5 RUE DES HOTTEUX 80360 MARICOURT",
           "implantationCommuneInsee": "80513",
           "implantationCommuneNom": "Maricourt",
@@ -35937,11 +36170,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Maricourt (80513)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80513-au-chant-coq-burali-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80513-au-chant-coq-burali-rp-relais-poste-commercant"
         }
       ]
     },
@@ -36169,7 +36404,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MARTAINNEVILLE MAIRIE AP",
+          "nom": "MARTAINNEVILLE MAIRIE Agence postale communale",
           "adresse": "1 RUE DE VISMES 80140 MARTAINNEVILLE",
           "implantationCommuneInsee": "80518",
           "implantationCommuneNom": "Martainneville",
@@ -36179,10 +36414,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Martainneville (80518)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80518"
         }
       ]
@@ -36233,7 +36470,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MATIGNY MAIRIE AP",
+          "nom": "MATIGNY MAIRIE Agence postale communale",
           "adresse": "5 RUE DE L EGLISE 80400 MATIGNY",
           "implantationCommuneInsee": "80519",
           "implantationCommuneNom": "Matigny",
@@ -36243,10 +36480,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Matigny (80519)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80519"
         }
       ]
@@ -36387,7 +36626,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MEAULTE MAIRIE AP",
+          "nom": "MEAULTE MAIRIE Agence postale communale",
           "adresse": "86 BIS GRAND RUE 80300 MEAULTE",
           "implantationCommuneInsee": "80523",
           "implantationCommuneNom": "Méaulte",
@@ -36397,10 +36636,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Méaulte (80523)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80523"
         }
       ]
@@ -36886,10 +37127,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Mers-les-Bains (80533)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80533-bp"
         },
         {
@@ -37673,7 +37916,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MIRAUMONT MAIRIE AP",
+          "nom": "MIRAUMONT MAIRIE Agence postale communale",
           "adresse": "6 RUE DE L HOTEL DE VILLE 80300 MIRAUMONT",
           "implantationCommuneInsee": "80549",
           "implantationCommuneNom": "Miraumont",
@@ -37683,10 +37926,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Miraumont (80549)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80549"
         },
         {
@@ -37802,7 +38047,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MOISLAINS MAIRIE AP",
+          "nom": "MOISLAINS MAIRIE Agence postale communale",
           "adresse": "5 RUE LEON BELAIRE 80200 MOISLAINS",
           "implantationCommuneInsee": "80552",
           "implantationCommuneNom": "Moislains",
@@ -37812,10 +38057,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Moislains (80552)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80552"
         },
         {
@@ -37975,7 +38222,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MOLLIENS DREUIL MAIRIE AP",
+          "nom": "MOLLIENS DREUIL MAIRIE Agence postale communale",
           "adresse": "PLACE DE L EGLISE 80540 MOLLIENS DREUIL",
           "implantationCommuneInsee": "80554",
           "implantationCommuneNom": "Molliens-Dreuil",
@@ -37985,10 +38232,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Molliens-Dreuil (80554)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80554"
         },
         {
@@ -38003,10 +38252,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Molliens-Dreuil (80554)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80554-mollineois-buralis-lpp"
         },
         {
@@ -38171,7 +38422,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "MONCHY LAGACHE MAIRIE AP",
+          "nom": "MONCHY LAGACHE MAIRIE Agence postale communale",
           "adresse": "13 GRANDE RUE 80200 MONCHY LAGACHE",
           "implantationCommuneInsee": "80555",
           "implantationCommuneNom": "Monchy-Lagache",
@@ -38181,10 +38432,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Monchy-Lagache (80555)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80555"
         }
       ]
@@ -38754,10 +39007,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Montdidier (80561)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80561"
         },
         {
@@ -38772,10 +39028,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Montdidier (80561)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80561-librairie-gambetta-pres-lpp"
         },
         {
@@ -39297,10 +39555,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Moreuil (80570)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80570-bp"
         },
         {
@@ -39315,10 +39575,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Moreuil (80570)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80570-tabac-moulin-buraliste-lpp"
         },
         {
@@ -39828,10 +40090,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Moyenneville (80578)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80578-bp"
         }
       ]
@@ -39892,10 +40156,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Muille-Villette (80579)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80579-e-leclerc-lpp"
         }
       ]
@@ -40008,7 +40274,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "NAMPS MAISNIL MAIRIE AP",
+          "nom": "NAMPS MAISNIL MAIRIE Agence postale communale",
           "adresse": "8 PLACE SAINT MARTIN 80290 NAMPS MAISNIL",
           "implantationCommuneInsee": "80582",
           "implantationCommuneNom": "Namps-Maisnil",
@@ -40018,10 +40284,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Namps-Maisnil (80582)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80582"
         }
       ]
@@ -40119,7 +40387,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "NAOURS LE CHEVAL BLANC BAR BURAL RP",
+          "nom": "NAOURS LE CHEVAL BLANC BAR BURAL RP — Relais poste commerçant",
           "adresse": "11 RUE D AMIENS 80260 NAOURS",
           "implantationCommuneInsee": "80584",
           "implantationCommuneNom": "Naours",
@@ -40129,11 +40397,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Naours (80584)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80584-cheval-blanc-bar-bural-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80584-cheval-blanc-bar-bural-rp-relais-poste-commercant"
         }
       ]
     },
@@ -40228,10 +40498,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Nesle (80585)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80585-bp"
         },
         {
@@ -40815,10 +41087,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Nouvion (80598)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80598-bp"
         },
         {
@@ -40953,7 +41227,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "NOYELLES SUR MER MAIRIE AP",
+          "nom": "NOYELLES SUR MER MAIRIE Agence postale communale",
           "adresse": "RUE DU GENERAL DE GAULLE 80860 NOYELLES SUR MER",
           "implantationCommuneInsee": "80600",
           "implantationCommuneNom": "Noyelles-sur-Mer",
@@ -40963,10 +41237,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Noyelles-sur-Mer (80600)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80600"
         },
         {
@@ -41101,7 +41377,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LOEUILLY MAIRIE AP",
+          "nom": "LOEUILLY MAIRIE Agence postale communale",
           "adresse": "8 RUE DE LA FONTAINE 80160 O DE SELLE",
           "implantationCommuneInsee": "80485",
           "implantationCommuneNom": "Ô-de-Selle",
@@ -41111,11 +41387,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ô-de-Selle (80485)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80485-loeuilly-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80485-loeuilly-mairie-agence-postale-communale"
         }
       ]
     },
@@ -41412,10 +41690,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Oisemont (80606)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80606-bp"
         },
         {
@@ -41430,10 +41710,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Oisemont (80606)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80606-intermarche-super-lpp"
         },
         {
@@ -42518,10 +42800,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Péronne (80620)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80620"
         },
         {
@@ -42536,10 +42821,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Péronne (80620)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80620-intermarche-hyper-lpp"
         },
         {
@@ -42826,7 +43113,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "PICQUIGNY MAIRIE AP",
+          "nom": "PICQUIGNY MAIRIE Agence postale communale",
           "adresse": "79 RUE JEAN JACQUES ROUSSEAUX 80310 PICQUIGNY",
           "implantationCommuneInsee": "80622",
           "implantationCommuneNom": "Picquigny",
@@ -42836,10 +43123,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Picquigny (80622)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80622"
         },
         {
@@ -42854,10 +43143,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Picquigny (80622)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80622-carrefour-contact-lpp"
         },
         {
@@ -43432,10 +43723,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Poix-de-Picardie (80630)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80630"
         },
         {
@@ -43450,10 +43743,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Poix-de-Picardie (80630)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80630-carrefour-market-lpp"
         },
         {
@@ -43679,7 +43974,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "PONT DE METZ MAIRIE AP",
+          "nom": "PONT DE METZ MAIRIE Agence postale communale",
           "adresse": "2 RUE DU CHATEAU 80480 PONT DE METZ",
           "implantationCommuneInsee": "80632",
           "implantationCommuneNom": "Pont-de-Metz",
@@ -43689,10 +43984,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Pont-de-Metz (80632)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80632"
         },
         {
@@ -43855,10 +44152,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Pont-Remy (80635)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80635-bp"
         },
         {
@@ -43873,10 +44172,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Pont-Remy (80635)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80635-royal-buraliste-lpp"
         },
         {
@@ -44213,7 +44514,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "POULAINVILLE MAIRIE AP",
+          "nom": "POULAINVILLE MAIRIE Agence postale communale",
           "adresse": "PLACE DU 8 MAI 80260 POULAINVILLE",
           "implantationCommuneInsee": "80639",
           "implantationCommuneNom": "Poulainville",
@@ -44223,10 +44524,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Poulainville (80639)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80639"
         },
         {
@@ -44442,7 +44745,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "PROUZEL MAIRIE AP",
+          "nom": "PROUZEL MAIRIE Agence postale communale",
           "adresse": "28 RUE GENERAL LECLERC 80160 PROUZEL",
           "implantationCommuneInsee": "80643",
           "implantationCommuneNom": "Prouzel",
@@ -44452,10 +44755,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Prouzel (80643)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80643"
         }
       ]
@@ -44505,7 +44810,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "PROYART MAIRIE AP",
+          "nom": "PROYART MAIRIE Agence postale communale",
           "adresse": "3 RUE DE L EGLISE 80340 PROYART",
           "implantationCommuneInsee": "80644",
           "implantationCommuneNom": "Proyart",
@@ -44515,10 +44820,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Proyart (80644)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80644"
         }
       ]
@@ -44763,7 +45070,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "QUEND MAIRIE AP",
+          "nom": "QUEND MAIRIE Agence postale communale",
           "adresse": "RUE DE LA MAIRIE 80120 QUEND",
           "implantationCommuneInsee": "80649",
           "implantationCommuneNom": "Quend",
@@ -44773,15 +45080,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Quend (80649)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80649"
         },
         {
           "categorie": "La Poste",
-          "nom": "QUEND PLAGE LES PINS MAIRIE AP",
+          "nom": "QUEND PLAGE LES PINS MAIRIE Agence postale communale",
           "adresse": "4 AVENUE HENRI RENARD 80120 QUEND",
           "implantationCommuneInsee": "80649",
           "implantationCommuneNom": "Quend",
@@ -44791,11 +45100,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Quend (80649)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80649-plage-pins-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80649-plage-pins-mairie-agence-postale-communale"
         },
         {
           "categorie": "Déchèterie",
@@ -44865,7 +45176,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "QUERRIEU MAIRIE AP",
+          "nom": "QUERRIEU MAIRIE Agence postale communale",
           "adresse": "1 RUE DU FOUR DES CHAMPS 80115 QUERRIEU",
           "implantationCommuneInsee": "80650",
           "implantationCommuneNom": "Querrieu",
@@ -44875,15 +45186,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Querrieu (80650)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80650"
         },
         {
           "categorie": "La Poste",
-          "nom": "QUERRIEU LE NEMROD BURALISTE LPR RP",
+          "nom": "QUERRIEU LE NEMROD BURALISTE LPR RP — Relais poste commerçant",
           "adresse": "21 ROUTE NATIONALE 80115 QUERRIEU",
           "implantationCommuneInsee": "80650",
           "implantationCommuneNom": "Querrieu",
@@ -44893,11 +45206,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Querrieu (80650)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80650-nemrod-buraliste-lpr-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80650-nemrod-buraliste-lpr-rp-relais-poste-commercant"
         },
         {
           "categorie": "Santé & urgences",
@@ -44986,7 +45301,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "QUESNOY LE MONTANT MAIRIE AP",
+          "nom": "QUESNOY LE MONTANT MAIRIE Agence postale communale",
           "adresse": "3 PLACE DE LA MAIRIE 80132 QUESNOY LE MONTANT",
           "implantationCommuneInsee": "80654",
           "implantationCommuneNom": "Quesnoy-le-Montant",
@@ -44996,10 +45311,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Quesnoy-le-Montant (80654)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80654"
         }
       ]
@@ -45125,10 +45442,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Quevauvillers (80656)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80656-bp"
         },
         {
@@ -45908,7 +46227,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "RIBEMONT SUR ANCRE MAIRIE AP",
+          "nom": "RIBEMONT SUR ANCRE MAIRIE Agence postale communale",
           "adresse": "4 RUE DE LA POSTE 80800 RIBEMONT SUR ANCRE",
           "implantationCommuneInsee": "80672",
           "implantationCommuneNom": "Ribemont-sur-Ancre",
@@ -45918,10 +46237,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ribemont-sur-Ancre (80672)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80672"
         },
         {
@@ -46088,10 +46409,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Rivery (80674)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80674-bp"
         },
         {
@@ -46359,10 +46682,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Roisel (80677)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80677-bp"
         },
         {
@@ -46473,7 +46798,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ROLLOT MAIRIE AP",
+          "nom": "ROLLOT MAIRIE Agence postale communale",
           "adresse": "15 RUE SAINT NICOLAS 80500 ROLLOT",
           "implantationCommuneInsee": "80678",
           "implantationCommuneNom": "Rollot",
@@ -46483,10 +46808,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Rollot (80678)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80678"
         }
       ]
@@ -46553,7 +46880,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "LE RONSSOY MAIRIE AP",
+          "nom": "LE RONSSOY MAIRIE Agence postale communale",
           "adresse": "7 RUE CHARLES DE GAULLE MAIRIE DU RONSSOY 80740 LE RONSSOY",
           "implantationCommuneInsee": "80679",
           "implantationCommuneNom": "Ronssoy",
@@ -46563,11 +46890,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Ronssoy (80679)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80679-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80679-mairie-agence-postale-communale"
         }
       ]
     },
@@ -46682,10 +47011,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Rosières-en-Santerre (80680)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80680-bp"
         },
         {
@@ -47100,10 +47431,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Roye (80685)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste",
+            "Services/équipements : affranchissement libre service"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80685"
         },
         {
@@ -47374,7 +47708,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "RUBEMPRE MAIRIE AP",
+          "nom": "RUBEMPRE MAIRIE Agence postale communale",
           "adresse": "18 RUE RICHARD VILBERT 80260 RUBEMPRE",
           "implantationCommuneInsee": "80686",
           "implantationCommuneNom": "Rubempré",
@@ -47384,10 +47718,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Rubempré (80686)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80686"
         },
         {
@@ -47667,10 +48003,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Rue (80688)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80688-bp"
         },
         {
@@ -47685,10 +48023,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Rue (80688)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80688-preface-presse-buraliste-lpp"
         },
         {
@@ -47990,10 +48330,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Sailly-Flibeaucourt (80692)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80692-bp"
         },
         {
@@ -48062,7 +48404,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "SAILLY LAURETTE MAIRIE AP",
+          "nom": "SAILLY LAURETTE MAIRIE Agence postale communale",
           "adresse": "1 RUE DE MOREUIL 80800 SAILLY LAURETTE",
           "implantationCommuneInsee": "80693",
           "implantationCommuneNom": "Sailly-Laurette",
@@ -48072,10 +48414,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Sailly-Laurette (80693)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80693"
         }
       ]
@@ -48282,10 +48626,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Sains-en-Amiénois (80696)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80696-bp"
         },
         {
@@ -48526,7 +48872,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ST BLIMONT MAIRIE AP",
+          "nom": "ST BLIMONT MAIRIE Agence postale communale",
           "adresse": "2 RUE DE L EGLISE 80960 ST BLIMONT",
           "implantationCommuneInsee": "80700",
           "implantationCommuneNom": "Saint-Blimont",
@@ -48536,11 +48882,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Blimont (80700)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80700-st-blimont-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80700-st-blimont-mairie-agence-postale-communale"
         }
       ]
     },
@@ -48886,7 +49234,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ST LEGER LES DOMART MAIRIE AP",
+          "nom": "ST LEGER LES DOMART MAIRIE Agence postale communale",
           "adresse": "17 RUE ANATOLE JOVELET 80780 ST LEGER LES DOMART",
           "implantationCommuneInsee": "80706",
           "implantationCommuneNom": "Saint-Léger-lès-Domart",
@@ -48896,11 +49244,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Léger-lès-Domart (80706)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80706-st-leger-domart-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80706-st-leger-domart-mairie-agence-postale-communale"
         },
         {
           "categorie": "Santé & urgences",
@@ -49259,7 +49609,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ST OUEN MAIRIE AP",
+          "nom": "ST OUEN MAIRIE Agence postale communale",
           "adresse": "7 RUE PHILIPPE LOUIS 80610 ST OUEN",
           "implantationCommuneInsee": "80711",
           "implantationCommuneNom": "Saint-Ouen",
@@ -49269,11 +49619,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Ouen (80711)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80711-st-ouen-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80711-st-ouen-mairie-agence-postale-communale"
         },
         {
           "categorie": "Déchèterie",
@@ -49539,7 +49891,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ST QUENTIN CH CAFAY PRESSE BURAL RP",
+          "nom": "ST QUENTIN CH CAFAY PRESSE BURAL RP — Relais poste commerçant",
           "adresse": "60 RUE DE BAS 80880 ST QUENTIN LA MOTTE CROIX BAILLY",
           "implantationCommuneInsee": "80714",
           "implantationCommuneNom": "Saint-Quentin-la-Motte-Croix-au-Bailly",
@@ -49549,11 +49901,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Quentin-la-Motte-Croix-au-Bailly (80714)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80714-st-quentin-ch-cafay-presse-bural-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80714-st-quentin-ch-cafay-presse-bural-rp-relais-poste-commercant"
         }
       ]
     },
@@ -49601,7 +49955,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ST RIQUIER MAIRIE AP",
+          "nom": "ST RIQUIER MAIRIE Agence postale communale",
           "adresse": "9 RUE NOTRE DAME 80135 ST RIQUIER",
           "implantationCommuneInsee": "80716",
           "implantationCommuneNom": "Saint-Riquier",
@@ -49611,11 +49965,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Riquier (80716)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80716-st-riquier-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80716-st-riquier-mairie-agence-postale-communale"
         },
         {
           "categorie": "Santé & urgences",
@@ -49739,7 +50095,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "ST SAUFLIEU MAIRIE AP",
+          "nom": "ST SAUFLIEU MAIRIE Agence postale communale",
           "adresse": "3 RUE DE LA VILLE 80160 ST SAUFLIEU",
           "implantationCommuneInsee": "80717",
           "implantationCommuneNom": "Saint-Sauflieu",
@@ -49749,11 +50105,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Sauflieu (80717)",
             "Type de point de contact : Agence postale communale"
           ],
-          "idService": "la-poste-80717-st-sauflieu-mairie-ap"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80717-st-sauflieu-mairie-agence-postale-communale"
         },
         {
           "categorie": "Santé & urgences",
@@ -50071,10 +50429,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80721-bp"
         },
         {
@@ -50402,10 +50762,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Saleux (80724)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80724-bp"
         },
         {
@@ -50585,7 +50947,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "SALOUEL E.LECLERC RP",
+          "nom": "SALOUEL E.LECLERC RP — Relais poste commerçant",
           "adresse": "1 RUE ALBERT CAMUS 80480 SALOUEL",
           "implantationCommuneInsee": "80725",
           "implantationCommuneNom": "Salouël",
@@ -50595,11 +50957,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Salouël (80725)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80725-e-leclerc-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80725-e-leclerc-rp-relais-poste-commercant"
         },
         {
           "categorie": "Santé & urgences",
@@ -50999,7 +51363,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "SENARPONT L 80 BAR PRESSE BURALI RP",
+          "nom": "SENARPONT L 80 BAR PRESSE BURALI RP — Relais poste commerçant",
           "adresse": "50 PLACE DU GENERAL LECLERC 80140 SENARPONT",
           "implantationCommuneInsee": "80732",
           "implantationCommuneNom": "Senarpont",
@@ -51009,11 +51373,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Senarpont (80732)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80732-80-bar-presse-burali-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80732-80-bar-presse-burali-rp-relais-poste-commercant"
         },
         {
           "categorie": "Santé & urgences",
@@ -51857,7 +52223,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "THEZY COULEURS D ANTAN CAFE BURA RP",
+          "nom": "THEZY COULEURS D ANTAN CAFE BURA RP — Relais poste commerçant",
           "adresse": "1 RUE DE L EGLISE COULEURS DANTAN 80440 THEZY GLIMONT",
           "implantationCommuneInsee": "80752",
           "implantationCommuneNom": "Thézy-Glimont",
@@ -51867,11 +52233,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Thézy-Glimont (80752)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80752-thezy-couleurs-antan-cafe-bura-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80752-thezy-couleurs-antan-cafe-bura-rp-relais-poste-commercant"
         }
       ]
     },
@@ -52320,7 +52688,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "TINCOURT BOUCLY MAIRIE AP",
+          "nom": "TINCOURT BOUCLY MAIRIE Agence postale communale",
           "adresse": "2 rue d hamel 80240 TINCOURT BOUCLY",
           "implantationCommuneInsee": "80762",
           "implantationCommuneNom": "Tincourt-Boucly",
@@ -52330,10 +52698,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Tincourt-Boucly (80762)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80762"
         }
       ]
@@ -52466,7 +52836,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "TOURS EN VIMEU MAIRIE AP",
+          "nom": "TOURS EN VIMEU MAIRIE Agence postale communale",
           "adresse": "2 RUE DU HAUT 80210 TOURS EN VIMEU",
           "implantationCommuneInsee": "80765",
           "implantationCommuneNom": "Tours-en-Vimeu",
@@ -52476,10 +52846,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Tours-en-Vimeu (80765)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80765"
         },
         {
@@ -52549,7 +52921,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "TOUTENCOURT MAIRIE AP",
+          "nom": "TOUTENCOURT MAIRIE Agence postale communale",
           "adresse": "3 RUE LONGUE 80560 TOUTENCOURT",
           "implantationCommuneInsee": "80766",
           "implantationCommuneNom": "Toutencourt",
@@ -52559,10 +52931,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Toutencourt (80766)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80766"
         }
       ]
@@ -52657,7 +53031,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "TROIS RIVIERES MAIRIE AP",
+          "nom": "TROIS RIVIERES MAIRIE Agence postale communale",
           "adresse": "1 PLACE DU 8 MAI 1945 80500 TROIS RIVIERES",
           "implantationCommuneInsee": "80625",
           "implantationCommuneNom": "Trois-Rivières",
@@ -52667,10 +53041,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Trois-Rivières (80625)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80625"
         },
         {
@@ -53012,7 +53388,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "VALINES MAIRIE AP",
+          "nom": "VALINES MAIRIE Agence postale communale",
           "adresse": "36 ROUTE NATIONALE 80210 VALINES",
           "implantationCommuneInsee": "80775",
           "implantationCommuneNom": "Valines",
@@ -53022,10 +53398,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Valines (80775)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80775"
         }
       ]
@@ -53835,7 +54213,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "VIGNACOURT MAIRIE AP",
+          "nom": "VIGNACOURT MAIRIE Agence postale communale",
           "adresse": "222 RUE GODARD DUBUC 80650 VIGNACOURT",
           "implantationCommuneInsee": "80793",
           "implantationCommuneNom": "Vignacourt",
@@ -53845,10 +54223,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Vignacourt (80793)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80793"
         },
         {
@@ -54248,10 +54628,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Villers-Bocage (80798)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80798-bp"
         },
         {
@@ -54428,15 +54810,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Villers-Bretonneux (80799)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80799-bp"
         },
         {
           "categorie": "La Poste",
-          "nom": "VILLERS BRETONNEUX MAIRIE AP",
+          "nom": "VILLERS BRETONNEUX MAIRIE Agence postale communale",
           "adresse": "PLACE DU GENERAL DE GAULLE 80800 VILLERS BRETONNEUX",
           "implantationCommuneInsee": "80799",
           "implantationCommuneNom": "Villers-Bretonneux",
@@ -54446,10 +54830,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Villers-Bretonneux (80799)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80799"
         },
         {
@@ -54464,15 +54850,17 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Villers-Bretonneux (80799)",
             "Type de point de contact : Point partenaire"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80799-forum-burali-lpp"
         },
         {
           "categorie": "La Poste",
-          "nom": "VILLERS BRETONNEUX AUCHAN RP",
+          "nom": "VILLERS BRETONNEUX AUCHAN RP — Relais poste commerçant",
           "adresse": "ROUTE DE DEMUIN 80800 VILLERS BRETONNEUX",
           "implantationCommuneInsee": "80799",
           "implantationCommuneNom": "Villers-Bretonneux",
@@ -54482,11 +54870,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Villers-Bretonneux (80799)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80799-auchan-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80799-auchan-rp-relais-poste-commercant"
         },
         {
           "categorie": "Déchèterie",
@@ -54821,7 +55211,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "VILLERS FAUCON MAIRIE AP",
+          "nom": "VILLERS FAUCON MAIRIE Agence postale communale",
           "adresse": "20 RUE DE SAINT QUENTIN 80240 VILLERS FAUCON",
           "implantationCommuneInsee": "80802",
           "implantationCommuneNom": "Villers-Faucon",
@@ -54831,10 +55221,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Villers-Faucon (80802)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80802"
         }
       ]
@@ -55082,7 +55474,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "VIRONCHAUX MARAICHAGE RP",
+          "nom": "VIRONCHAUX MARAICHAGE RP — Relais poste commerçant",
           "adresse": "200 RUE LOUIS VOILMY 80150 VIRONCHAUX",
           "implantationCommuneInsee": "80808",
           "implantationCommuneNom": "Vironchaux",
@@ -55092,11 +55484,13 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Vironchaux (80808)",
-            "Type de point de contact : Relais poste"
+            "Type de point de contact : Relais poste commerçant"
           ],
-          "idService": "la-poste-80808-maraichage-rp"
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
+          "idService": "la-poste-80808-maraichage-rp-relais-poste-commercant"
         }
       ]
     },
@@ -55454,7 +55848,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "VRON MAIRIE AP",
+          "nom": "VRON MAIRIE Agence postale communale",
           "adresse": "8 RUE LEON TERNISIEN 80120 VRON",
           "implantationCommuneInsee": "80815",
           "implantationCommuneNom": "Vron",
@@ -55464,10 +55858,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Vron (80815)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80815"
         },
         {
@@ -55604,7 +56000,7 @@
         },
         {
           "categorie": "La Poste",
-          "nom": "WARLOY BAILLON MAIRIE AP",
+          "nom": "WARLOY BAILLON MAIRIE Agence postale communale",
           "adresse": "11 RUE DU GENERAL LECLERC 80300 WARLOY BAILLON",
           "implantationCommuneInsee": "80820",
           "implantationCommuneNom": "Warloy-Baillon",
@@ -55614,10 +56010,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Warloy-Baillon (80820)",
             "Type de point de contact : Agence postale communale"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "poste-commune-80820"
         },
         {
@@ -56156,10 +56554,12 @@
           "motifRattachement": "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
           "source": "Open Data La Poste",
           "preuves": [
-            "Source : Open Data La Poste (laposte-poincont)",
+            "Source : Open Data La Poste",
             "Commune d'implantation : Woincourt (80827)",
-            "Type de point de contact : Bureau de Poste"
+            "Type de point de contact : Bureau de poste"
           ],
+          "collectiviteCompetente": "",
+          "gestionnaire": "",
           "idService": "la-poste-80827-bp"
         },
         {
