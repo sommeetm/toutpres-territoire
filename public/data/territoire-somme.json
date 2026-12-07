@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T14:32:55.972Z",
+  "updatedAt": "2026-12-07T14:42:21.854Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -647,24 +647,20 @@
         {
           "idService": "mairie-principale-80016",
           "categorie": "Mairie & démarches",
-          "nom": "Mairie - Albert",
-          "adresse": "Place Émile-Leturcq 80301 Albert Cedex",
+          "nom": "Point justice Mairie d'Albert",
+          "adresse": "80300 Albert",
           "implantationCommuneInsee": "80016",
           "implantationCommuneNom": "Albert",
           "communeStrict": true,
-          "telephone": "03 22 74 38 38",
-          "email": "mairie@ville-albert.fr",
-          "siteWeb": "http://www.ville-albert.fr",
-          "horaires": [
-            "Lundi au Vendredi : 09h00 - 12h00 / 13h30 - 18h00"
-          ],
+          "telephone": "",
+          "email": "",
+          "siteWeb": "",
           "rattachement": "confirme",
           "motifRattachement": "Mairie officielle implantée sur la commune (Annuaire Service-Public)",
           "source": "Annuaire Service-Public",
           "preuves": [
             "Source : Annuaire Service-Public",
-            "Code INSEE : 80016",
-            "Courriel : mairie@ville-albert.fr"
+            "Code INSEE : 80016"
           ]
         }
       ]
@@ -903,6 +899,28 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80021",
             "Courriel : maire-amiens@amiens-metropole.com"
+          ]
+        },
+        {
+          "idService": "mairie-annexe-80021-commissariat-de-police-d-amiens-secteur-centre",
+          "categorie": "Mairie & démarches",
+          "nom": "Commissariat de police d'Amiens - Secteur Centre",
+          "adresse": "23 rue des otages 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "telephone": "03 64 51 80 00",
+          "email": "",
+          "siteWeb": "https://www.masecurite.interieur.gouv.fr/fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 14h00 - 17h30"
+          ],
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie annexe / de secteur implantée sur la commune (Annuaire Service-Public)",
+          "source": "Annuaire Service-Public",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
           ]
         }
       ]
@@ -16206,24 +16224,20 @@
         {
           "idService": "mairie-principale-80368",
           "categorie": "Mairie & démarches",
-          "nom": "Mairie - Friville-Escarbotin",
-          "adresse": "Place Jean-Jaurès 80530 Friville-Escarbotin",
+          "nom": "Point justice de la Mairie de Friville-Escarbotin",
+          "adresse": "80130 Friville-Escarbotin",
           "implantationCommuneInsee": "80368",
           "implantationCommuneNom": "Friville-Escarbotin",
           "communeStrict": true,
-          "telephone": "03 22 60 36 60",
-          "email": "contact@ville-friville-escarbotin.fr",
-          "siteWeb": "https://www.ville-friville-escarbotin.fr/",
-          "horaires": [
-            "Lundi au Vendredi : 08h30 - 12h00 / 13h30 - 18h00"
-          ],
+          "telephone": "",
+          "email": "",
+          "siteWeb": "",
           "rattachement": "confirme",
           "motifRattachement": "Mairie officielle implantée sur la commune (Annuaire Service-Public)",
           "source": "Annuaire Service-Public",
           "preuves": [
             "Source : Annuaire Service-Public",
-            "Code INSEE : 80368",
-            "Courriel : contact@ville-friville-escarbotin.fr"
+            "Code INSEE : 80368"
           ]
         }
       ]
