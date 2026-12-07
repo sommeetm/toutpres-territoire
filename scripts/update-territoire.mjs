@@ -1823,6 +1823,18 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
     "dentiste",
   ];
 
+  const nafCodes = [
+    "86.21Z",
+    "47.73Z",
+    "86.23Z",
+    "86.90E",
+    "86.10Z",
+    "86.22C",
+    "86.90A",
+    "86.90B",
+    "86.90F",
+  ];
+
   const seenSiret = new Set();
   let consecutive429 = 0;
 
@@ -1970,50 +1982,45 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
     }
   }
 
-  const maxCommuneLookups = Number(
-    process.env.MAX_SIRENE_COMMUNE_LOOKUPS || 40
-  );
-  const communesSansSante = communesBase
-    .filter((c) => !(byImplantationInsee.get(c.code) || []).length)
-    .slice(0, maxCommuneLookups);
-  const healthNafParam =
-    "47.73Z,86.10Z,86.21Z,86.22C,86.23Z,86.90A,86.90B,86.90E,86.90F";
-
-  for (let idx = 0; idx < communesSansSante.length; idx++) {
+  for (const nafCode of nafCodes) {
     if (consecutive429 >= 3) {
       console.warn(
-        "Recherche Entreprises Commune : limite HTTP 429 atteinte, arrêt du complément par commune."
+        "Recherche Entreprises NAF : limite HTTP 429 atteinte, pause de 8s..."
       );
-      break;
+      await sleep(8000);
+      consecutive429 = 0;
     }
 
-    const comm = communesSansSante[idx];
-    try {
-      const url = `https://recherche-entreprises.api.gouv.fr/search?code_commune=${encodeURIComponent(
-        comm.code
-      )}&activite_principale=${encodeURIComponent(
-        healthNafParam
-      )}&per_page=25&page=1`;
-      const res = await fetchWithRetry(url, {
-        retries: 1,
-        timeoutMs: 10000,
-        label: `Recherche Entreprises Commune (${comm.code})`,
-      });
-      const json = await res.json();
-      const results = json.results || [];
-      consecutive429 = 0;
-      if (results.length > 0) {
+    for (let page = 1; page <= 12; page++) {
+      try {
+        const url = `https://recherche-entreprises.api.gouv.fr/search?departement=${encodeURIComponent(
+          deptCode
+        )}&activite_principale=${encodeURIComponent(
+          nafCode
+        )}&per_page=25&page=${page}`;
+        const res = await fetchWithRetry(url, {
+          retries: 1,
+          timeoutMs: 12000,
+          label: `Recherche Entreprises NAF (${nafCode}, p=${page})`,
+        });
+        const json = await res.json();
+        const results = json.results || [];
+        consecutive429 = 0;
+        if (results.length === 0) break;
         ok = true;
         ingestSirenePage(results);
-      }
-    } catch (err) {
-      if (String(err.message).includes("429")) {
-        consecutive429 += 1;
-        await sleep(4500);
+        if (results.length < 25) break;
+        await sleep(650);
+      } catch (err) {
+        if (String(err.message).includes("429")) {
+          consecutive429 += 1;
+          await sleep(4500);
+        } else {
+          console.warn(`Recherche Entreprises NAF (${nafCode}) : ${err.message}`);
+        }
+        break;
       }
     }
-
-    await sleep(700);
   }
 
   console.log(
