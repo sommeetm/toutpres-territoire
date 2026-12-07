@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T14:50:44.156Z",
+  "updatedAt": "2026-12-07T15:01:47.991Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -899,28 +899,6 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80021",
             "Courriel : maire-amiens@amiens-metropole.com"
-          ]
-        },
-        {
-          "idService": "mairie-annexe-80021-commissariat-de-police-d-amiens-secteur-centre",
-          "categorie": "Mairie & démarches",
-          "nom": "Commissariat de police d'Amiens - Secteur Centre",
-          "adresse": "23 rue des otages 80000 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "communeStrict": true,
-          "telephone": "03 64 51 80 00",
-          "email": "",
-          "siteWeb": "https://www.masecurite.interieur.gouv.fr/fr",
-          "horaires": [
-            "Lundi au Vendredi : 08h30 - 12h00 / 14h00 - 17h30"
-          ],
-          "rattachement": "confirme",
-          "motifRattachement": "Mairie annexe / de secteur implantée sur la commune (Annuaire Service-Public)",
-          "source": "Annuaire Service-Public",
-          "preuves": [
-            "Source : Annuaire Service-Public",
-            "Code INSEE : 80021"
           ]
         }
       ]
