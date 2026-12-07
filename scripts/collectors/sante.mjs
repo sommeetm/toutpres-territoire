@@ -13,6 +13,9 @@ import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
 
+// Emprise géographique approximative du département de la Somme (80) : sud, ouest, nord, est
+const SOMME_BBOX = "49.60,1.35,50.38,3.18";
+
 const ALLOWED_HEALTH_TYPES = new Set([
   "hopital",
   "medecin",
@@ -20,7 +23,6 @@ const ALLOWED_HEALTH_TYPES = new Set([
   "maison_sante",
 ]);
 
-// Exclusions strictes : pôles administratifs du CHU, ARS, CPAM, médecine du travail, labos, etc.
 const EXCLUDED_HEALTH_PATTERN =
   /\b(pole\s+performance|pole\s+ressources\s+humaines|pole\s+strategie|achats|finances|affaires\s+medicales|direction\s+generale|enseignement\s+et\s+soins|ars\b|agence\s+regionale|cpam\b|caisse\s+primaire|assurance\s+maladie|medecine\s+du\s+travail|sante\s+au\s+travail|interentreprises|laboratoire|clinique|dentiste|chirurgien\s+dentiste|infirmier|kinesitherapeute|orthophoniste|veterinaire|ehpad|maison\s+de\s+retraite|pmi\b|vaccination|cegidd|cmp\b)\b/;
 
@@ -28,7 +30,7 @@ function classifyAllowedHealthType(nomNorm, tags = {}) {
   const amenity = cleanText(tags.amenity).toLowerCase();
   const healthcare = cleanText(tags.healthcare).toLowerCase();
 
-  if (!nomNorm || EXCLUDED_HEALTH_PATTERN.test(nomNorm)) {
+  if (EXCLUDED_HEALTH_PATTERN.test(nomNorm)) {
     return null;
   }
 
@@ -41,7 +43,7 @@ function classifyAllowedHealthType(nomNorm, tags = {}) {
     return "pharmacie";
   }
 
-  // 2. Hôpitaux (uniquement l'établissement hospitalier, pas les pôles administratifs)
+  // 2. Hôpitaux
   if (
     amenity === "hospital" ||
     healthcare === "hospital" ||
@@ -96,7 +98,7 @@ function applyOfficialHospitalOverrides(item) {
   return item;
 }
 
-function findNearestCommune(lat, lon, communesBase, maxKm = 8) {
+function findNearestCommune(lat, lon, communesBase, maxKm = 6) {
   if (typeof lat !== "number" || typeof lon !== "number") return null;
   let best = null;
   let bestDist = Infinity;
@@ -136,7 +138,7 @@ function resolveCommuneFromData(
     );
     if (cpMatches.length === 1) return cpMatches[0];
     if (cpMatches.length > 1) {
-      const nearestByCp = findNearestCommune(lat, lon, cpMatches, 15);
+      const nearestByCp = findNearestCommune(lat, lon, cpMatches, 12);
       if (nearestByCp) return nearestByCp;
     }
   }
@@ -147,215 +149,176 @@ function resolveCommuneFromData(
     if (match) return match;
   }
 
-  return findNearestCommune(lat, lon, communesBase, 8);
+  return findNearestCommune(lat, lon, communesBase, 6);
 }
 
 /**
- * 1. Assurance Maladie (data.ameli.fr) :
- *    Médecins généralistes (regroupés en cabinets médicaux par adresse) + Pharmacies
+ * 1. OpenStreetMap (Overpass sur bbox Somme) :
+ *    Pharmacies, Médecins / cabinets médicaux, Maisons de santé / médicales, Hôpitaux
  */
-async function fetchAmeliSante(deptCode, communesBase, communesByCode) {
-  const items = [];
-  const cabinetsByKey = new Map();
-  const limit = 100;
-  let offset = 0;
-  let total = Infinity;
-  let pages = 0;
+async function fetchOverpassSanteDept(deptCode, communesBase, communesByCode) {
+  const bbox = deptCode === "80" ? SOMME_BBOX : SOMME_BBOX;
+  const query = `
+[out:json][timeout:30];
+(
+  node["amenity"~"pharmacy|hospital|doctors"](${bbox});
+  way["amenity"~"pharmacy|hospital|doctors"](${bbox});
+  node["healthcare"~"pharmacy|hospital|doctor"](${bbox});
+  way["healthcare"~"pharmacy|hospital|doctor"](${bbox});
+  node["name"~"maison de sante|maison medicale|cabinet medical|medecin|docteur|hopital|pharmacie",i](${bbox});
+  way["name"~"maison de sante|maison medicale|cabinet medical|medecin|docteur|hopital|pharmacie",i](${bbox});
+);
+out center tags;
+  `.trim();
 
-  while (offset < total && pages < 40) {
-    pages += 1;
-    const where = encodeURIComponent(
-      `code_departement = "${deptCode}" AND (libelle_profession = "Médecin généraliste" OR libelle_profession = "Pharmacien")`
-    );
-    const url = `https://data.ameli.fr/api/explore/v2.1/catalog/datasets/annuaire-sante-professionnels-de-sante/records?where=${where}&limit=${limit}&offset=${offset}`;
+  const endpoints = [
+    "https://overpass-api.de/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+  ];
 
-    let json;
+  for (const endpoint of endpoints) {
     try {
-      const res = await fetchWithRetry(url, {
+      const res = await fetchWithRetry(endpoint, {
         retries: 2,
-        timeoutMs: 15000,
-        label: `Ameli Annuaire Santé (${deptCode}, offset=${offset})`,
-        cacheNamespace: "ameli-sante-v1",
+        timeoutMs: 25000,
+        label: `Overpass Santé (${deptCode})`,
+        fetchOptions: {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+          },
+          body: `data=${encodeURIComponent(query)}`,
+        },
+        cacheNamespace: "overpass-sante-v4",
+        cacheKey: `sante-v4:${deptCode}:${query}`,
         cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
       });
-      json = await res.json();
-    } catch (err) {
-      console.warn(`[Santé Ameli] Arrêt pagination (${err.message})`);
-      break;
-    }
 
-    total = json.total_count ?? 0;
-    const records = json.results ?? [];
-    if (records.length === 0) break;
+      const json = await res.json();
+      const elements = Array.isArray(json.elements) ? json.elements : [];
+      const candidates = [];
 
-    for (const r of records) {
-      const profession = normalizeKeyPart(r.libelle_profession || "");
-      const isPharma = profession.includes("pharmacien");
-      const isMedecin = profession.includes("medecin generaliste");
-      if (!isPharma && !isMedecin) continue;
+      for (const el of elements) {
+        const tags = el.tags || {};
+        const amenity = cleanText(tags.amenity).toLowerCase();
+        const healthcare = cleanText(tags.healthcare).toLowerCase();
 
-      const lat =
-        typeof r.coordonnees?.lat === "number" ? r.coordonnees.lat : null;
-      const lon =
-        typeof r.coordonnees?.lon === "number" ? r.coordonnees.lon : null;
+        let nom = cleanText(tags.name || tags["name:fr"] || "");
+        if (!nom) {
+          if (amenity === "pharmacy" || healthcare === "pharmacy") {
+            nom = "Pharmacie";
+          } else if (amenity === "hospital" || healthcare === "hospital") {
+            nom = "Hôpital";
+          } else if (amenity === "doctors" || healthcare === "doctor") {
+            nom = "Cabinet médical";
+          }
+        }
 
-      const commune = resolveCommuneFromData(
-        {
-          insee: r.code_commune || r.code_insee,
-          postcode: r.code_postal,
-          city: r.commune || r.libelle_commune,
-          lat,
-          lon,
-        },
-        communesBase,
-        communesByCode
-      );
-      if (!commune) continue;
+        const nomNorm = normalizeKeyPart(nom);
+        const type = classifyAllowedHealthType(nomNorm, tags);
+        if (!type || !ALLOWED_HEALTH_TYPES.has(type)) continue;
 
-      const adresseRaw = cleanText(
-        [r.adresse, r.code_postal || commune.codePostal, commune.nom]
-          .filter(Boolean)
-          .join(" ")
-      );
-      const tel = formatPhoneFr(r.telephone || "") || null;
-      const praticienNom = cleanText(
-        [r.civilite, r.prenom, r.nom].filter(Boolean).join(" ")
-      );
+        const latRaw = el.lat ?? el.center?.lat;
+        const lonRaw = el.lon ?? el.center?.lon;
+        const commune = resolveCommuneFromData(
+          {
+            insee: tags["ref:INSEE"],
+            postcode: tags["addr:postcode"],
+            city: tags["addr:city"],
+            lat: latRaw,
+            lon: lonRaw,
+          },
+          communesBase,
+          communesByCode
+        );
+        if (!commune) continue;
 
-      if (isPharma) {
-        const nomPharma =
-          cleanText(r.raison_sociale || r.nom_structure || "") ||
-          (praticienNom ? `Pharmacie (${praticienNom})` : "Pharmacie");
-        const id = `ameli-pharma-${commune.code}-${slugify(`${nomPharma}-${adresseRaw}`)}`;
+        const displayName =
+          nom ||
+          (type === "pharmacie"
+            ? "Pharmacie"
+            : type === "maison_sante"
+              ? "Maison de santé"
+              : type === "hopital"
+                ? "Hôpital"
+                : "Cabinet médical");
 
-        items.push({
+        const voie = cleanText(
+          [tags["addr:housenumber"], tags["addr:street"] || tags["addr:place"]]
+            .filter(Boolean)
+            .join(" ")
+        );
+        const cp = cleanText(tags["addr:postcode"]) || commune.codePostal;
+        const ville = cleanText(tags["addr:city"]) || commune.nom;
+        const adresseBrute = cleanText(
+          [voie, cp, ville].filter(Boolean).join(" ")
+        );
+        const osmId = `${el.type}/${el.id}`;
+        const id = `osm-sante-${commune.code}-${slugify(`${displayName}-${osmId}`)}`;
+
+        const rawItem = {
           id,
           idService: id,
           categorie: "Santé",
           categorieAffichage: "Santé",
-          type: "pharmacie",
-          nom: nomPharma,
+          type,
+          nom: displayName,
           commune: commune.nom,
           codeInsee: commune.code,
-          codePostal: cleanText(r.code_postal || "") || commune.codePostal,
-          adresse: adresseRaw || `${commune.codePostal} ${commune.nom}`,
+          codePostal: cp || null,
+          adresse:
+            adresseBrute || `${commune.codePostal || ""} ${commune.nom}`.trim(),
           implantationCommuneInsee: commune.code,
           implantationCommuneNom: commune.nom,
           communeStrict: true,
-          gestionnaire: `Commune de ${commune.nom}`,
-          telephone: tel,
-          email: null,
-          siteWeb: null,
-          latitude: lat ?? commune.lat,
-          longitude: lon ?? commune.lon,
+          gestionnaire:
+            cleanText(tags.operator || "") || `Commune de ${commune.nom}`,
+          telephone:
+            formatPhoneFr(tags.phone || tags["contact:phone"] || "") || null,
+          email:
+            extractEmail(tags.email || tags["contact:email"] || "") || null,
+          siteWeb:
+            extractSiteWeb(tags.website || tags["contact:website"] || "") ||
+            null,
+          latitude:
+            typeof latRaw === "number" ? Number(latRaw.toFixed(6)) : commune.lat,
+          longitude:
+            typeof lonRaw === "number" ? Number(lonRaw.toFixed(6)) : commune.lon,
           siret: null,
-          osmId: null,
+          osmId,
           statutVerification: "confirme",
           rattachement: "confirme",
           motifRattachement:
-            "Pharmacie recensée dans l'Annuaire Santé (Assurance Maladie)",
+            "Établissement / professionnel de santé recensé via OpenStreetMap",
           source: {
-            type: "ameli",
-            url: "https://data.ameli.fr/",
+            type: "openstreetmap",
+            url: `https://www.openstreetmap.org/${osmId}`,
           },
           sources: [
             {
-              type: "ameli",
-              url: "https://data.ameli.fr/",
+              type: "openstreetmap",
+              url: `https://www.openstreetmap.org/${osmId}`,
+              osmId,
               dateCollecte: COLLECT_DATE,
             },
           ],
           dateCollecte: COLLECT_DATE,
           preuves: [
-            "Source : Annuaire Santé (Assurance Maladie)",
+            `Source : OpenStreetMap (${osmId})`,
             `Code INSEE : ${commune.code}`,
           ],
-        });
-      } else if (isMedecin) {
-        // Regrouper les médecins généralistes par adresse de cabinet
-        const addrNorm = normalizeKeyPart(adresseRaw || commune.nom);
-        const cabKey = `${commune.code}|${addrNorm}`;
+        };
 
-        if (!cabinetsByKey.has(cabKey)) {
-          cabinetsByKey.set(cabKey, {
-            commune,
-            adresse: adresseRaw || `${commune.codePostal} ${commune.nom}`,
-            codePostal: cleanText(r.code_postal || "") || commune.codePostal,
-            telephone: tel,
-            latitude: lat ?? commune.lat,
-            longitude: lon ?? commune.lon,
-            praticiens: new Set(),
-          });
-        }
-        const cab = cabinetsByKey.get(cabKey);
-        if (!cab.telephone && tel) cab.telephone = tel;
-        if (praticienNom) cab.praticiens.add(praticienNom);
+        candidates.push(applyOfficialHospitalOverrides(rawItem));
       }
+
+      return candidates;
+    } catch (err) {
+      console.warn(`[Santé Overpass] ${endpoint} échec (${err.message})`);
     }
-
-    offset += limit;
   }
 
-  for (const [cabKey, cab] of cabinetsByKey.entries()) {
-    const praticiensList = Array.from(cab.praticiens);
-    const nomCabinet =
-      praticiensList.length === 1
-        ? `Cabinet médical — ${praticiensList[0]} (Médecin généraliste)`
-        : praticiensList.length > 1
-          ? `Cabinet médical (${praticiensList.length} médecins généralistes : ${praticiensList.slice(0, 3).join(", ")}${praticiensList.length > 3 ? "…" : ""})`
-          : `Cabinet médical — Médecin généraliste (${cab.commune.nom})`;
-
-    const id = `ameli-cabinet-${cab.commune.code}-${slugify(cabKey)}`;
-
-    items.push({
-      id,
-      idService: id,
-      categorie: "Santé",
-      categorieAffichage: "Santé",
-      type: "medecin",
-      nom: nomCabinet,
-      commune: cab.commune.nom,
-      codeInsee: cab.commune.code,
-      codePostal: cab.codePostal,
-      adresse: cab.adresse,
-      implantationCommuneInsee: cab.commune.code,
-      implantationCommuneNom: cab.commune.nom,
-      communeStrict: true,
-      gestionnaire: `Commune de ${cab.commune.nom}`,
-      telephone: cab.telephone,
-      email: null,
-      siteWeb: null,
-      latitude: cab.latitude,
-      longitude: cab.longitude,
-      siret: null,
-      osmId: null,
-      statutVerification: "confirme",
-      rattachement: "confirme",
-      motifRattachement:
-        "Cabinet de médecine générale recensé dans l'Annuaire Santé (Assurance Maladie)",
-      source: {
-        type: "ameli",
-        url: "https://data.ameli.fr/",
-      },
-      sources: [
-        {
-          type: "ameli",
-          url: "https://data.ameli.fr/",
-          dateCollecte: COLLECT_DATE,
-        },
-      ],
-      dateCollecte: COLLECT_DATE,
-      preuves: [
-        "Source : Annuaire Santé (Assurance Maladie)",
-        `Code INSEE : ${cab.commune.code}`,
-        ...(praticiensList.length > 0
-          ? [`Médecins : ${praticiensList.join(", ")}`]
-          : []),
-      ],
-    });
-  }
-
-  return items;
+  return [];
 }
 
 /**
@@ -379,7 +342,7 @@ async function fetchServicePublicSante(deptCode, communesByCode) {
       retries: 2,
       timeoutMs: 12000,
       label: `Service-Public Santé (${deptCode}, offset=${offset})`,
-      cacheNamespace: "service-public-sante-v2",
+      cacheNamespace: "service-public-sante-v4",
       cacheMaxAgeMs: 24 * 3600 * 1000,
     });
 
@@ -480,166 +443,6 @@ async function fetchServicePublicSante(deptCode, communesByCode) {
   return items;
 }
 
-/**
- * 3. OpenStreetMap (Overpass) : Maisons de santé / médicales, pharmacies, cabinets médicaux
- */
-async function fetchOverpassSanteDept(deptCode, communesBase, communesByCode) {
-  const query = `
-[out:json][timeout:25];
-area["ISO3166-2"="FR-${deptCode}"]["admin_level"="6"]->.dept;
-(
-  node["amenity"~"pharmacy|hospital|doctors"](area.dept);
-  way["amenity"~"pharmacy|hospital|doctors"](area.dept);
-  node["healthcare"~"pharmacy|hospital|doctor"](area.dept);
-  way["healthcare"~"pharmacy|hospital|doctor"](area.dept);
-  node["name"~"maison de sante|maison medicale|cabinet medical|medecin|docteur|hopital|pharmacie",i](area.dept);
-  way["name"~"maison de sante|maison medicale|cabinet medical|medecin|docteur|hopital|pharmacie",i](area.dept);
-);
-out center tags;
-  `.trim();
-
-  const endpoints = [
-    "https://overpass-api.de/api/interpreter",
-    "https://lz4.overpass-api.de/api/interpreter",
-  ];
-
-  for (const endpoint of endpoints) {
-    try {
-      const res = await fetchWithRetry(endpoint, {
-        retries: 1,
-        timeoutMs: 18000,
-        label: `Overpass Santé (${deptCode})`,
-        fetchOptions: {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-          },
-          body: `data=${encodeURIComponent(query)}`,
-        },
-        cacheNamespace: "overpass-sante-v3",
-        cacheKey: `sante-v3:${deptCode}:${query}`,
-        cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
-      });
-
-      const json = await res.json();
-      const elements = Array.isArray(json.elements) ? json.elements : [];
-      const candidates = [];
-
-      for (const el of elements) {
-        const tags = el.tags || {};
-        const amenity = cleanText(tags.amenity).toLowerCase();
-        const healthcare = cleanText(tags.healthcare).toLowerCase();
-
-        let nom = cleanText(tags.name || tags["name:fr"] || "");
-        if (!nom) {
-          if (amenity === "pharmacy" || healthcare === "pharmacy") {
-            nom = "Pharmacie";
-          } else if (amenity === "hospital" || healthcare === "hospital") {
-            nom = "Hôpital";
-          } else if (amenity === "doctors" || healthcare === "doctor") {
-            nom = "Cabinet médical";
-          }
-        }
-
-        const nomNorm = normalizeKeyPart(nom);
-        if (!nomNorm) continue;
-
-        const type = classifyAllowedHealthType(nomNorm, tags);
-        if (!type || !ALLOWED_HEALTH_TYPES.has(type)) continue;
-
-        const latRaw = el.lat ?? el.center?.lat;
-        const lonRaw = el.lon ?? el.center?.lon;
-        const commune = resolveCommuneFromData(
-          {
-            insee: tags["ref:INSEE"],
-            postcode: tags["addr:postcode"],
-            city: tags["addr:city"],
-            lat: latRaw,
-            lon: lonRaw,
-          },
-          communesBase,
-          communesByCode
-        );
-        if (!commune) continue;
-
-        const voie = cleanText(
-          [tags["addr:housenumber"], tags["addr:street"] || tags["addr:place"]]
-            .filter(Boolean)
-            .join(" ")
-        );
-        const cp = cleanText(tags["addr:postcode"]) || commune.codePostal;
-        const ville = cleanText(tags["addr:city"]) || commune.nom;
-        const adresseBrute = cleanText(
-          [voie, cp, ville].filter(Boolean).join(" ")
-        );
-        const osmId = `${el.type}/${el.id}`;
-        const id = `osm-sante-${commune.code}-${slugify(`${nom}-${osmId}`)}`;
-
-        const rawItem = {
-          id,
-          idService: id,
-          categorie: "Santé",
-          categorieAffichage: "Santé",
-          type,
-          nom,
-          commune: commune.nom,
-          codeInsee: commune.code,
-          codePostal: cp || null,
-          adresse:
-            adresseBrute || `${commune.codePostal || ""} ${commune.nom}`.trim(),
-          implantationCommuneInsee: commune.code,
-          implantationCommuneNom: commune.nom,
-          communeStrict: true,
-          gestionnaire:
-            cleanText(tags.operator || "") || `Commune de ${commune.nom}`,
-          telephone:
-            formatPhoneFr(tags.phone || tags["contact:phone"] || "") || null,
-          email:
-            extractEmail(tags.email || tags["contact:email"] || "") || null,
-          siteWeb:
-            extractSiteWeb(tags.website || tags["contact:website"] || "") ||
-            null,
-          latitude:
-            typeof latRaw === "number" ? Number(latRaw.toFixed(6)) : commune.lat,
-          longitude:
-            typeof lonRaw === "number" ? Number(lonRaw.toFixed(6)) : commune.lon,
-          siret: null,
-          osmId,
-          statutVerification: "confirme",
-          rattachement: "confirme",
-          motifRattachement:
-            "Établissement / professionnel de santé recensé via OpenStreetMap",
-          source: {
-            type: "openstreetmap",
-            url: `https://www.openstreetmap.org/${osmId}`,
-          },
-          sources: [
-            {
-              type: "openstreetmap",
-              url: `https://www.openstreetmap.org/${osmId}`,
-              osmId,
-              dateCollecte: COLLECT_DATE,
-            },
-          ],
-          dateCollecte: COLLECT_DATE,
-          preuves: [
-            `Source : OpenStreetMap (${osmId})`,
-            `Code INSEE : ${commune.code}`,
-          ],
-        };
-
-        candidates.push(applyOfficialHospitalOverrides(rawItem));
-      }
-
-      return candidates;
-    } catch {
-      // Essayer le miroir Overpass suivant
-    }
-  }
-
-  return [];
-}
-
 function buildDedupeKey(item) {
   if (
     item.idService &&
@@ -651,7 +454,8 @@ function buildDedupeKey(item) {
     "sante",
     cleanText(item.codeInsee),
     item.type,
-    normalizeKeyPart(item.adresse || item.nom),
+    normalizeKeyPart(item.nom),
+    normalizeKeyPart(item.adresse),
   ].join("|");
 }
 
@@ -701,21 +505,19 @@ export async function collectSante(deptCode, communesBase) {
   const byInsee = new Map();
   const dedupeMap = new Map();
 
-  const [ameliItems, servicePublicItems, overpassItems] = await Promise.all([
-    fetchAmeliSante(deptCode, communesBase, communesByCode),
-    fetchServicePublicSante(deptCode, communesByCode),
+  const [overpassItems, servicePublicItems] = await Promise.all([
     fetchOverpassSanteDept(deptCode, communesBase, communesByCode),
+    fetchServicePublicSante(deptCode, communesByCode),
   ]);
 
   await sleep(100);
 
-  const allRaw = [...ameliItems, ...servicePublicItems, ...overpassItems];
+  const allRaw = [...overpassItems, ...servicePublicItems];
 
   for (const rawItem of allRaw) {
     if (!ALLOWED_HEALTH_TYPES.has(rawItem.type)) continue;
     let normalizedItem = applyOfficialHospitalOverrides({ ...rawItem });
 
-    // Ne pas écraser l'adresse officielle corrigée du CHU Amiens-Picardie
     if (
       normalizedItem.adresse &&
       normalizedItem.idService !== "chu-amiens-picardie-80021"
@@ -765,7 +567,7 @@ export async function collectSante(deptCode, communesBase) {
   }
 
   console.log(
-    `[Santé] ${totalPublished} fiches publiées sur ${byInsee.size} communes (Ameli: ${ameliItems.length}, Service-Public: ${servicePublicItems.length}, OSM: ${overpassItems.length}).`
+    `[Santé] ${totalPublished} fiches publiées sur ${byInsee.size} communes (OSM: ${overpassItems.length}, Service-Public: ${servicePublicItems.length}).`
   );
 
   return byInsee;
