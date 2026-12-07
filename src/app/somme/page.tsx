@@ -21,7 +21,9 @@ import {
   X,
 } from "lucide-react";
 
-type RattachementStatut = "confirme" | "non_confirme" | "inconnu";
+type RattachementStatut = "confirme" | "a_verifier" | "non_confirme" | "inconnu";
+
+type SourceInfo = string | { type?: string; url?: string };
 
 interface ServiceItem {
   idService?: string;
@@ -32,14 +34,14 @@ interface ServiceItem {
   implantationCommuneNom?: string;
   communeStrict?: boolean;
   perimetreDesserte?: string;
-  telephone?: string;
-  siteWeb?: string;
+  telephone?: string | null;
+  siteWeb?: string | null;
   horaires?: string[];
   collectiviteCompetente?: string;
   gestionnaire?: string;
   rattachement?: RattachementStatut;
   motifRattachement?: string;
-  source?: string;
+  source?: SourceInfo;
   urlSource?: string;
   dateVerification?: string;
   fiabilite?: string;
@@ -236,7 +238,7 @@ function dedupeDisplayServices(items: DisplayServiceItem[]): DisplayServiceItem[
   return out;
 }
 
-function normalizeExternalUrl(raw?: string): string | null {
+function normalizeExternalUrl(raw?: string | null): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
@@ -319,6 +321,18 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
   const communeImplantation =
     srv.implantationCommuneNom || srv.communeOrigineNom || "";
 
+  const sourceText =
+    typeof srv.source === "string"
+      ? srv.source
+      : srv.source && typeof srv.source === "object"
+        ? srv.source.type || ""
+        : "";
+
+  const sourceUrl =
+    typeof srv.source === "object" && srv.source !== null
+      ? normalizeExternalUrl(srv.source.url)
+      : normalizeExternalUrl(srv.urlSource);
+
   return (
     <div className="rounded-2xl bg-[#091524]/60 border border-white/15 hover:border-[#31C6FF]/40 p-4 space-y-2 transition">
       <div className="flex items-start justify-between gap-2 flex-wrap">
@@ -354,13 +368,7 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
       <p className="text-sm font-black text-white leading-snug">{srv.nom}</p>
       {srv.adresse && <p className="text-xs text-slate-200/90">{srv.adresse}</p>}
 
-      {(communeImplantation ||
-        srv.perimetreDesserte ||
-        srv.collectiviteCompetente ||
-        srv.gestionnaire ||
-        srv.motifRattachement ||
-        srv.source ||
-        (srv.preuves && srv.preuves.length > 0)) && (
+      {(communeImplantation || srv.gestionnaire || sourceText) && (
         <div className="rounded-xl bg-[#07111F]/65 border border-white/10 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
           {communeImplantation && (
             <p>
@@ -371,33 +379,27 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
               </strong>
             </p>
           )}
-          {srv.perimetreDesserte && (
-            <p>
-              <span className="text-slate-400">Périmètre / desserte :</span>{" "}
-              <strong className="text-slate-100">{srv.perimetreDesserte}</strong>
-            </p>
-          )}
-          {srv.collectiviteCompetente && (
-            <p>
-              <span className="text-slate-400">Collectivité / organisme :</span>{" "}
-              <strong className="text-slate-100">{srv.collectiviteCompetente}</strong>
-            </p>
-          )}
-          {srv.gestionnaire && srv.gestionnaire !== srv.collectiviteCompetente && (
+          {srv.gestionnaire && (
             <p>
               <span className="text-slate-400">Gestionnaire :</span>{" "}
               <strong className="text-slate-100">{srv.gestionnaire}</strong>
             </p>
           )}
-          {srv.motifRattachement && (
-            <p className="text-slate-300">{srv.motifRattachement}</p>
-          )}
-          {srv.source && (
-            <p className="text-[10px] text-slate-400">Source : {srv.source}</p>
-          )}
-          {srv.preuves && srv.preuves.length > 0 && (
+          {sourceText && (
             <p className="text-[10px] text-slate-400">
-              Justificatifs : {srv.preuves.join(" • ")}
+              Source :{" "}
+              {sourceUrl ? (
+                <a
+                  href={sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-white"
+                >
+                  {sourceText}
+                </a>
+              ) : (
+                sourceText
+              )}
             </p>
           )}
         </div>
@@ -518,7 +520,6 @@ export default function TerritoireSommePage() {
       };
     }
 
-    // Niveau 3 : services effectivement gérés ou organisés par l'intercommunalité
     const rawInterco = activeEpci?.servicesIntercommunaux || [];
     const intercoItems: DisplayServiceItem[] = [];
     const intercoKeys = new Set<string>();
@@ -555,7 +556,6 @@ export default function TerritoireSommePage() {
       return a.nom.localeCompare(b.nom, "fr");
     });
 
-    // Niveau 1 : services physiquement implantés dans la commune sélectionnée
     const directItems: DisplayServiceItem[] = [];
     for (let i = 0; i < (commune.services || []).length; i++) {
       const srv = commune.services[i];
@@ -573,8 +573,6 @@ export default function TerritoireSommePage() {
       });
     }
 
-    // Niveau 2 : services physiquement implantés dans les autres communes du même EPCI
-    // Les mairies des autres communes sont exclues : seule la mairie de la commune sélectionnée est affichée.
     const voisineItems: DisplayServiceItem[] = [];
     if (commune.epciCode) {
       const epciCommunes = data.communes
@@ -954,7 +952,6 @@ export default function TerritoireSommePage() {
 
             {commune && (
               <section className="space-y-6">
-                {/* Niveau 1 : Services physiquement implantés dans la commune sélectionnée */}
                 <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2.5">
@@ -988,7 +985,6 @@ export default function TerritoireSommePage() {
                   )}
                 </article>
 
-                {/* Niveau 2 : Services physiquement implantés dans les autres communes du même EPCI */}
                 <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2.5">
@@ -1025,7 +1021,6 @@ export default function TerritoireSommePage() {
                   )}
                 </article>
 
-                {/* Niveau 3 : Services effectivement gérés ou organisés par l'intercommunalité */}
                 <article className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-5 sm:p-6 shadow-xl space-y-4">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2.5">
