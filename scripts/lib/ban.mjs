@@ -1,5 +1,5 @@
 import { cleanText } from "./formatters.mjs";
-import { fetchWithRetry, sleep } from "./io.mjs";
+import { fetchWithRetry } from "./io.mjs";
 
 export async function geocodeAndVerifyCommune({
   adresse,
@@ -27,8 +27,8 @@ export async function geocodeAndVerifyCommune({
     }
     const url = `https://data.geopf.fr/geocodage/search?${params.toString()}`;
     const res = await fetchWithRetry(url, {
-      retries: 2,
-      timeoutMs: 12000,
+      retries: 1,
+      timeoutMs: 6000,
       label: `BAN Geocodage (${codeInsee || "sans-insee"})`,
       cacheNamespace: "ban-geocodage",
       cacheMaxAgeMs: 14 * 24 * 3600 * 1000,
@@ -39,8 +39,6 @@ export async function geocodeAndVerifyCommune({
       const props = f?.properties || {};
       return !codeInsee || cleanText(props.citycode) === cleanText(codeInsee);
     });
-
-    await sleep(120);
 
     if (!matching) {
       return {
@@ -54,8 +52,10 @@ export async function geocodeAndVerifyCommune({
 
     const props = matching.properties || {};
     const coords = matching.geometry?.coordinates;
-    const lon = Array.isArray(coords) && typeof coords[0] === "number" ? coords[0] : null;
-    const lat = Array.isArray(coords) && typeof coords[1] === "number" ? coords[1] : null;
+    const lon =
+      Array.isArray(coords) && typeof coords[0] === "number" ? coords[0] : null;
+    const lat =
+      Array.isArray(coords) && typeof coords[1] === "number" ? coords[1] : null;
 
     return {
       valide: true,
