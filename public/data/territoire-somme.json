@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T17:58:51.827Z",
+  "updatedAt": "2026-12-07T18:04:35.066Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -1337,6 +1337,54 @@
       "lon": 2.2847,
       "marches": [],
       "services": [
+        {
+          "id": "officiel-80021-mairie-de-secteur",
+          "idService": "officiel-80021-mairie-de-secteur",
+          "categorie": "Mairie & démarches",
+          "categorieAffichage": "Mairie & démarches",
+          "type": "mairie_annexe",
+          "nom": "Mairie de secteur",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": null,
+          "email": null,
+          "siteWeb": "https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches",
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie annexe / de secteur extraite du site officiel de la commune",
+          "source": {
+            "type": "site_officiel",
+            "url": "https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches"
+          },
+          "sources": [
+            {
+              "type": "site_officiel",
+              "url": "https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches",
+              "dateCollecte": "2026-12-07"
+            },
+            {
+              "type": "site_officiel",
+              "url": "https://www.amiens.fr/Liens-utiles/Mes-demarches",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Site officiel (https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches)",
+            "Code INSEE : 80021",
+            "Source : Site officiel (https://www.amiens.fr/Liens-utiles/Mes-demarches)"
+          ]
+        },
         {
           "id": "mairie-principale-80021",
           "idService": "mairie-principale-80021",
