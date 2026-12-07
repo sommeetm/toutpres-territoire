@@ -17,9 +17,6 @@ jobs:
           python3 - << 'EOF'
           import csv, gzip, io, json, urllib.request
 
-          TARGET_CPS = {"80134", "80000", "80080", "80090"}
-          TARGET_INSEE = {"80413", "80021"}
-
           def fetch_json(url):
               req = urllib.request.Request(
                   url,
@@ -36,49 +33,52 @@ jobs:
               return urllib.request.urlopen(req, timeout=180)
 
           ameli_ds = fetch_json("https://www.data.gouv.fr/api/1/datasets/annuaire-sante-ameli/")
-          for r in ameli_ds.get("resources", []):
-              title = r.get("title") or ""
-              fmt = (r.get("format") or "").lower()
-              url = r.get("url") or ""
-              if fmt != "csv" or not url:
-                  continue
-              print(f"\n=== CSV : {title} ===")
-              with open_stream(url) as resp:
-                  wrapper = io.TextIOWrapper(resp, encoding="utf-8", errors="replace")
-                  first_line = wrapper.readline()
-                  delim = ";" if first_line.count(";") >= first_line.count(",") else ","
-                  headers = next(csv.reader([first_line], delimiter=delim))
-                  print("Colonnes :", headers)
-                  reader = csv.DictReader(wrapper, fieldnames=headers, delimiter=delim)
-                  matches = []
-                  for row in reader:
-                      row_str = " ".join(str(v or "") for v in row.values())
-                      if any(cp in row_str for cp in TARGET_CPS) or any(ins in row_str for ins in TARGET_INSEE):
-                          matches.append({k: v for k, v in row.items() if v})
-                          if len(matches) >= 5:
-                              break
-                  print(f"Échantillons trouvés ({len(matches)}) :")
-                  for m in matches:
-                      print(json.dumps(m, ensure_ascii=False)[:800])
+          ps_res = next(r for r in ameli_ds["resources"] if (r.get("format") or "").lower() == "csv" and "professionnel" in (r.get("title") or "").lower())
+
+          print("=== 1. AMELI PS : HANGEST-EN-SANTERRE (CP 80134) & AMIENS (CP 80000) ===")
+          hangest_rows = []
+          amiens_rows = []
+          specialites_80 = {}
+
+          with open_stream(ps_res["url"]) as resp:
+              wrapper = io.TextIOWrapper(resp, encoding="utf-8-sig", errors="replace")
+              reader = csv.DictReader(wrapper, delimiter=";")
+              for row in reader:
+                  cp = (row.get("coordonnees_code_postal") or "").strip()
+                  if not cp.startswith("80"):
+                      continue
+                  spec = f"{row.get('specialite_code')} - {row.get('specialite_libelle')}"
+                  specialites_80[spec] = specialites_80.get(spec, 0) + 1
+                  if cp == "80134":
+                      hangest_rows.append({k: v for k, v in row.items() if v})
+                  elif cp == "80000" and len(amiens_rows) < 5:
+                      amiens_rows.append({k: v for k, v in row.items() if v})
+
+          print(f"Total lignes département 80 : {sum(specialites_80.values())}")
+          print("Top spécialités dans le 80 :", sorted(specialites_80.items(), key=lambda x: -x[1])[:12])
+          print(f"\nToutes les lignes CP 80134 ({len(hangest_rows)}) :")
+          for r in hangest_rows:
+              print("  ", json.dumps(r, ensure_ascii=False))
+          print(f"\nExemples CP 80000 ({len(amiens_rows)}) :")
+          for r in amiens_rows:
+              print("  ", json.dumps(r, ensure_ascii=False))
 
           finess_ds = fetch_json("https://www.data.gouv.fr/api/1/datasets/finess-structures-1/")
-          gz_res = next((r for r in finess_ds.get("resources", []) if ".json.gz" in (r.get("url") or "").lower()), None)
-          if gz_res:
-              print(f"\n=== FINESS GZ : {gz_res.get('title')} ===")
-              with open_stream(gz_res["url"]) as resp:
-                  with gzip.GzipFile(fileobj=resp) as gz:
-                      data = json.load(gz)
-              for section in ("gco", "gcc", "pmej"):
-                  block = data.get(section)
-                  items = block if isinstance(block, list) else (list(block.values()) if isinstance(block, dict) else [])
-                  matches = []
-                  for rec in items:
-                      rec_str = json.dumps(rec, ensure_ascii=False)
-                      if any(cp in rec_str for cp in TARGET_CPS) or any(ins in rec_str for ins in TARGET_INSEE):
-                          matches.append(rec)
-                          if len(matches) >= 3:
-                              break
-                  print(f"Section '{section}' (taille {len(items)}) -> {len(matches)} échantillons :")
-                  for m in matches:
-                      print("  ", json.dumps(m, ensure_ascii=False)[:600])
+          gz_res = next(r for r in finess_ds["resources"] if ".json.gz" in (r.get("url") or "").lower())
+
+          print(f"\n=== 2. FINESS ({gz_res.get('title')}) : DEPT 80 ===")
+          with open_stream(gz_res["url"]) as resp:
+              with gzip.GzipFile(fileobj=resp) as gz:
+                  data = json.load(gz)
+
+          pmej_80 = []
+          for rec in data.get("pmej", []):
+              info = rec.get("informationsGeneralesPMEJ") or {}
+              num = str(info.get("numFinessPm") or "")
+              if num.startswith("80") and not info.get("dateFermeture"):
+                  pmej_80.append(rec)
+
+          print(f"Structures actives dans le 80 : {len(pmej_80)}")
+          for rec in pmej_80[:8]:
+              print("  ", json.dumps(rec, ensure_ascii=False)[:900])
           EOF
