@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T06:49:22.703Z",
+  "updatedAt": "2026-12-07T06:59:32.960Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -14358,7 +14358,7 @@
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie de Camon (CA Amiens Métropole)",
-          "adresse": "Petit Camon 80450 Camon",
+          "adresse": "80450 Camon",
           "implantationCommuneInsee": "80164",
           "implantationCommuneNom": "Camon",
           "telephone": "03 22 09 51 02",
@@ -14372,15 +14372,14 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "Commune d'implantation : Camon (80164)",
             "Intercommunalité : CA Amiens Métropole",
-            "Gestionnaire : PRIVE",
-            "Adresse déchèterie précisée via BAN"
+            "Gestionnaire : PRIVE"
           ],
           "idService": "decheterie-80164-camon"
         },
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie de Amiens Est (camon) (CA Amiens Métropole)",
-          "adresse": "Petit Camon 80450 Camon",
+          "adresse": "80450 Camon",
           "implantationCommuneInsee": "80164",
           "implantationCommuneNom": "Camon",
           "telephone": "03 22 33 12 12",
@@ -14395,8 +14394,7 @@
             "Commune d'implantation : Camon (80164)",
             "Intercommunalité : CA Amiens Métropole",
             "Gestionnaire : REGIE",
-            "Gestionnaire : ENTRE",
-            "Adresse déchèterie précisée via BAN"
+            "Gestionnaire : ENTRE"
           ],
           "idService": "decheterie-80164-amiens-est"
         },
@@ -58452,7 +58450,7 @@
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie d'Hallencourt (CA de la Baie de Somme)",
-          "adresse": "80490 Hallencourt",
+          "adresse": "Chemin du Cimetière 80490 Hallencourt",
           "implantationCommuneInsee": "80406",
           "implantationCommuneNom": "Hallencourt",
           "telephone": "03 22 28 89 60",
@@ -58466,7 +58464,8 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "EPCI : CA de la Baie de Somme (200070993)",
             "Implantation : Hallencourt (80406)",
-            "Gestionnaire : REGIE"
+            "Gestionnaire : REGIE",
+            "Adresse déchèterie précisée via BAN"
           ],
           "idService": "decheterie-80406-hallencourt"
         },
