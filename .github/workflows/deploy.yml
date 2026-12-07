@@ -36,6 +36,11 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install dependencies
         run: npm ci || npm install
 
@@ -61,6 +66,55 @@ jobs:
             const last = data.communes[data.communes.length - 1];
             console.log(`JSON valide : ${data.communes.length} communes, dernière = ${last.nom} (${last.codePostal || last.insee})`);
           '
+
+      - name: Prioritize sector town halls in territory JSON
+        run: |
+          python3 - << 'EOF'
+          import json, re
+
+          file_path = "public/data/territoire-somme.json"
+          with open(file_path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          communes = data.get("communes", []) if isinstance(data, dict) else data
+
+          motif_secteur = re.compile(
+              r"(mairie\s+de\s+secteur|mairie\s+annexe|mairie\s+d[ée]l[ée]gu[ée]e|mairie\s+de\s+quartier)",
+              re.IGNORECASE
+          )
+          types_prioritaires = {
+              "mairie_secteur": 1,
+              "mairie_annexe": 2,
+              "mairie_deleguee": 2,
+              "mairie_principale": 3,
+          }
+
+          def priorite_service(s):
+              t = (s.get("type") or "").lower()
+              nom = s.get("nom") or ""
+              if t == "mairie_secteur" or "secteur" in nom.lower():
+                  return 1
+              if t in types_prioritaires:
+                  return types_prioritaires[t]
+              if motif_secteur.search(nom):
+                  return 2
+              return 99
+
+          nb_secteur = 0
+          for commune in communes:
+              services = commune.get("services", [])
+              for s in services:
+                  t = (s.get("type") or "").lower()
+                  nom = s.get("nom") or ""
+                  if t == "mairie_secteur" or "secteur" in nom.lower() or motif_secteur.search(nom):
+                      nb_secteur += 1
+              commune["services"] = sorted(services, key=priorite_service)
+
+          with open(file_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+
+          print(f"Tri effectué : {nb_secteur} mairie(s) de secteur/annexe/déléguée repérée(s).")
+          EOF
 
       - name: Commit updated territory data
         run: |
