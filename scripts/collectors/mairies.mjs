@@ -30,32 +30,21 @@ function getPivotString(record) {
   return "";
 }
 
-function isMairieOrAnnexRecord(record, communeNom = "") {
+function isStrictMairieRecord(record) {
   const nomNorm = normalizeKeyPart(record?.nom || "");
   const pivotNorm = getPivotString(record);
-  const commNorm = normalizeKeyPart(communeNom);
 
   if (!nomNorm && !pivotNorm) return false;
 
-  // Exclure les équipements qui ne sont pas des lieux d'accueil/démarches de mairie
   if (
-    /\b(stade|gymnase|piscine|cimetiere|decheterie|ecole|college|lycee|creche|bibliotheque|mediatheque|musee|theatre)\b/.test(
+    /\b(commissariat|police|gendarmerie|prefecture|sous prefecture|tribunal|tresorerie)\b/.test(
       nomNorm
     )
   ) {
     return false;
   }
 
-  if (pivotNorm.includes("mairie")) return true;
-  if (/\bmairie\b/.test(nomNorm)) return true;
-  if (
-    commNorm === "amiens" &&
-    /\b(secteur|annexe|quartier|accueil municipal|etat civil)\b/.test(nomNorm)
-  ) {
-    return true;
-  }
-
-  return false;
+  return pivotNorm === "mairie" || /\bmairie\b/.test(nomNorm);
 }
 
 function isSecondaryMairie(nom) {
@@ -66,6 +55,173 @@ function isSecondaryMairie(nom) {
     n.includes("quartier") ||
     n.includes("deleguee")
   );
+}
+
+function findNearestCommuneByCoords(lat, lon, communesBase, maxKm = 5) {
+  if (typeof lat !== "number" || typeof lon !== "number") return null;
+  let best = null;
+  let minDist = Infinity;
+
+  for (const c of communesBase) {
+    const dLat = ((c.lat - lat) * Math.PI) / 180;
+    const dLon = ((c.lon - lon) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((lat * Math.PI) / 180) *
+        Math.cos((c.lat * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
+    const dist = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    if (dist < minDist) {
+      minDist = dist;
+      best = c;
+    }
+  }
+
+  return minDist <= maxKm ? best : null;
+}
+
+function resolveCommuneFromOsmTags(tags, lat, lon, communesBase, deptCode) {
+  const insee = cleanText(tags["ref:INSEE"] || "");
+  if (insee) {
+    const byInsee = communesBase.find((c) => c.code === insee);
+    if (byInsee) return byInsee;
+  }
+
+  const cp = cleanText(tags["addr:postcode"] || "");
+  const city = normalizeKeyPart(tags["addr:city"] || "");
+  if (city) {
+    const exact = communesBase.find(
+      (c) => normalizeKeyPart(c.nom) === city
+    );
+    if (exact) return exact;
+  }
+
+  if (cp && cp.startsWith(deptCode)) {
+    const byCp = communesBase.filter((c) =>
+      (c.codesPostaux || [c.codePostal]).includes(cp)
+    );
+    if (byCp.length === 1) return byCp[0];
+  }
+
+  return findNearestCommuneByCoords(lat, lon, communesBase, 5);
+}
+
+async function fetchOsmSecondaryMairies(deptCode, communesBase) {
+  const query = `
+[out:json][timeout:45];
+area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
+(
+  node["amenity"="townhall"](area.dept);
+  way["amenity"="townhall"](area.dept);
+  relation["amenity"="townhall"](area.dept);
+  node["office"="government"]["name"~"[Mm]airie"](area.dept);
+  way["office"="government"]["name"~"[Mm]airie"](area.dept);
+);
+out center tags;
+  `.trim();
+
+  const endpoints = [
+    "https://overpass-api.de/api/interpreter",
+    "https://lz4.overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+  ];
+
+  let elements = [];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+          "User-Agent": "ToutPresTerritoire/0.1",
+        },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: AbortSignal.timeout(35000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      elements = Array.isArray(json.elements) ? json.elements : [];
+      if (elements.length > 0) break;
+    } catch (err) {
+      console.warn(`[Mairies OSM] ${endpoint} : ${err.message}`);
+    }
+  }
+
+  const out = [];
+  for (const el of elements) {
+    const tags = el.tags || {};
+    const rawNom = cleanText(tags.name || tags.official_name || "");
+    const nomNorm = normalizeKeyPart(rawNom);
+
+    if (
+      /\b(commissariat|police|gendarmerie|prefecture|sous prefecture|tribunal|tresorerie)\b/.test(
+        nomNorm
+      )
+    ) {
+      continue;
+    }
+
+    const lat = el.lat ?? el.center?.lat;
+    const lon = el.lon ?? el.center?.lon;
+    const commune = resolveCommuneFromOsmTags(
+      tags,
+      lat,
+      lon,
+      communesBase,
+      deptCode
+    );
+    if (!commune) continue;
+
+    const nom = rawNom || `Mairie - ${commune.nom}`;
+    const rue = cleanText(
+      [tags["addr:housenumber"], tags["addr:street"] || tags["addr:place"]]
+        .filter(Boolean)
+        .join(" ")
+    );
+    const adresse = cleanText(
+      [
+        rue,
+        cleanText(tags["addr:postcode"]) || commune.codePostal,
+        cleanText(tags["addr:city"]) || commune.nom,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    );
+
+    const secondary =
+      isSecondaryMairie(nom) ||
+      ["subdistrict", "district", "quarter", "borough"].includes(
+        cleanText(tags["townhall:type"]).toLowerCase()
+      );
+
+    out.push({
+      idService: secondary
+        ? `mairie-annexe-${commune.code}-${slugify(nom)}`
+        : `mairie-principale-${commune.code}`,
+      categorie: "Mairie & démarches",
+      nom,
+      adresse,
+      implantationCommuneInsee: commune.code,
+      implantationCommuneNom: commune.nom,
+      communeStrict: true,
+      telephone: formatPhoneFr(tags.phone || tags["contact:phone"] || ""),
+      email: extractEmail(tags.email || tags["contact:email"] || ""),
+      siteWeb: extractSiteWeb(tags.website || tags["contact:website"] || ""),
+      rattachement: "confirme",
+      motifRattachement: secondary
+        ? "Mairie annexe / de secteur implantée sur la commune (OpenStreetMap)"
+        : "Mairie implantée sur la commune (OpenStreetMap)",
+      source: "OpenStreetMap",
+      preuves: [
+        `Source : OpenStreetMap (${el.type}/${el.id})`,
+        `Code INSEE : ${commune.code}`,
+      ],
+      _secondary: secondary,
+    });
+  }
+
+  return out;
 }
 
 export async function collectMairies(deptCode, communesBase) {
@@ -92,10 +248,10 @@ export async function collectMairies(deptCode, communesBase) {
     if (records.length === 0) break;
 
     for (const r of records) {
+      if (!isStrictMairieRecord(r)) continue;
       const insee = cleanText(r.code_insee_commune);
       const commune = communesByCode.get(insee);
       if (!commune) continue;
-      if (!isMairieOrAnnexRecord(r, commune.nom)) continue;
 
       let telephone = "";
       try {
@@ -159,6 +315,33 @@ export async function collectMairies(deptCode, communesBase) {
     offset += limit;
   }
 
+  // Complément dynamique OpenStreetMap pour les mairies de secteur / annexes / quartier
+  const osmMairies = await fetchOsmSecondaryMairies(deptCode, communesBase);
+  for (const osmItem of osmMairies) {
+    const insee = osmItem.implantationCommuneInsee;
+    const existingList = byInsee.get(insee) || [];
+    const hasMainAlready = existingList.some((e) => !isSecondaryMairie(e.nom));
+
+    if (!osmItem._secondary && hasMainAlready) {
+      continue;
+    }
+
+    const normNew = normalizeKeyPart(osmItem.nom);
+    const alreadyExists = existingList.some(
+      (e) =>
+        e.idService === osmItem.idService ||
+        normalizeKeyPart(e.nom) === normNew
+    );
+
+    if (!alreadyExists) {
+      const cleanItem = { ...osmItem };
+      delete cleanItem._secondary;
+      existingList.push(cleanItem);
+      byInsee.set(insee, existingList);
+      count += 1;
+    }
+  }
+
   for (const list of byInsee.values()) {
     list.sort((a, b) => {
       const aSec = isSecondaryMairie(a.nom) ? 1 : 0;
@@ -168,9 +351,8 @@ export async function collectMairies(deptCode, communesBase) {
     });
   }
 
-  const amiensCount = (byInsee.get("80021") || []).length;
   console.log(
-    `[Mairies] ${count} fiches alimentées sur ${byInsee.size} communes (dont ${amiensCount} à Amiens).`
+    `[Mairies] ${count} fiches alimentées sur ${byInsee.size} communes.`
   );
   return byInsee;
 }
