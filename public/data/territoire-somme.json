@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T07:48:15.809Z",
+  "updatedAt": "2026-12-07T07:52:29.818Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -58052,7 +58052,7 @@
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie Sailly-saillisel (CC de la Haute Somme (Combles - Péronne - Roisel))",
-          "adresse": "Rue du Meunier 80360 Sailly-Saillisel",
+          "adresse": "80360 Sailly-Saillisel",
           "implantationCommuneInsee": "80695",
           "implantationCommuneNom": "Sailly-Saillisel",
           "telephone": "03 22 84 27 51",
@@ -58066,8 +58066,7 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "EPCI : CC de la Haute Somme (Combles - Péronne - Roisel) (200037059)",
             "Implantation : Sailly-Saillisel (80695)",
-            "Gestionnaire : REGIE",
-            "Adresse déchèterie précisée via BAN"
+            "Gestionnaire : REGIE"
           ],
           "idService": "decheterie-80695-sailly-saillisel"
         },
