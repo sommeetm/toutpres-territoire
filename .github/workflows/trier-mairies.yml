@@ -1,0 +1,74 @@
+name: Trier les mairies de secteur
+
+on:
+  workflow_dispatch: # Permet de lancer le tri à la main d'un clic dans l'onglet Actions
+  push:
+    paths:
+      - "**.json" # Se déclenche si un JSON change (vous pouvez cibler un fichier précis)
+
+permissions:
+  contents: write
+
+jobs:
+  trier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Remonter les mairies de secteur dans le JSON
+        run: |
+          python3 - << 'EOF'
+          import json, re
+
+          # Remplacez par le chemin exact de votre fichier JSON dans le dépôt
+          FICHIER_ENTREE = "communes_somme.json"
+          FICHIER_SORTIE = "communes_somme_trie.json"
+
+          with open(FICHIER_ENTREE, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          communes = data if isinstance(data, list) else data.get("communes", [])
+
+          MOTIF_SECTEUR = re.compile(
+              r"(mairie\s+de\s+secteur|mairie\s+annexe|mairie\s+d[ée]l[ée]gu[ée]e|mairie\s+de\s+quartier)",
+              re.IGNORECASE
+          )
+          TYPES_PRIORITAIRES = {
+              "mairie_secteur": 1,
+              "mairie_annexe": 2,
+              "mairie_deleguee": 2,
+              "mairie_principale": 3,
+          }
+
+          def priorite_service(s):
+              t = (s.get("type") or "").lower()
+              nom = s.get("nom") or ""
+              if t == "mairie_secteur" or "secteur" in nom.lower():
+                  return 1
+              if t in TYPES_PRIORITAIRES:
+                  return TYPES_PRIORITAIRES[t]
+              if MOTIF_SECTEUR.search(nom):
+                  return 2
+              return 99
+
+          for commune in communes:
+              services = commune.get("services", [])
+              commune["services"] = sorted(services, key=priorite_service)
+
+          with open(FICHIER_SORTIE, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Enregistrer le fichier trié sur GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add communes_somme_trie.json
+          git diff --staged --quiet || git commit -m "chore: remonter les mairies de secteur dans le JSON"
+          git push
