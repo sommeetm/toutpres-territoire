@@ -106,6 +106,53 @@ function resolveCommuneFromOsmTags(tags, lat, lon, communesBase, deptCode) {
   return findNearestCommuneByCoords(lat, lon, communesBase, 5);
 }
 
+function isValidOsmMairieEntity(tags = {}) {
+  const rawNom = cleanText(tags.name || tags.official_name || "");
+  const nomNorm = normalizeKeyPart(rawNom);
+  const amenity = cleanText(tags.amenity).toLowerCase();
+  const office = cleanText(tags.office).toLowerCase();
+  const building = cleanText(tags.building).toLowerCase();
+
+  // Exclure la voirie, les arrêts de transport, le stationnement, etc.
+  if (
+    tags.highway ||
+    tags.railway ||
+    tags.public_transport ||
+    tags.route ||
+    tags.landuse ||
+    tags.natural ||
+    tags.waterway ||
+    tags.leisure ||
+    tags.shop ||
+    tags.tourism ||
+    ["parking", "bus_station", "bicycle_parking", "recycling", "school", "kindergarten", "place_of_worship", "post_office", "police", "toilets"].includes(amenity)
+  ) {
+    return false;
+  }
+
+  // Exclure les libellés qui ne sont pas un bâtiment/accueil de mairie
+  if (
+    /\b(place|rue|avenue|boulevard|impasse|parking|arret|gare|ecole|salle|gymnase|stade|cimetiere|eglise|monument|poste|commissariat|police|gendarmerie|prefecture|sous prefecture|tribunal|tresorerie)\b/.test(
+      nomNorm
+    )
+  ) {
+    return false;
+  }
+
+  if (amenity === "townhall") return true;
+
+  // Sinon, exiger explicitement le mot "mairie" dans le nom
+  if (!/\bmairie\b/.test(nomNorm)) return false;
+
+  // Vérifier qu'il s'agit bien d'un lieu/bâtiment/bureau ou d'une mairie de secteur/annexe
+  return (
+    Boolean(office) ||
+    Boolean(building) ||
+    isSecondaryMairie(rawNom) ||
+    nomNorm.startsWith("mairie")
+  );
+}
+
 async function fetchOsmSecondaryMairies(deptCode, communesBase) {
   const query = `
 [out:json][timeout:45];
@@ -114,8 +161,9 @@ area["ref:INSEE"="${deptCode}"]["admin_level"="6"]->.dept;
   node["amenity"="townhall"](area.dept);
   way["amenity"="townhall"](area.dept);
   relation["amenity"="townhall"](area.dept);
-  node["office"="government"]["name"~"[Mm]airie"](area.dept);
-  way["office"="government"]["name"~"[Mm]airie"](area.dept);
+  node["name"~"mairie",i](area.dept);
+  way["name"~"mairie",i](area.dept);
+  relation["name"~"mairie",i](area.dept);
 );
 out center tags;
   `.trim();
@@ -151,17 +199,9 @@ out center tags;
   const out = [];
   for (const el of elements) {
     const tags = el.tags || {};
+    if (!isValidOsmMairieEntity(tags)) continue;
+
     const rawNom = cleanText(tags.name || tags.official_name || "");
-    const nomNorm = normalizeKeyPart(rawNom);
-
-    if (
-      /\b(commissariat|police|gendarmerie|prefecture|sous prefecture|tribunal|tresorerie)\b/.test(
-        nomNorm
-      )
-    ) {
-      continue;
-    }
-
     const lat = el.lat ?? el.center?.lat;
     const lon = el.lon ?? el.center?.lon;
     const commune = resolveCommuneFromOsmTags(
@@ -315,7 +355,6 @@ export async function collectMairies(deptCode, communesBase) {
     offset += limit;
   }
 
-  // Complément dynamique OpenStreetMap pour les mairies de secteur / annexes / quartier
   const osmMairies = await fetchOsmSecondaryMairies(deptCode, communesBase);
   for (const osmItem of osmMairies) {
     const insee = osmItem.implantationCommuneInsee;
@@ -351,8 +390,9 @@ export async function collectMairies(deptCode, communesBase) {
     });
   }
 
+  const amiensCount = (byInsee.get("80021") || []).length;
   console.log(
-    `[Mairies] ${count} fiches alimentées sur ${byInsee.size} communes.`
+    `[Mairies] ${count} fiches alimentées sur ${byInsee.size} communes (dont ${amiensCount} à Amiens).`
   );
   return byInsee;
 }
