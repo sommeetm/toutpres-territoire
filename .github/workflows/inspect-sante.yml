@@ -33,79 +33,52 @@ jobs:
                   url,
                   headers={"User-Agent": "ToutPresInspect/1.0 (+https://toutpres.org)"}
               )
-              return urllib.request.urlopen(req, timeout=120)
+              return urllib.request.urlopen(req, timeout=180)
 
-          print("=== 1. DATASET ANNUAIRE SANTE AMELI ===")
           ameli_ds = fetch_json("https://www.data.gouv.fr/api/1/datasets/annuaire-sante-ameli/")
           for r in ameli_ds.get("resources", []):
-              print(" -", r.get("title"), "|", r.get("format"), "|", r.get("url"))
-
-          for r in ameli_ds.get("resources", []):
-              title_l = (r.get("title") or "").lower()
-              fmt_l = (r.get("format") or "").lower()
-              url = r.get("url")
-              if not url or fmt_l not in ("csv", ""):
-                  continue
-              if "professionnel" in title_l or "centre" in title_l or fmt_l == "csv":
-                  print(f"\n--- Lecture échantillon CSV : {r.get('title')} ---")
-                  try:
-                      with open_stream(url) as resp:
-                          raw_text = io.TextIOWrapper(resp, encoding="utf-8", errors="replace")
-                          sample_line = raw_text.readline()
-                          delim = ";" if sample_line.count(";") >= sample_line.count(",") else ","
-                          resp.seek(0) if hasattr(resp, "seek") else None
-                  except Exception as e:
-                      print("Erreur lecture:", e)
-                      continue
-
-                  # Relecture propre depuis l'URL avec délimiteur détecté
-                  with open_stream(url) as resp:
-                      wrapper = io.TextIOWrapper(resp, encoding="utf-8", errors="replace")
-                      first_line = wrapper.readline()
-                      delim = ";" if first_line.count(";") >= first_line.count(",") else ","
-                      headers = next(csv.reader([first_line], delimiter=delim))
-                      print("Colonnes :", headers[:25])
-                      reader = csv.DictReader(wrapper, fieldnames=headers, delimiter=delim)
-                      matches = []
-                      for row in reader:
-                          row_str = " ".join(str(v or "") for v in row.values())
-                          if any(cp in row_str for cp in TARGET_CPS) or any(ins in row_str for ins in TARGET_INSEE):
-                              matches.append({k: v for k, v in row.items() if v})
-                              if len(matches) >= 5:
-                                  break
-                      print(f"Échantillons trouvés ({len(matches)}) :")
-                      for m in matches:
-                          print(json.dumps(m, ensure_ascii=False)[:600])
-                  break
-
-          print("\n=== 2. DATASET FINESS STRUCTURES ===")
-          finess_ds = fetch_json("https://www.data.gouv.fr/api/1/datasets/finess-structures-1/")
-          for r in finess_ds.get("resources", [])[:8]:
-              print(" -", r.get("title"), "|", r.get("format"), "|", r.get("url"))
-
-          for r in finess_ds.get("resources", []):
+              title = r.get("title") or ""
+              fmt = (r.get("format") or "").lower()
               url = r.get("url") or ""
-              title_l = (r.get("title") or "").lower()
-              if ".json.gz" in url.lower() or "json.gz" in title_l or (r.get("format") or "").lower() == "json.gz":
-                  print(f"\n--- Lecture échantillon FINESS gz : {r.get('title')} ---")
-                  try:
-                      with open_stream(url) as resp:
-                          with gzip.GzipFile(fileobj=resp) as gz:
-                              data = json.load(gz)
-                      records = data if isinstance(data, list) else data.get("data") or data.get("structures") or data.get("records") or []
-                      if isinstance(data, dict) and not records:
-                          print("Clés racine JSON :", list(data.keys()))
-                      matches = []
-                      for rec in records:
-                          rec_str = json.dumps(rec, ensure_ascii=False)
-                          if any(cp in rec_str for cp in TARGET_CPS) or any(ins in rec_str for ins in TARGET_INSEE):
-                              matches.append(rec)
-                              if len(matches) >= 5:
-                                  break
-                      print(f"Échantillons FINESS trouvés ({len(matches)}) :")
-                      for m in matches:
-                          print(json.dumps(m, ensure_ascii=False)[:600])
-                  except Exception as e:
-                      print("Erreur FINESS:", e)
-                  break
+              if fmt != "csv" or not url:
+                  continue
+              print(f"\n=== CSV : {title} ===")
+              with open_stream(url) as resp:
+                  wrapper = io.TextIOWrapper(resp, encoding="utf-8", errors="replace")
+                  first_line = wrapper.readline()
+                  delim = ";" if first_line.count(";") >= first_line.count(",") else ","
+                  headers = next(csv.reader([first_line], delimiter=delim))
+                  print("Colonnes :", headers)
+                  reader = csv.DictReader(wrapper, fieldnames=headers, delimiter=delim)
+                  matches = []
+                  for row in reader:
+                      row_str = " ".join(str(v or "") for v in row.values())
+                      if any(cp in row_str for cp in TARGET_CPS) or any(ins in row_str for ins in TARGET_INSEE):
+                          matches.append({k: v for k, v in row.items() if v})
+                          if len(matches) >= 5:
+                              break
+                  print(f"Échantillons trouvés ({len(matches)}) :")
+                  for m in matches:
+                      print(json.dumps(m, ensure_ascii=False)[:800])
+
+          finess_ds = fetch_json("https://www.data.gouv.fr/api/1/datasets/finess-structures-1/")
+          gz_res = next((r for r in finess_ds.get("resources", []) if ".json.gz" in (r.get("url") or "").lower()), None)
+          if gz_res:
+              print(f"\n=== FINESS GZ : {gz_res.get('title')} ===")
+              with open_stream(gz_res["url"]) as resp:
+                  with gzip.GzipFile(fileobj=resp) as gz:
+                      data = json.load(gz)
+              for section in ("gco", "gcc", "pmej"):
+                  block = data.get(section)
+                  items = block if isinstance(block, list) else (list(block.values()) if isinstance(block, dict) else [])
+                  matches = []
+                  for rec in items:
+                      rec_str = json.dumps(rec, ensure_ascii=False)
+                      if any(cp in rec_str for cp in TARGET_CPS) or any(ins in rec_str for ins in TARGET_INSEE):
+                          matches.append(rec)
+                          if len(matches) >= 3:
+                              break
+                  print(f"Section '{section}' (taille {len(items)}) -> {len(matches)} échantillons :")
+                  for m in matches:
+                      print("  ", json.dumps(m, ensure_ascii=False)[:600])
           EOF
