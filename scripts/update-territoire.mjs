@@ -130,6 +130,7 @@ function normalizeServiceCategory(pivot, nom = "") {
     p.includes("officine") ||
     p.includes("sage femme") ||
     p.includes("orthophoniste") ||
+    p.includes("orthoptiste") ||
     p.includes("podologue") ||
     p.includes("psychologue")
   ) {
@@ -203,6 +204,14 @@ function getDedupeSignature(srv) {
     return `decheterie|${inseeKey}|${cleanDech || "principale"}`;
   }
 
+  if (srv.finessGeo) {
+    return `finess|${inseeKey}|${cleanText(srv.finessGeo)}`;
+  }
+
+  if (srv.rpps) {
+    return `rpps|${inseeKey}|${cleanText(srv.rpps)}`;
+  }
+
   const cleanNom = nomNorm
     .replace(commNorm, "")
     .replace(/\b(de|du|des|d|l|le|la|les|sisa|selarl|scm|scp)\b/g, "")
@@ -224,8 +233,10 @@ function scoreServiceCompleteness(srv) {
 
   if (sourceNorm.includes("service public")) score += 40;
   else if (sourceNorm.includes("la poste")) score += 38;
+  else if (sourceNorm.includes("finess") || sourceNorm.includes("annuaire sante"))
+    score += 37;
   else if (sourceNorm.includes("sinoe")) score += 36;
-  else if (sourceNorm.includes("recherche entreprises")) score += 34;
+  else if (sourceNorm.includes("recherche entreprises")) score += 35;
   else if (sourceNorm.includes("openstreetmap")) score += 30;
 
   if (
@@ -298,6 +309,13 @@ function mergeTwoServices(primary, secondary) {
     new Set([...(primary.preuves || []), ...(secondary.preuves || [])])
   );
 
+  const mergedProfessionnels = Array.from(
+    new Set([
+      ...(primary.professionnelsAssocies || []),
+      ...(secondary.professionnelsAssocies || []),
+    ])
+  );
+
   return {
     ...secondary,
     ...primary,
@@ -311,6 +329,9 @@ function mergeTwoServices(primary, secondary) {
     perimetreDesserte:
       primary.perimetreDesserte || secondary.perimetreDesserte || undefined,
     ...(bestHoraires ? { horaires: bestHoraires } : {}),
+    ...(mergedProfessionnels.length > 0
+      ? { professionnelsAssocies: mergedProfessionnels }
+      : {}),
     preuves: mergedPreuves,
   };
 }
@@ -1103,11 +1124,14 @@ async function fetchServicesPublics(deptCode, communesBase) {
       const normNom = normalizeKeyPart(nomService);
       const normPivot = normalizeKeyPart(pivotType);
 
+      const isMairie = categorie === "Mairie & démarches";
+
       const isExplicitEpciService =
-        normNom.includes("communaute de communes") ||
-        normNom.includes("communaute d agglomeration") ||
-        normPivot.includes("epci") ||
-        normPivot.includes("intercommunal");
+        !isMairie &&
+        (normNom.includes("communaute de communes") ||
+          normNom.includes("communaute d agglomeration") ||
+          normPivot.includes("epci") ||
+          normPivot.includes("intercommunal"));
 
       const item = {
         categorie,
@@ -1115,7 +1139,8 @@ async function fetchServicesPublics(deptCode, communesBase) {
         adresse: adresseTexte,
         implantationCommuneInsee: implantationInsee,
         implantationCommuneNom: communeImpl?.nom || "",
-        ...(desserteInsees.length > 1
+        ...(isMairie ? { communeStrict: true } : {}),
+        ...(!isMairie && desserteInsees.length > 1
           ? { perimetreDesserte: `${desserteInsees.length} communes` }
           : {}),
         ...(isExplicitEpciService && communeImpl?.epciNom
@@ -1132,7 +1157,7 @@ async function fetchServicesPublics(deptCode, communesBase) {
           "Source : Annuaire Service-Public",
           `Code INSEE d'implantation : ${implantationInsee}`,
           ...(pivotType ? [`Pivot : ${pivotType}`] : []),
-          ...(desserteInsees.length > 0
+          ...(!isMairie && desserteInsees.length > 0
             ? [`Communes en périmètre déclaré : ${desserteInsees.length}`]
             : []),
         ],
@@ -1710,6 +1735,12 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
+// Évalue si un établissement SIRENE relève réellement du secteur Santé / Maisons de santé (SISA)
+// - Conserve les SISA officielles (nature_juridique === "6599", ex. SANA TERRA au 11 rue du Quesnel)
+//   et les maisons de santé / centres de santé / cabinets / pharmacies / labos légitimes.
+// - Écarte les homonymes agricoles/entreposage (ex. code NAF 52.10B à Arvillers),
+//   les locations immobilières / anciennes mairies (68.20B), les praticiens hors périmètre (86.90D)
+//   et les haltes-garderies (88.91A).
 function evaluateHealthSireneEntity({
   nomEnseigne,
   adresse,
@@ -1721,14 +1752,10 @@ function evaluateHealthSireneEntity({
   const cleanNaf = cleanText(naf).toUpperCase();
   const cleanNj = cleanText(natureJuridique);
 
+  // Rejet explicite des faux positifs observés
   if (
-    /^(0[1-9]|[1-5]\d|6[0-8]|7\d|8[0-5]|87|88|9\d)\./.test(cleanNaf) &&
-    cleanNaf !== "47.73Z"
-  ) {
-    return { keep: false, isSisaOrMsp: false };
-  }
-
-  if (
+    cleanNaf === "52.10B" ||
+    cleanNaf === "68.20B" ||
     cleanNaf === "86.90D" ||
     cleanNaf === "88.91A" ||
     /\b(halte garderie|creche|raperie|cooperative|agricole|ferme|exploitation|stockage|entrepot|silo|logistique|transports?)\b/.test(
@@ -1740,8 +1767,25 @@ function evaluateHealthSireneEntity({
     return { keep: false, isSisaOrMsp: false };
   }
 
-  const hasHealthOrSisaContext =
-    cleanNj === "6599" ||
+  const allowedHealthNafs = new Set([
+    "47.73Z", // Pharmacie
+    "86.10Z", // Établissement hospitalier
+    "86.21Z", // Médecine générale
+    "86.22C", // Autre médecine spécialisée
+    "86.23Z", // Pratique dentaire
+    "86.90A", // Ambulances
+    "86.90B", // Laboratoires d'analyses médicales
+    "86.90E", // Soins infirmiers / kinésithérapie / paramédicaux
+    "86.90F", // Autres activités de santé humaine
+  ]);
+
+  // Une SISA (nature juridique 6599, Société Interprofessionnelle de Soins Ambulatoires)
+  // est par définition une Maison de Santé Pluriprofessionnelle officielle (même si enregistrée sous 66.19A)
+  if (cleanNj === "6599") {
+    return { keep: true, isSisaOrMsp: true };
+  }
+
+  const hasHealthOrMspName =
     /\bsisa\b/.test(normName) ||
     /\bmsp\b/.test(normName) ||
     normName.includes("maison de sante") ||
@@ -1749,22 +1793,7 @@ function evaluateHealthSireneEntity({
     normName.includes("pole de sante") ||
     normName.includes("centre de sante");
 
-  const allowedHealthNafs = new Set([
-    "47.73Z",
-    "86.10Z",
-    "86.21Z",
-    "86.22C",
-    "86.23Z",
-    "86.90A",
-    "86.90B",
-    "86.90E",
-    "86.90F",
-  ]);
-
-  if (
-    hasHealthOrSisaContext &&
-    (allowedHealthNafs.has(cleanNaf) || cleanNj === "6599" || !cleanNaf)
-  ) {
+  if (hasHealthOrMspName && allowedHealthNafs.has(cleanNaf)) {
     return { keep: true, isSisaOrMsp: true };
   }
 
@@ -1876,9 +1905,15 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
             if (siret && seenSiret.has(siret)) continue;
             if (siret) seenSiret.add(siret);
 
+            const nomAffiche =
+              evalResult.isSisaOrMsp &&
+              !/maison|pole|centre|sisa|msp/i.test(nomEnseigne)
+                ? `${nomEnseigne} — Maison de santé (SISA)`
+                : nomEnseigne || `Structure de santé - ${commune.nom}`;
+
             const item = {
               categorie: "Santé & urgences",
-              nom: nomEnseigne || `Structure de santé - ${commune.nom}`,
+              nom: nomAffiche,
               adresse,
               implantationCommuneInsee: commune.code,
               implantationCommuneNom: commune.nom,
@@ -2152,12 +2187,15 @@ out center tags;
       ? parseOsmOpeningHours(horairesRaw)
       : [];
 
+    const isMairie = classified.categorie === "Mairie & démarches";
+
     const item = {
       categorie: classified.categorie,
       nom,
       adresse,
       implantationCommuneInsee: communeImpl.code,
       implantationCommuneNom: communeImpl.nom,
+      ...(isMairie ? { communeStrict: true } : {}),
       telephone: formatPhoneFr(tags.phone || tags["contact:phone"] || ""),
       siteWeb: extractSiteWeb(tags.website || tags["contact:website"] || ""),
       ...(horairesParsed.length > 0 ? { horaires: horairesParsed } : {}),
@@ -2185,9 +2223,10 @@ out center tags;
     }
     byImplantationInsee.get(communeImpl.code).push(item);
 
-    const matchedEpci = operator
-      ? matchEpciFromLabel(operator, epcisCatalog, communeImpl)
-      : null;
+    const matchedEpci =
+      !isMairie && operator
+        ? matchEpciFromLabel(operator, epcisCatalog, communeImpl)
+        : null;
     if (matchedEpci?.code) {
       if (!intercommunauxByEpci.has(matchedEpci.code)) {
         intercommunauxByEpci.set(matchedEpci.code, []);
@@ -2316,7 +2355,11 @@ async function enrichHealthContactDetails(communes) {
   }
 }
 
-function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
+function cleanServicesList(
+  services,
+  maxItems = MAX_SERVICES_PER_COMMUNE,
+  ownerInsee = ""
+) {
   const bySignature = new Map();
 
   for (let i = 0; i < (services || []).length; i++) {
@@ -2324,6 +2367,18 @@ function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
     if (!raw || typeof raw !== "object") continue;
 
     const categorie = cleanText(raw.categorie) || "Service public";
+    const implInsee = cleanText(raw.implantationCommuneInsee);
+
+    // Une mairie ne doit jamais être rattachée à une autre commune que la sienne
+    if (
+      categorie === "Mairie & démarches" &&
+      ownerInsee &&
+      implInsee &&
+      implInsee !== ownerInsee
+    ) {
+      continue;
+    }
+
     const nom = cleanText(raw.nom) || "Service public";
     const adresse = cleanText(raw.adresse);
     const normalizedItem = {
@@ -2331,6 +2386,7 @@ function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
       categorie,
       nom,
       adresse,
+      ...(categorie === "Mairie & démarches" ? { communeStrict: true } : {}),
     };
 
     const sig = getDedupeSignature(normalizedItem);
@@ -2355,6 +2411,8 @@ function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
     const idService = buildServiceId(srv, idx++);
     const copy = { ...srv, idService };
     delete copy.externalId;
+    delete copy.finessGeo;
+    delete copy.rpps;
     out.push(copy);
   }
 
@@ -2529,7 +2587,11 @@ async function main() {
         ...(osmRes.byImplantationInsee.get(c.code) || []),
       ];
 
-      const cleaned = cleanServicesList(merged, MAX_SERVICES_PER_COMMUNE);
+      const cleaned = cleanServicesList(
+        merged,
+        MAX_SERVICES_PER_COMMUNE,
+        c.code
+      );
       const services =
         cleaned.length > 0
           ? cleaned
@@ -2550,6 +2612,7 @@ async function main() {
                 adresse: `${c.codePostal} ${c.nom}`,
                 implantationCommuneInsee: c.code,
                 implantationCommuneNom: c.nom,
+                communeStrict: true,
                 telephone: "",
                 siteWeb: "",
                 rattachement: "confirme",
@@ -2588,7 +2651,8 @@ async function main() {
       ...(sinoeRes.intercommunauxByEpci.get(code) || []),
       ...(spRes.intercommunauxByEpci.get(code) || []),
       ...(osmRes.intercommunauxByEpci.get(code) || []),
-    ];
+    ].filter((s) => s.categorie !== "Mairie & démarches");
+
     const cleanedInterco = cleanServicesList(combinedInterco, 200).map((s) => {
       const copy = { ...s };
       delete copy._lat;
