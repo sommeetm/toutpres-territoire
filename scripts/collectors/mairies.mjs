@@ -10,30 +10,52 @@ import {
 } from "../lib/formatters.mjs";
 import { fetchWithRetry } from "../lib/io.mjs";
 
-function isMairieOrAnnexRecord(record) {
-  const nomNorm = normalizeKeyPart(record?.nom || "");
-  let pivotNorm = "";
+function getPivotString(record) {
   try {
     const pivots =
       typeof record?.pivot === "string"
         ? JSON.parse(record.pivot)
         : record?.pivot;
     if (Array.isArray(pivots)) {
-      pivotNorm = pivots
-        .map((p) => normalizeKeyPart(p?.type_service_local || ""))
+      return pivots
+        .map((p) => normalizeKeyPart(p?.type_service_local || p?.code || ""))
         .join(" ");
-    } else if (pivots && typeof pivots === "object") {
-      pivotNorm = normalizeKeyPart(pivots.type_service_local || "");
+    }
+    if (pivots && typeof pivots === "object") {
+      return normalizeKeyPart(pivots.type_service_local || pivots.code || "");
     }
   } catch {
-    pivotNorm = "";
+    return "";
+  }
+  return "";
+}
+
+function isMairieOrAnnexRecord(record, communeNom = "") {
+  const nomNorm = normalizeKeyPart(record?.nom || "");
+  const pivotNorm = getPivotString(record);
+  const commNorm = normalizeKeyPart(communeNom);
+
+  if (!nomNorm && !pivotNorm) return false;
+
+  // Exclure les équipements qui ne sont pas des lieux d'accueil/démarches de mairie
+  if (
+    /\b(stade|gymnase|piscine|cimetiere|decheterie|ecole|college|lycee|creche|bibliotheque|mediatheque|musee|theatre)\b/.test(
+      nomNorm
+    )
+  ) {
+    return false;
   }
 
-  return (
-    pivotNorm.includes("mairie") ||
-    nomNorm.startsWith("mairie") ||
-    /\bmairie\s+(de\s+secteur|annexe|de\s+quartier|deleguee)\b/.test(nomNorm)
-  );
+  if (pivotNorm.includes("mairie")) return true;
+  if (/\bmairie\b/.test(nomNorm)) return true;
+  if (
+    commNorm === "amiens" &&
+    /\b(secteur|annexe|quartier|accueil municipal|etat civil)\b/.test(nomNorm)
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 function isSecondaryMairie(nom) {
@@ -70,10 +92,10 @@ export async function collectMairies(deptCode, communesBase) {
     if (records.length === 0) break;
 
     for (const r of records) {
-      if (!isMairieOrAnnexRecord(r)) continue;
       const insee = cleanText(r.code_insee_commune);
       const commune = communesByCode.get(insee);
       if (!commune) continue;
+      if (!isMairieOrAnnexRecord(r, commune.nom)) continue;
 
       let telephone = "";
       try {
@@ -146,8 +168,9 @@ export async function collectMairies(deptCode, communesBase) {
     });
   }
 
+  const amiensCount = (byInsee.get("80021") || []).length;
   console.log(
-    `[Mairies] ${count} fiches alimentées sur ${byInsee.size} communes.`
+    `[Mairies] ${count} fiches alimentées sur ${byInsee.size} communes (dont ${amiensCount} à Amiens).`
   );
   return byInsee;
 }
