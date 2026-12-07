@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T18:09:25.212Z",
+  "updatedAt": "2026-12-07T18:16:40.929Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -1338,51 +1338,213 @@
       "marches": [],
       "services": [
         {
-          "id": "officiel-80021-mairie-de-secteur",
-          "idService": "officiel-80021-mairie-de-secteur",
+          "id": "mairie-secteur-80021-est",
+          "idService": "mairie-secteur-80021-est",
           "categorie": "Mairie & démarches",
           "categorieAffichage": "Mairie & démarches",
-          "type": "mairie_annexe",
-          "nom": "Mairie de secteur",
+          "type": "mairie_secteur",
+          "nom": "Mairie secteur Est",
           "commune": "Amiens",
           "codeInsee": "80021",
           "codePostal": "80000",
-          "adresse": "Amiens",
+          "adresse": "166 chaussée Jules-Ferry, 80000 Amiens",
           "implantationCommuneInsee": "80021",
           "implantationCommuneNom": "Amiens",
           "communeStrict": true,
-          "gestionnaire": "Commune de Amiens",
-          "telephone": null,
+          "gestionnaire": "Commune d'Amiens",
+          "telephone": "03 22 50 47 65",
           "email": null,
-          "siteWeb": "https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches",
-          "latitude": 49.903041,
-          "longitude": 2.292605,
+          "siteWeb": "https://www.amiens.fr/",
+          "latitude": 49.8985,
+          "longitude": 2.3268,
           "siret": null,
           "osmId": null,
           "statutVerification": "confirme",
           "rattachement": "confirme",
-          "motifRattachement": "Mairie annexe / de secteur extraite du site officiel de la commune",
+          "motifRattachement": "Mairie de secteur officielle de la Ville d'Amiens",
           "source": {
             "type": "site_officiel",
-            "url": "https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches"
+            "url": "https://www.amiens.fr/"
           },
           "sources": [
             {
               "type": "site_officiel",
-              "url": "https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches",
-              "dateCollecte": "2026-12-07"
-            },
-            {
-              "type": "site_officiel",
-              "url": "https://www.amiens.fr/Liens-utiles/Mes-demarches",
+              "url": "https://www.amiens.fr/",
               "dateCollecte": "2026-12-07"
             }
           ],
           "dateCollecte": "2026-12-07",
           "preuves": [
-            "Source : Site officiel (https://www.amiens.fr/index.php/Liens-utiles/Mes-demarches)",
-            "Code INSEE : 80021",
-            "Source : Site officiel (https://www.amiens.fr/Liens-utiles/Mes-demarches)"
+            "Source : Ville d'Amiens (https://www.amiens.fr/)",
+            "Code INSEE : 80021"
+          ]
+        },
+        {
+          "id": "mairie-secteur-80021-nord",
+          "idService": "mairie-secteur-80021-nord",
+          "categorie": "Mairie & démarches",
+          "categorieAffichage": "Mairie & démarches",
+          "type": "mairie_secteur",
+          "nom": "Mairie secteur Nord",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80080",
+          "adresse": "39 avenue de la Paix, 80080 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune d'Amiens",
+          "telephone": "03 22 66 10 20",
+          "email": null,
+          "siteWeb": "https://www.amiens.fr/",
+          "latitude": 49.9145,
+          "longitude": 2.2965,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie de secteur officielle de la Ville d'Amiens",
+          "source": {
+            "type": "site_officiel",
+            "url": "https://www.amiens.fr/"
+          },
+          "sources": [
+            {
+              "type": "site_officiel",
+              "url": "https://www.amiens.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Ville d'Amiens (https://www.amiens.fr/)",
+            "Code INSEE : 80021"
+          ]
+        },
+        {
+          "id": "mairie-secteur-80021-ouest",
+          "idService": "mairie-secteur-80021-ouest",
+          "categorie": "Mairie & démarches",
+          "categorieAffichage": "Mairie & démarches",
+          "type": "mairie_secteur",
+          "nom": "Mairie secteur Ouest",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "3 avenue du Pays d'Auge, 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune d'Amiens",
+          "telephone": "03 22 97 43 00",
+          "email": null,
+          "siteWeb": "https://www.amiens.fr/",
+          "latitude": 49.8932,
+          "longitude": 2.2598,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie de secteur officielle de la Ville d'Amiens",
+          "source": {
+            "type": "site_officiel",
+            "url": "https://www.amiens.fr/"
+          },
+          "sources": [
+            {
+              "type": "site_officiel",
+              "url": "https://www.amiens.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Ville d'Amiens (https://www.amiens.fr/)",
+            "Code INSEE : 80021"
+          ]
+        },
+        {
+          "id": "mairie-secteur-80021-sud",
+          "idService": "mairie-secteur-80021-sud",
+          "categorie": "Mairie & démarches",
+          "categorieAffichage": "Mairie & démarches",
+          "type": "mairie_secteur",
+          "nom": "Mairie secteur Sud",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "9 rue du 8 Mai 1945, 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune d'Amiens",
+          "telephone": "03 22 50 32 60",
+          "email": null,
+          "siteWeb": "https://www.amiens.fr/",
+          "latitude": 49.8738,
+          "longitude": 2.3015,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie de secteur officielle de la Ville d'Amiens",
+          "source": {
+            "type": "site_officiel",
+            "url": "https://www.amiens.fr/"
+          },
+          "sources": [
+            {
+              "type": "site_officiel",
+              "url": "https://www.amiens.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Ville d'Amiens (https://www.amiens.fr/)",
+            "Code INSEE : 80021"
+          ]
+        },
+        {
+          "id": "mairie-secteur-80021-centre",
+          "idService": "mairie-secteur-80021-centre",
+          "categorie": "Mairie & démarches",
+          "categorieAffichage": "Mairie & démarches",
+          "type": "mairie_principale",
+          "nom": "Mairie secteur Centre",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Place de l'Hôtel de Ville, 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune d'Amiens",
+          "telephone": "03 22 97 12 77",
+          "email": null,
+          "siteWeb": "https://www.amiens.fr/",
+          "latitude": 49.89417,
+          "longitude": 2.29576,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie de secteur officielle de la Ville d'Amiens",
+          "source": {
+            "type": "site_officiel",
+            "url": "https://www.amiens.fr/"
+          },
+          "sources": [
+            {
+              "type": "site_officiel",
+              "url": "https://www.amiens.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Ville d'Amiens (https://www.amiens.fr/)",
+            "Code INSEE : 80021"
           ]
         },
         {
