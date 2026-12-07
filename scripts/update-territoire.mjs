@@ -178,10 +178,13 @@ function getDedupeSignature(srv) {
   }
 
   if (catKey === "la poste") {
+    if (srv.externalId) {
+      return `la-poste|${inseeKey}|${cleanText(srv.externalId)}`;
+    }
     const cleanPoste = nomNorm
       .replace(commNorm, "")
       .replace(
-        /\b(la poste|poste|annexe|agence postale|communale|bureau de|relais|mairie|ap|rp)\b/g,
+        /\b(la poste|poste|annexe|agence postale communale|agence postale intercommunale|agence postale|relais poste commercant|relais poste|bureau de poste|communale|bureau de|relais|mairie|ap|rp)\b/g,
         ""
       )
       .replace(/\s+/g, " ")
@@ -519,6 +522,43 @@ function extractLaPosteHoraires(record) {
   return lines;
 }
 
+function normalizeLaPostePointType(rawType = "", rawLabel = "") {
+  const combined = normalizeKeyPart(`${rawType || ""} ${rawLabel || ""}`);
+  if (combined.includes("agence postale communale")) {
+    return "Agence postale communale";
+  }
+  if (combined.includes("agence postale intercommunale")) {
+    return "Agence postale intercommunale";
+  }
+  if (combined.includes("agence postale") || /\bap\b/.test(combined)) {
+    return "Agence postale communale";
+  }
+  if (combined.includes("relais poste")) {
+    return "Relais poste commerçant";
+  }
+  if (combined.includes("bureau de poste")) {
+    return "Bureau de poste";
+  }
+  return cleanText(rawType) || "Point de contact postal";
+}
+
+function buildLaPosteDisplayName(rawLabel, normalizedType, communeNom) {
+  let label = cleanText(rawLabel) || `Point de contact La Poste - ${communeNom}`;
+  if (normalizedType === "Agence postale communale") {
+    if (/\bAP\b/.test(label)) {
+      label = label.replace(/\bAP\b/, "Agence postale communale");
+    } else if (!/agence postale communale/i.test(label)) {
+      label = `${label} — Agence postale communale`;
+    }
+  } else if (
+    normalizedType === "Relais poste commerçant" &&
+    !/relais poste/i.test(label)
+  ) {
+    label = `${label} — Relais poste commerçant`;
+  }
+  return cleanText(label);
+}
+
 function normalizeUrlCandidate(val) {
   const s = cleanText(val);
   if (!s) return "";
@@ -756,8 +796,6 @@ async function enrichMissingAddressesWithBan(communes) {
   );
 }
 
-// Enrichit les adresses de déchèteries sans rue (ex. SINOE "80110 Moreuil")
-// via une recherche BAN ciblée ("déchèterie <commune>")
 const banSearchCache = new Map();
 
 async function searchBanForDecheterieAddress(communeNom, codePostal = "") {
@@ -1111,88 +1149,190 @@ async function fetchServicesPublics(deptCode, communesBase) {
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
+async function fetchLaPosteDatasetLines(datasetId, deptCode, labelPrefix) {
+  const rows = [];
+  const pageSize = 500;
+  const qs = encodeURIComponent(`${deptCode}*`);
+  for (let page = 1; page <= 15; page++) {
+    const url = `https://data.laposte.fr/data-fair/api/v1/datasets/${encodeURIComponent(
+      datasetId
+    )}/lines?q=${qs}&size=${pageSize}&page=${page}`;
+    const res = await fetchWithRetry(url, {
+      retries: 2,
+      timeoutMs: 15000,
+      label: `${labelPrefix} (${deptCode}, page=${page})`,
+    });
+    const json = await res.json();
+    const results = json.results || [];
+    if (results.length === 0) break;
+    rows.push(...results);
+    if (results.length < pageSize) break;
+  }
+  return rows;
+}
+
+function getLaPostePointKey(r) {
+  return cleanText(
+    r.identifiant_du_site ||
+      r.id_site ||
+      r.identifiant ||
+      r.code_site ||
+      ""
+  );
+}
+
 async function fetchLaPostePointsContact(deptCode, communesBase) {
   const byImplantationInsee = new Map();
   const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
   let ok = false;
 
   try {
-    const pageSize = 500;
-    const qs = encodeURIComponent(`${deptCode}*`);
-    for (let page = 1; page <= 15; page++) {
-      const url = `https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont/lines?q=${qs}&size=${pageSize}&page=${page}`;
-      const res = await fetchWithRetry(url, {
-        retries: 2,
-        timeoutMs: 15000,
-        label: `La Poste Points de contact (${deptCode}, page=${page})`,
-      });
-      const json = await res.json();
-      const results = json.results || [];
-      if (results.length === 0) break;
-      ok = true;
+    const [baseLines, detailLines, horairesLines] = await Promise.all([
+      fetchLaPosteDatasetLines("laposte-poincont", deptCode, "La Poste Poincont").catch(
+        () => []
+      ),
+      fetchLaPosteDatasetLines(
+        "laposte-poincont2",
+        deptCode,
+        "La Poste Poincont2"
+      ).catch(() => []),
+      fetchLaPosteDatasetLines(
+        "laposte-ouvertur",
+        deptCode,
+        "La Poste Ouvertur"
+      ).catch(() => []),
+    ]);
 
-      for (const r of results) {
-        const insee = cleanText(r.code_insee || r.code_insee_commune || "");
-        const cp = cleanText(r.code_postal || "");
-        if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) continue;
+    const detailByKey = new Map();
+    for (const d of detailLines) {
+      const k = getLaPostePointKey(d);
+      if (k) detailByKey.set(k, d);
+    }
 
-        const communeImpl =
-          communesByCode.get(insee) ||
-          resolveCommuneImplantation(
-            {
-              insee,
-              cp,
-              commune: cleanText(r.localite || r.commune || ""),
-            },
-            communesBase,
-            deptCode
-          );
-        if (!communeImpl) continue;
+    const horairesByKey = new Map();
+    for (const h of horairesLines) {
+      const k = getLaPostePointKey(h);
+      if (k) {
+        const list = horairesByKey.get(k) || [];
+        list.push(h);
+        horairesByKey.set(k, list);
+      }
+    }
 
-        const libelle =
-          cleanText(r.libelle_du_site || r.caracteristique_du_site || "") ||
-          `Point de contact La Poste - ${communeImpl.nom}`;
-        const adresse = cleanText(
-          [
-            r.adresse,
-            r.complement_d_adresse,
-            r.code_postal || communeImpl.codePostal,
-            r.localite || communeImpl.nom,
-          ]
-            .filter(Boolean)
-            .join(" ")
+    const combinedRows = [...baseLines, ...detailLines];
+    if (combinedRows.length > 0) ok = true;
+
+    for (const r of combinedRows) {
+      const pointKey = getLaPostePointKey(r);
+      const det = pointKey ? detailByKey.get(pointKey) || {} : {};
+      const mergedRaw = { ...r, ...det };
+
+      const insee = cleanText(
+        mergedRaw.code_insee || mergedRaw.code_insee_commune || ""
+      );
+      const cp = cleanText(mergedRaw.code_postal || "");
+      if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) continue;
+
+      const communeImpl =
+        communesByCode.get(insee) ||
+        resolveCommuneImplantation(
+          {
+            insee,
+            cp,
+            commune: cleanText(mergedRaw.localite || mergedRaw.commune || ""),
+          },
+          communesBase,
+          deptCode
         );
-        const typeSite = cleanText(r.caracteristique_du_site || "");
-        const tel = formatPhoneFr(r.numero_de_telephone || r.telephone || "");
-        const horairesPoste = extractLaPosteHoraires(r);
+      if (!communeImpl) continue;
 
-        const item = {
-          categorie: "La Poste",
-          nom: libelle,
-          adresse,
-          implantationCommuneInsee: communeImpl.code,
-          implantationCommuneNom: communeImpl.nom,
-          telephone: tel,
-          siteWeb: "https://localiser.laposte.fr/",
-          ...(horairesPoste.length > 0 ? { horaires: horairesPoste } : {}),
-          rattachement: "confirme",
-          motifRattachement:
-            "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
-          source: "Open Data La Poste",
-          preuves: [
-            "Source : Open Data La Poste (laposte-poincont)",
-            `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
-            ...(typeSite ? [`Type de point de contact : ${typeSite}`] : []),
-          ],
-        };
+      const rawType = cleanText(
+        mergedRaw.caracteristique_du_site ||
+          mergedRaw.type_de_site ||
+          mergedRaw.categorie_du_site ||
+          ""
+      );
+      const rawLabel = cleanText(
+        mergedRaw.libelle_du_site || mergedRaw.nom_du_site || ""
+      );
+      const typeNormalise = normalizeLaPostePointType(rawType, rawLabel);
+      const libelle = buildLaPosteDisplayName(
+        rawLabel || typeNormalise,
+        typeNormalise,
+        communeImpl.nom
+      );
 
-        if (!byImplantationInsee.has(communeImpl.code)) {
-          byImplantationInsee.set(communeImpl.code, []);
+      const adresse = cleanText(
+        [
+          mergedRaw.adresse,
+          mergedRaw.complement_d_adresse,
+          mergedRaw.code_postal || communeImpl.codePostal,
+          mergedRaw.localite || communeImpl.nom,
+        ]
+          .filter(Boolean)
+          .join(" ")
+      );
+
+      const tel = formatPhoneFr(
+        mergedRaw.numero_de_telephone || mergedRaw.telephone || ""
+      );
+      const siteWeb =
+        extractSiteWeb(mergedRaw.site_internet || mergedRaw.url || "") ||
+        "https://localiser.laposte.fr/";
+
+      let horairesPoste = extractLaPosteHoraires(mergedRaw);
+      if (horairesPoste.length === 0 && pointKey && horairesByKey.has(pointKey)) {
+        const hEntries = horairesByKey.get(pointKey) || [];
+        for (const hRow of hEntries) {
+          horairesPoste.push(...extractLaPosteHoraires(hRow));
+          horairesPoste.push(
+            ...extractHoraires(hRow.horaires || hRow.plages_ouverture || "")
+          );
         }
-        byImplantationInsee.get(communeImpl.code).push(item);
+        horairesPoste = Array.from(new Set(horairesPoste)).slice(0, 12);
       }
 
-      if (results.length < pageSize) break;
+      const servicesDisponibles = [];
+      for (const [k, v] of Object.entries(mergedRaw)) {
+        const kn = normalizeKeyPart(k);
+        const vn = normalizeKeyPart(String(v ?? ""));
+        if (
+          (kn.includes("service") || kn.includes("equipement")) &&
+          (vn === "oui" || vn === "true" || vn === "1" || vn === "disponible")
+        ) {
+          servicesDisponibles.push(cleanText(k.replace(/_/g, " ")));
+        }
+      }
+
+      const item = {
+        categorie: "La Poste",
+        ...(pointKey ? { externalId: `laposte-${pointKey}` } : {}),
+        nom: libelle,
+        adresse,
+        implantationCommuneInsee: communeImpl.code,
+        implantationCommuneNom: communeImpl.nom,
+        telephone: tel,
+        siteWeb,
+        ...(horairesPoste.length > 0 ? { horaires: horairesPoste } : {}),
+        rattachement: "confirme",
+        motifRattachement:
+          "Point de contact postal physiquement implanté sur la commune (Open Data La Poste)",
+        source: "Open Data La Poste",
+        preuves: [
+          "Source : Open Data La Poste",
+          `Commune d'implantation : ${communeImpl.nom} (${communeImpl.code})`,
+          `Type de point de contact : ${typeNormalise}`,
+          ...(pointKey ? [`Identifiant point de contact : ${pointKey}`] : []),
+          ...(servicesDisponibles.length > 0
+            ? [`Services/équipements : ${servicesDisponibles.slice(0, 6).join(", ")}`]
+            : []),
+        ],
+      };
+
+      if (!byImplantationInsee.has(communeImpl.code)) {
+        byImplantationInsee.set(communeImpl.code, []);
+      }
+      byImplantationInsee.get(communeImpl.code).push(item);
     }
   } catch (err) {
     console.warn(`Open Data La Poste (${deptCode}) : ${err.message}`);
@@ -1330,7 +1470,6 @@ function buildDecheterieLabel(f, communeImpl, epciGestion) {
   return intercoLabel ? `Déchèterie (${intercoLabel})` : "Déchèterie";
 }
 
-// Déchèteries ADEME SINOE filtrées par département
 async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   const byImplantationInsee = new Map();
   const intercommunauxByEpci = new Map();
@@ -1496,9 +1635,6 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
-// Évalue si un établissement SIRENE relève réellement de la catégorie "Santé & urgences"
-// en conservant SANA TERRA / maisons de santé / SISA / soins / pharmacies,
-// tout en excluant les adresses immobilières (68.20B), praticiens hors périmètre (86.90D) et haltes-garderies (88.91A)
 function evaluateHealthSireneEntity({
   nomEnseigne,
   adresse,
@@ -1510,7 +1646,6 @@ function evaluateHealthSireneEntity({
   const cleanNaf = cleanText(naf).toUpperCase();
   const cleanNj = cleanText(natureJuridique);
 
-  // 1. Rejet immédiat des secteurs non sanitaires (agriculture, entreposage/logistique 52.10B, immobilier 68.x, etc.)
   if (
     /^(0[1-9]|[1-5]\d|6[0-8]|7\d|8[0-5]|87|88|9\d)\./.test(cleanNaf) &&
     cleanNaf !== "47.73Z"
@@ -1518,7 +1653,6 @@ function evaluateHealthSireneEntity({
     return { keep: false, isSisaOrMsp: false };
   }
 
-  // 2. Rejet explicite des faux positifs connus (praticiens hors périmètre, crèches/haltes-garderies, homonymes agricoles/logistique)
   if (
     cleanNaf === "86.90D" ||
     cleanNaf === "88.91A" ||
@@ -1531,7 +1665,6 @@ function evaluateHealthSireneEntity({
     return { keep: false, isSisaOrMsp: false };
   }
 
-  // 3. Maisons de santé / MSP / SISA / centres de santé : uniquement si le NAF est compatible avec la santé ou SISA 6599
   const hasHealthOrSisaContext =
     cleanNj === "6599" ||
     /\bsisa\b/.test(normName) ||
@@ -1542,18 +1675,21 @@ function evaluateHealthSireneEntity({
     normName.includes("centre de sante");
 
   const allowedHealthNafs = new Set([
-    "47.73Z", // Pharmacie
-    "86.10Z", // Établissement hospitalier
-    "86.21Z", // Médecine générale
-    "86.22C", // Autre médecine spécialisée
-    "86.23Z", // Pratique dentaire
-    "86.90A", // Ambulances
-    "86.90B", // Laboratoires d'analyses médicales
-    "86.90E", // Soins infirmiers / kinésithérapie / paramédicaux
-    "86.90F", // Autres activités de santé humaine
+    "47.73Z",
+    "86.10Z",
+    "86.21Z",
+    "86.22C",
+    "86.23Z",
+    "86.90A",
+    "86.90B",
+    "86.90E",
+    "86.90F",
   ]);
 
-  if (hasHealthOrSisaContext && (allowedHealthNafs.has(cleanNaf) || cleanNj === "6599" || !cleanNaf)) {
+  if (
+    hasHealthOrSisaContext &&
+    (allowedHealthNafs.has(cleanNaf) || cleanNj === "6599" || !cleanNaf)
+  ) {
     return { keep: true, isSisaOrMsp: true };
   }
 
@@ -1564,8 +1700,6 @@ function evaluateHealthSireneEntity({
   return { keep: false, isSisaOrMsp: false };
 }
 
-// Recherche Entreprises (API officielle gouvernementale SIRENE) :
-// Maisons de santé (SISA/MSP), pharmacies, cabinets médicaux et paramédicaux
 async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   const byImplantationInsee = new Map();
   const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
@@ -1730,7 +1864,7 @@ function classifyOsmTags(tags = {}) {
       categorie: "La Poste",
       defaultNom:
         postOffice === "post_partner" || postOffice === "bureau"
-          ? "Agence postale / Relais poste"
+          ? "Relais poste commerçant"
           : "Bureau de poste",
     };
   }
@@ -2004,7 +2138,6 @@ out center tags;
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
-// Enrichit téléphone / horaires / site web des structures de santé via l'annuaire Santé.fr (API recherche publique)
 async function enrichHealthContactDetails(communes) {
   let enrichedCount = 0;
   const targets = [];
@@ -2145,10 +2278,9 @@ function cleanServicesList(services, maxItems = MAX_SERVICES_PER_COMMUNE) {
   let idx = 0;
   for (const srv of bySignature.values()) {
     const idService = buildServiceId(srv, idx++);
-    out.push({
-      ...srv,
-      idService,
-    });
+    const copy = { ...srv, idService };
+    delete copy.externalId;
+    out.push(copy);
   }
 
   return out.slice(0, maxItems);
