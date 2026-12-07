@@ -1,27 +1,99 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { cleanText, normalizeKeyPart } from "./formatters.mjs";
+
+const DEFAULT_CACHE_DIR = path.join(process.cwd(), ".cache", "territoire");
 
 export function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function getCacheFilePath(namespace, key, cacheDir = DEFAULT_CACHE_DIR) {
+  const hash = crypto.createHash("sha256").update(key).digest("hex");
+  return path.join(cacheDir, namespace, `${hash}.json`);
+}
+
+export async function readCache(namespace, key, { maxAgeMs = 24 * 3600 * 1000, cacheDir = DEFAULT_CACHE_DIR } = {}) {
+  const filePath = getCacheFilePath(namespace, key, cacheDir);
+  try {
+    const raw = await fs.readFile(filePath, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.savedAt !== "number" || !("data" in parsed)) {
+      return null;
+    }
+    if (Date.now() - parsed.savedAt > maxAgeMs) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCache(namespace, key, data, { cacheDir = DEFAULT_CACHE_DIR } = {}) {
+  const filePath = getCacheFilePath(namespace, key, cacheDir);
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  const payload = JSON.stringify({ savedAt: Date.now(), data });
+  await fs.writeFile(filePath, payload, "utf-8");
+}
+
 export async function fetchWithRetry(
   url,
-  { retries = 3, timeoutMs = 20000, label = "API" } = {}
+  {
+    retries = 3,
+    timeoutMs = 20000,
+    label = "API",
+    fetchOptions = {},
+    cacheNamespace = null,
+    cacheKey = null,
+    cacheMaxAgeMs = 24 * 3600 * 1000,
+  } = {}
 ) {
+  if (cacheNamespace) {
+    const effectiveKey = cacheKey || `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
+    const cached = await readCache(cacheNamespace, effectiveKey, {
+      maxAgeMs: cacheMaxAgeMs,
+    });
+    if (cached !== null) {
+      return {
+        ok: true,
+        fromCache: true,
+        json: async () => cached,
+        text: async () => JSON.stringify(cached),
+      };
+    }
+  }
+
   let lastError;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, {
+        ...fetchOptions,
         headers: {
           Accept: "application/json",
-          "User-Agent": "ToutPresTerritoire/0.1",
+          "User-Agent": "ToutPresTerritoire/0.2",
+          ...(fetchOptions.headers || {}),
         },
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (!res.ok) throw new Error(`${label} HTTP ${res.status}`);
-      return res;
+      if (!res.ok) {
+        if (res.status === 429 && attempt < retries) {
+          await sleep(2000 * attempt);
+        }
+        throw new Error(`${label} HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (cacheNamespace) {
+        const effectiveKey = cacheKey || `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
+        await writeCache(cacheNamespace, effectiveKey, data);
+      }
+      return {
+        ok: true,
+        fromCache: false,
+        json: async () => data,
+        text: async () => JSON.stringify(data),
+      };
     } catch (err) {
       lastError = err;
       console.warn(
@@ -41,7 +113,11 @@ export async function fetchTerritoireBase(deptCode) {
       `https://geo.api.gouv.fr/departements/${encodeURIComponent(
         deptCode
       )}?fields=nom,code`,
-      { label: `API Géo (dept ${deptCode})` }
+      {
+        label: `API Géo (dept ${deptCode})`,
+        cacheNamespace: "geo-dept",
+        cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
+      }
     )
       .then((r) => r.json())
       .catch(() => ({ code: deptCode, nom: `Département ${deptCode}` })),
@@ -49,7 +125,11 @@ export async function fetchTerritoireBase(deptCode) {
       `https://geo.api.gouv.fr/departements/${encodeURIComponent(
         deptCode
       )}/communes?fields=nom,code,codesPostaux,population,centre,epci&format=json`,
-      { label: `API Géo (communes ${deptCode})` }
+      {
+        label: `API Géo (communes ${deptCode})`,
+        cacheNamespace: "geo-communes",
+        cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
+      }
     ).then((r) => r.json()),
   ]);
 
@@ -63,8 +143,8 @@ export async function fetchTerritoireBase(deptCode) {
   const groupementsByInsee = new Map();
 
   const communesBase = rawCommunes.map((c) => {
-    const lon = c.centre?.coordinates?.[0] ?? 2.3;
-    const lat = c.centre?.coordinates?.[1] ?? 46.6;
+    const lon = c.centre?.coordinates?.[0] ?? null;
+    const lat = c.centre?.coordinates?.[1] ?? null;
     const codesPostaux =
       Array.isArray(c.codesPostaux) && c.codesPostaux.length > 0
         ? c.codesPostaux
@@ -118,8 +198,8 @@ export async function fetchTerritoireBase(deptCode) {
       epciNom,
       groupements: groupementsByInsee.get(c.code) || [],
       population: c.population || 0,
-      lat: Number(lat.toFixed(5)),
-      lon: Number(lon.toFixed(5)),
+      lat: typeof lat === "number" ? Number(lat.toFixed(5)) : null,
+      lon: typeof lon === "number" ? Number(lon.toFixed(5)) : null,
     };
   });
 
