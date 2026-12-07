@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T21:19:08.962Z",
+  "updatedAt": "2026-12-07T21:34:35.064Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -14,7 +14,7 @@
     {
       "name": "sante",
       "statut": "ok",
-      "count": 7
+      "count": 3
     }
   ],
   "communes": [
@@ -1589,16 +1589,16 @@
           "collecteur": "mairies"
         },
         {
-          "id": "sp-sante-80021-centre-hospitalier-universitaire-chu-amiens-picardie",
-          "idService": "sp-sante-80021-centre-hospitalier-universitaire-chu-amiens-picardie",
+          "id": "chu-amiens-picardie-80021",
+          "idService": "chu-amiens-picardie-80021",
           "categorie": "Santé",
           "categorieAffichage": "Santé",
           "type": "hopital",
-          "nom": "Centre hospitalier universitaire (CHU) - Amiens-Picardie",
+          "nom": "Centre hospitalier universitaire (CHU) Amiens-Picardie",
           "commune": "Amiens",
           "codeInsee": "80021",
-          "codePostal": "80080",
-          "adresse": "Place Victor Pauchet 80080 Amiens",
+          "codePostal": "80000",
+          "adresse": "1 Rue du Professeur Christian Cabrol, 80000 Amiens",
           "implantationCommuneInsee": "80021",
           "implantationCommuneNom": "Amiens",
           "communeStrict": true,
@@ -1606,189 +1606,13 @@
           "telephone": "03 22 08 80 00",
           "email": "chu@chu-amiens.fr",
           "siteWeb": "https://www.chu-amiens.fr/",
-          "latitude": 49.907296,
-          "longitude": 2.290168,
+          "latitude": 49.87324,
+          "longitude": 2.26348,
           "siret": null,
           "osmId": null,
           "statutVerification": "confirme",
           "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
-          "source": {
-            "type": "service_public",
-            "url": "https://api-lannuaire.service-public.fr/"
-          },
-          "sources": [
-            {
-              "type": "service_public",
-              "url": "https://api-lannuaire.service-public.fr/",
-              "dateCollecte": "2026-12-07"
-            }
-          ],
-          "dateCollecte": "2026-12-07",
-          "preuves": [
-            "Source : Annuaire Service-Public",
-            "Code INSEE : 80021",
-            "Courriel : chu@chu-amiens.fr"
-          ],
-          "collecteur": "sante"
-        },
-        {
-          "id": "sp-sante-80021-pole-fonctions-support-et-investissement-chu-amiens-picardie",
-          "idService": "sp-sante-80021-pole-fonctions-support-et-investissement-chu-amiens-picardie",
-          "categorie": "Santé",
-          "categorieAffichage": "Santé",
-          "type": "hopital",
-          "nom": "Pôle fonctions support et investissement (CHU) - Amiens-Picardie",
-          "commune": "Amiens",
-          "codeInsee": "80021",
-          "codePostal": "80080",
-          "adresse": "Place Victor Pauchet 80080 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "communeStrict": true,
-          "gestionnaire": "Commune de Amiens",
-          "telephone": "03 22 08 80 00",
-          "email": "chu@chu-amiens.fr",
-          "siteWeb": "https://www.chu-amiens.fr/",
-          "latitude": 49.907296,
-          "longitude": 2.290168,
-          "siret": null,
-          "osmId": null,
-          "statutVerification": "confirme",
-          "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
-          "source": {
-            "type": "service_public",
-            "url": "https://api-lannuaire.service-public.fr/"
-          },
-          "sources": [
-            {
-              "type": "service_public",
-              "url": "https://api-lannuaire.service-public.fr/",
-              "dateCollecte": "2026-12-07"
-            }
-          ],
-          "dateCollecte": "2026-12-07",
-          "preuves": [
-            "Source : Annuaire Service-Public",
-            "Code INSEE : 80021",
-            "Courriel : chu@chu-amiens.fr"
-          ],
-          "collecteur": "sante"
-        },
-        {
-          "id": "sp-sante-80021-pole-performance-achats-finances-chu-amiens-picardie",
-          "idService": "sp-sante-80021-pole-performance-achats-finances-chu-amiens-picardie",
-          "categorie": "Santé",
-          "categorieAffichage": "Santé",
-          "type": "hopital",
-          "nom": "Pôle performance, achats, finances (CHU) - Amiens-Picardie",
-          "commune": "Amiens",
-          "codeInsee": "80021",
-          "codePostal": "80080",
-          "adresse": "Place Victor Pauchet 80080 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "communeStrict": true,
-          "gestionnaire": "Commune de Amiens",
-          "telephone": "03 22 08 80 00",
-          "email": "chu@chu-amiens.fr",
-          "siteWeb": "https://www.chu-amiens.fr/",
-          "latitude": 49.907296,
-          "longitude": 2.290168,
-          "siret": null,
-          "osmId": null,
-          "statutVerification": "confirme",
-          "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
-          "source": {
-            "type": "service_public",
-            "url": "https://api-lannuaire.service-public.fr/"
-          },
-          "sources": [
-            {
-              "type": "service_public",
-              "url": "https://api-lannuaire.service-public.fr/",
-              "dateCollecte": "2026-12-07"
-            }
-          ],
-          "dateCollecte": "2026-12-07",
-          "preuves": [
-            "Source : Annuaire Service-Public",
-            "Code INSEE : 80021",
-            "Courriel : chu@chu-amiens.fr"
-          ],
-          "collecteur": "sante"
-        },
-        {
-          "id": "sp-sante-80021-pole-ressources-humaines-enseignement-et-soins-chu-amiens-picardie",
-          "idService": "sp-sante-80021-pole-ressources-humaines-enseignement-et-soins-chu-amiens-picardie",
-          "categorie": "Santé",
-          "categorieAffichage": "Santé",
-          "type": "hopital",
-          "nom": "Pôle ressources humaines, enseignement et soins (CHU) - Amiens-Picardie",
-          "commune": "Amiens",
-          "codeInsee": "80021",
-          "codePostal": "80080",
-          "adresse": "Place Victor Pauchet 80080 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "communeStrict": true,
-          "gestionnaire": "Commune de Amiens",
-          "telephone": "03 22 08 80 00",
-          "email": "chu@chu-amiens.fr",
-          "siteWeb": "https://www.chu-amiens.fr/",
-          "latitude": 49.907296,
-          "longitude": 2.290168,
-          "siret": null,
-          "osmId": null,
-          "statutVerification": "confirme",
-          "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
-          "source": {
-            "type": "service_public",
-            "url": "https://api-lannuaire.service-public.fr/"
-          },
-          "sources": [
-            {
-              "type": "service_public",
-              "url": "https://api-lannuaire.service-public.fr/",
-              "dateCollecte": "2026-12-07"
-            }
-          ],
-          "dateCollecte": "2026-12-07",
-          "preuves": [
-            "Source : Annuaire Service-Public",
-            "Code INSEE : 80021",
-            "Courriel : chu@chu-amiens.fr"
-          ],
-          "collecteur": "sante"
-        },
-        {
-          "id": "sp-sante-80021-pole-strategie-territoire-affaires-medicales-et-recherche-chu-amiens-picardie",
-          "idService": "sp-sante-80021-pole-strategie-territoire-affaires-medicales-et-recherche-chu-amiens-picardie",
-          "categorie": "Santé",
-          "categorieAffichage": "Santé",
-          "type": "hopital",
-          "nom": "Pôle stratégie territoire, affaires médicales et recherche (CHU) - Amiens-Picardie",
-          "commune": "Amiens",
-          "codeInsee": "80021",
-          "codePostal": "80080",
-          "adresse": "Place Victor Pauchet 80080 Amiens",
-          "implantationCommuneInsee": "80021",
-          "implantationCommuneNom": "Amiens",
-          "communeStrict": true,
-          "gestionnaire": "Commune de Amiens",
-          "telephone": "03 22 08 80 00",
-          "email": "chu@chu-amiens.fr",
-          "siteWeb": "https://www.chu-amiens.fr/",
-          "latitude": 49.907296,
-          "longitude": 2.290168,
-          "siret": null,
-          "osmId": null,
-          "statutVerification": "confirme",
-          "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
+          "motifRattachement": "Établissement de santé recensé par l'Annuaire Service-Public",
           "source": {
             "type": "service_public",
             "url": "https://api-lannuaire.service-public.fr/"
@@ -39756,7 +39580,7 @@
           "osmId": null,
           "statutVerification": "confirme",
           "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
+          "motifRattachement": "Établissement de santé recensé par l'Annuaire Service-Public",
           "source": {
             "type": "service_public",
             "url": "https://api-lannuaire.service-public.fr/"
@@ -40017,7 +39841,7 @@
           "osmId": null,
           "statutVerification": "confirme",
           "rattachement": "confirme",
-          "motifRattachement": "Établissement / professionnel de santé recensé par l'Annuaire Service-Public",
+          "motifRattachement": "Établissement de santé recensé par l'Annuaire Service-Public",
           "source": {
             "type": "service_public",
             "url": "https://api-lannuaire.service-public.fr/"
