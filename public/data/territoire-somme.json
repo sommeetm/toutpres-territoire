@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T18:29:02.781Z",
+  "updatedAt": "2026-12-07T18:31:52.303Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -72,6 +72,51 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80001",
             "Courriel : contact@abbeville.fr"
+          ]
+        },
+        {
+          "id": "sp-sante-80001-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-abbeville",
+          "idService": "sp-sante-80001-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-abbeville",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "pmi_cpam",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "5 Rue Jean de Ponthieu 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Abbeville",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "latitude": 50.106488,
+          "longitude": 1.832903,
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001"
           ]
         }
       ]
@@ -1030,6 +1075,51 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80016"
           ]
+        },
+        {
+          "id": "sp-sante-80016-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-albert",
+          "idService": "sp-sante-80016-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-albert",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "pmi_cpam",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil d'Albert",
+          "commune": "Albert",
+          "codeInsee": "80016",
+          "codePostal": "80300",
+          "adresse": "107 Avenue Robert Solente 80300 Albert",
+          "implantationCommuneInsee": "80016",
+          "implantationCommuneNom": "Albert",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Albert",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "latitude": 49.999251,
+          "longitude": 2.656642,
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80016"
+          ]
         }
       ]
     },
@@ -1592,6 +1682,179 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80021",
             "Courriel : maire-amiens@amiens-metropole.com"
+          ]
+        },
+        {
+          "id": "sp-sante-80021-centre-hospitalier-universitaire-chu-amiens-picardie",
+          "idService": "sp-sante-80021-centre-hospitalier-universitaire-chu-amiens-picardie",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "hopital",
+          "nom": "Centre hospitalier universitaire (CHU) - Amiens-Picardie",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80080",
+          "adresse": "Place Victor Pauchet 80080 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 08 80 00",
+          "email": "chu@chu-amiens.fr",
+          "siteWeb": "https://www.chu-amiens.fr/",
+          "latitude": 49.907296,
+          "longitude": 2.290168,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Courriel : chu@chu-amiens.fr"
+          ]
+        },
+        {
+          "id": "sp-sante-80021-agence-regionale-de-sante-ars-delegation-departementale-somme",
+          "idService": "sp-sante-80021-agence-regionale-de-sante-ars-delegation-departementale-somme",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "centre_sante",
+          "nom": "Agence régionale de santé (ARS) - Délégation départementale - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "75 Rue de la Vallée 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "08 09 40 20 32",
+          "email": null,
+          "siteWeb": "https://www.hauts-de-france.ars.sante.fr/",
+          "latitude": 49.891337,
+          "longitude": 2.312628,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ]
+        },
+        {
+          "id": "sp-sante-80021-association-sante-et-medecine-interentreprises-du-departement-de-la-somme-amiens",
+          "idService": "sp-sante-80021-association-sante-et-medecine-interentreprises-du-departement-de-la-somme-amiens",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "centre_sante",
+          "nom": "Association Santé et médecine interentreprises du département de la Somme - Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "77 Rue Debaussaux 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 54 58 00",
+          "email": "contact@asmis.net",
+          "siteWeb": "https://www.asmis.net/",
+          "latitude": 49.900988,
+          "longitude": 2.287004,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Courriel : contact@asmis.net"
+          ]
+        },
+        {
+          "id": "sp-sante-80021-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-siege-d-amiens",
+          "idService": "sp-sante-80021-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-siege-d-amiens",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "pmi_cpam",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - siège d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "8 Place Louis Sellier 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "latitude": 49.898754,
+          "longitude": 2.288871,
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h30"
+          ],
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
           ]
         }
       ]
@@ -21059,6 +21322,52 @@
             "Code INSEE : 80318",
             "Courriel : mairie@flixecourt.fr"
           ]
+        },
+        {
+          "id": "sp-sante-80318-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-flixecourt",
+          "idService": "sp-sante-80318-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-flixecourt",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "pmi_cpam",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Flixecourt",
+          "commune": "Flixecourt",
+          "codeInsee": "80318",
+          "codePostal": "80420",
+          "adresse": "5 Rue de la Catiche 80420 Flixecourt",
+          "implantationCommuneInsee": "80318",
+          "implantationCommuneNom": "Flixecourt",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Flixecourt",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "latitude": 50.01514,
+          "longitude": 2.082733,
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 12h30 / 13h30 - 17h00",
+            "Jeudi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80318"
+          ]
         }
       ]
     },
@@ -24438,6 +24747,52 @@
           "statutVerification": "confirme",
           "rattachement": "confirme",
           "motifRattachement": "Mairie officielle recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80368"
+          ]
+        },
+        {
+          "id": "sp-sante-80368-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-friville-escarbotin",
+          "idService": "sp-sante-80368-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-friville-escarbotin",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "pmi_cpam",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Friville-Escarbotin",
+          "commune": "Friville-Escarbotin",
+          "codeInsee": "80368",
+          "codePostal": "80130",
+          "adresse": "71 Rue Voltaire 80130 Friville-Escarbotin",
+          "implantationCommuneInsee": "80368",
+          "implantationCommuneNom": "Friville-Escarbotin",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Friville-Escarbotin",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "latitude": 50.078932,
+          "longitude": 1.547266,
+          "horaires": [
+            "Lundi au Mercredi : 08h30 - 12h30 / 13h30 - 17h30",
+            "Vendredi : 08h30 - 12h30 / 13h30 - 17h30"
+          ],
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
           "source": {
             "type": "service_public",
             "url": "https://api-lannuaire.service-public.fr/"
@@ -41105,6 +41460,52 @@
             "Code INSEE : 80620",
             "Courriel : accueil@ville-peronne.fr"
           ]
+        },
+        {
+          "id": "sp-sante-80620-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-peronne",
+          "idService": "sp-sante-80620-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-peronne",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "pmi_cpam",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "Rue Jules Ferry 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Péronne",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "latitude": 49.93773,
+          "longitude": 2.939779,
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 12h30 / 13h30 - 17h00",
+            "Jeudi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620"
+          ]
         }
       ]
     },
@@ -53852,6 +54253,49 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80827",
             "Courriel : contact@commune-woincourt.fr"
+          ]
+        },
+        {
+          "id": "sp-sante-80827-association-inter-entreprises-pour-la-sante-au-travail-du-vimeu-woincourt",
+          "idService": "sp-sante-80827-association-inter-entreprises-pour-la-sante-au-travail-du-vimeu-woincourt",
+          "categorie": "Santé",
+          "categorieAffichage": "Santé",
+          "type": "centre_sante",
+          "nom": "Association inter-entreprises pour la santé au travail du Vimeu - Woincourt",
+          "commune": "Woincourt",
+          "codeInsee": "80827",
+          "codePostal": "80520",
+          "adresse": "13 Rue du Chevalier de la Barre 80520 Woincourt",
+          "implantationCommuneInsee": "80827",
+          "implantationCommuneNom": "Woincourt",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Woincourt",
+          "telephone": "03 22 60 21 60",
+          "email": "aimtv@wanadoo.fr",
+          "siteWeb": null,
+          "latitude": 50.067112,
+          "longitude": 1.536233,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Structure de santé recensée par l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-07"
+            }
+          ],
+          "dateCollecte": "2026-12-07",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80827",
+            "Courriel : aimtv@wanadoo.fr"
           ]
         }
       ]
