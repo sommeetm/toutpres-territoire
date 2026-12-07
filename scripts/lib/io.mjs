@@ -14,7 +14,11 @@ function getCacheFilePath(namespace, key, cacheDir = DEFAULT_CACHE_DIR) {
   return path.join(cacheDir, namespace, `${hash}.json`);
 }
 
-export async function readCache(namespace, key, { maxAgeMs = 24 * 3600 * 1000, cacheDir = DEFAULT_CACHE_DIR } = {}) {
+export async function readCache(
+  namespace,
+  key,
+  { maxAgeMs = 24 * 3600 * 1000, cacheDir = DEFAULT_CACHE_DIR } = {}
+) {
   const filePath = getCacheFilePath(namespace, key, cacheDir);
   try {
     const raw = await fs.readFile(filePath, "utf-8");
@@ -31,7 +35,12 @@ export async function readCache(namespace, key, { maxAgeMs = 24 * 3600 * 1000, c
   }
 }
 
-export async function writeCache(namespace, key, data, { cacheDir = DEFAULT_CACHE_DIR } = {}) {
+export async function writeCache(
+  namespace,
+  key,
+  data,
+  { cacheDir = DEFAULT_CACHE_DIR } = {}
+) {
   const filePath = getCacheFilePath(namespace, key, cacheDir);
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const payload = JSON.stringify({ savedAt: Date.now(), data });
@@ -51,7 +60,9 @@ export async function fetchWithRetry(
   } = {}
 ) {
   if (cacheNamespace) {
-    const effectiveKey = cacheKey || `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
+    const effectiveKey =
+      cacheKey ||
+      `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
     const cached = await readCache(cacheNamespace, effectiveKey, {
       maxAgeMs: cacheMaxAgeMs,
     });
@@ -85,7 +96,9 @@ export async function fetchWithRetry(
       }
       const data = await res.json();
       if (cacheNamespace) {
-        const effectiveKey = cacheKey || `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
+        const effectiveKey =
+          cacheKey ||
+          `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
         await writeCache(cacheNamespace, effectiveKey, data);
       }
       return {
@@ -101,6 +114,77 @@ export async function fetchWithRetry(
       );
       if (attempt < retries) {
         await sleep(1200 * attempt);
+      }
+    }
+  }
+  throw lastError;
+}
+
+export async function fetchTextWithRetry(
+  url,
+  {
+    retries = 3,
+    timeoutMs = 45000,
+    label = "CSV/Text",
+    fetchOptions = {},
+    cacheNamespace = null,
+    cacheKey = null,
+    cacheMaxAgeMs = 7 * 24 * 3600 * 1000,
+  } = {}
+) {
+  if (cacheNamespace) {
+    const effectiveKey =
+      cacheKey ||
+      `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
+    const cached = await readCache(cacheNamespace, effectiveKey, {
+      maxAgeMs: cacheMaxAgeMs,
+    });
+    if (typeof cached === "string") {
+      return {
+        ok: true,
+        fromCache: true,
+        text: async () => cached,
+      };
+    }
+  }
+
+  let lastError;
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...fetchOptions,
+        headers: {
+          Accept: "text/csv,text/plain,*/*",
+          "User-Agent": "ToutPresTerritoire/0.2",
+          ...(fetchOptions.headers || {}),
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!res.ok) {
+        if (res.status === 429 && attempt < retries) {
+          await sleep(2000 * attempt);
+        }
+        throw new Error(`${label} HTTP ${res.status}`);
+      }
+      const text = await res.text();
+      if (cacheNamespace) {
+        const effectiveKey =
+          cacheKey ||
+          `${fetchOptions.method || "GET"}:${url}:${fetchOptions.body || ""}`;
+        await writeCache(cacheNamespace, effectiveKey, text);
+      }
+      return {
+        ok: true,
+        fromCache: false,
+        text: async () => text,
+      };
+    } catch (err) {
+      lastError = err;
+      console.warn(
+        `${label} : tentative ${attempt}/${retries} échouée (${err.message})`
+      );
+      if (attempt < retries) {
+        await sleep(1500 * attempt);
       }
     }
   }
