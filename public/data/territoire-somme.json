@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T15:26:08.961Z",
+  "updatedAt": "2026-12-07T15:42:27.755Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -12987,6 +12987,46 @@
             "Source : Annuaire Service-Public",
             "Code INSEE : 80295",
             "Courriel : mairie.etinehem-mericourt@laposte.net"
+          ]
+        },
+        {
+          "idService": "mairie-annexe-80295-commune-deleguee-d-etinehem",
+          "categorie": "Mairie & démarches",
+          "nom": "COMMUNE DELEGUEE D'ETINEHEM",
+          "adresse": "MAIRIE GRANDE RUE 80340 ETINEHEM-MERICOURT",
+          "implantationCommuneInsee": "80295",
+          "implantationCommuneNom": "Étinehem-Méricourt",
+          "communeStrict": true,
+          "telephone": "",
+          "email": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie annexe / de secteur implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Code INSEE : 80295",
+            "SIRET : 20006483000025"
+          ]
+        },
+        {
+          "idService": "mairie-annexe-80295-commune-deleguee-de-mericourt-sur-somme",
+          "categorie": "Mairie & démarches",
+          "nom": "COMMUNE DELEGUEE DE MERICOURT SUR SOMME",
+          "adresse": "MAIRIE RUE HAUT 80340 ETINEHEM-MERICOURT",
+          "implantationCommuneInsee": "80295",
+          "implantationCommuneNom": "Étinehem-Méricourt",
+          "communeStrict": true,
+          "telephone": "",
+          "email": "",
+          "siteWeb": "",
+          "rattachement": "confirme",
+          "motifRattachement": "Mairie annexe / de secteur implantée sur la commune (Répertoire SIRENE)",
+          "source": "Recherche Entreprises (SIRENE)",
+          "preuves": [
+            "Source : API Recherche Entreprises (SIRENE)",
+            "Code INSEE : 80295",
+            "SIRET : 20006483000033"
           ]
         }
       ]
