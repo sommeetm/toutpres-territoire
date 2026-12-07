@@ -8,7 +8,7 @@ import {
   normalizeKeyPart,
   slugify,
 } from "../lib/formatters.mjs";
-import { fetchWithRetry, sleep } from "../lib/io.mjs";
+import { fetchTextWithRetry, fetchWithRetry, sleep } from "../lib/io.mjs";
 import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
@@ -20,11 +20,23 @@ const ALLOWED_HEALTH_TYPES = new Set([
   "maison_sante",
 ]);
 
+const FINESS_TYPE_MAP = {
+  "620": "pharmacie",
+  "355": "hopital",
+  "101": "hopital",
+  "292": "hopital",
+  "603": "maison_sante",
+};
+
+// Jeu FINESS géolocalisé sur data.gouv.fr (resource ID)
+const FINESS_RESOURCE_ID = "28419378-6809-4628-9218-4821f310d8b1";
+const FINESS_CSV_URL =
+  "https://www.data.gouv.fr/fr/datasets/r/28419378-6809-4628-9218-4821f310d8b1";
+
 function classifyAllowedHealthType(nomNorm, tags = {}) {
   const amenity = cleanText(tags.amenity).toLowerCase();
   const healthcare = cleanText(tags.healthcare).toLowerCase();
 
-  // Exclusions explicites (ARS, CPAM, médecine du travail, labos, etc.)
   if (
     /\b(ars\b|agence\s+regionale|cpam\b|caisse\s+primaire|assurance\s+maladie|medecine\s+du\s+travail|sante\s+au\s+travail|interentreprises|laboratoire|clinique|dentiste|chirurgien\s+dentiste|infirmier|kinesitherapeute|orthophoniste|veterinaire|ehpad|maison\s+de\s+retraite|pmi\b|vaccination|cegidd|cmp\b)\b/.test(
       nomNorm
@@ -33,7 +45,6 @@ function classifyAllowedHealthType(nomNorm, tags = {}) {
     return null;
   }
 
-  // 1. Pharmacies
   if (
     amenity === "pharmacy" ||
     healthcare === "pharmacy" ||
@@ -42,7 +53,6 @@ function classifyAllowedHealthType(nomNorm, tags = {}) {
     return "pharmacie";
   }
 
-  // 2. Hôpitaux
   if (
     amenity === "hospital" ||
     healthcare === "hospital" ||
@@ -51,7 +61,6 @@ function classifyAllowedHealthType(nomNorm, tags = {}) {
     return "hopital";
   }
 
-  // 3. Maisons de santé & maisons médicales
   if (
     /\b(maison\s+de\s+sante|maison\s+medicale|msp\b|pole\s+de\s+sante)\b/.test(
       nomNorm
@@ -60,7 +69,6 @@ function classifyAllowedHealthType(nomNorm, tags = {}) {
     return "maison_sante";
   }
 
-  // 4. Médecins & cabinets médicaux
   if (
     amenity === "doctors" ||
     healthcare === "doctor" ||
@@ -122,6 +130,244 @@ function resolveCommuneFromTags(tags, lat, lon, communesBase, communesByCode) {
   }
 
   return findNearestCommune(lat, lon, communesBase, 8);
+}
+
+function parseDelimitedLine(line, delimiter) {
+  const fields = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      fields.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  fields.push(current);
+  return fields.map((f) => cleanText(f));
+}
+
+function buildFinessServiceItem(row, commune) {
+  const cateCode = cleanText(
+    row.categetab || row.code_categorie || row.categ || ""
+  );
+  const nomBrut = cleanText(
+    row.rs || row.raison_sociale || row.rslongue || row.nom || ""
+  );
+  const nomNorm = normalizeKeyPart(nomBrut);
+
+  let type = FINESS_TYPE_MAP[cateCode] || classifyAllowedHealthType(nomNorm);
+  if (!type || !ALLOWED_HEALTH_TYPES.has(type)) return null;
+
+  if (
+    type === "hopital" &&
+    !/\b(chu\b|ch\b|centre\s+hospitalier|hopital)\b/.test(nomNorm) &&
+    !/^(355|101|292)$/.test(cateCode)
+  ) {
+    return null;
+  }
+
+  const finessId = cleanText(
+    row.nofinesset || row.finess || row.id_finess || ""
+  );
+  const nom =
+    nomBrut ||
+    (type === "pharmacie"
+      ? "Pharmacie"
+      : type === "maison_sante"
+        ? "Maison de santé"
+        : "Hôpital");
+
+  const voie = cleanText(
+    [
+      row.numvoie || row.numero_voie,
+      row.typvoie || row.type_voie,
+      row.voie || row.libelle_voie,
+    ]
+      .filter(Boolean)
+      .join(" ")
+  );
+  const cp =
+    cleanText(row.ligneacheminement?.slice(0, 5) || row.code_postal || "") ||
+    commune.codePostal;
+  const adresse =
+    cleanText([voie, cp, commune.nom].filter(Boolean).join(" ")) ||
+    `${commune.codePostal || ""} ${commune.nom}`.trim();
+
+  const telRaw = cleanText(row.telephone || row.tel || "");
+  const telephone = formatPhoneFr(telRaw) || null;
+
+  const latNum = Number(String(row.coordx || row.latitude || "").replace(",", "."));
+  const lonNum = Number(String(row.coordy || row.longitude || "").replace(",", "."));
+  const lat = Number.isFinite(latNum) && latNum !== 0 ? Number(latNum.toFixed(6)) : commune.lat;
+  const lon = Number.isFinite(lonNum) && lonNum !== 0 ? Number(lonNum.toFixed(6)) : commune.lon;
+
+  const id = finessId
+    ? `finess-${finessId}`
+    : `finess-${commune.code}-${slugify(`${nom}-${adresse}`)}`;
+
+  return {
+    id,
+    idService: finessId ? `finess:${finessId}` : id,
+    categorie: "Santé",
+    categorieAffichage: "Santé",
+    type,
+    nom,
+    commune: commune.nom,
+    codeInsee: commune.code,
+    codePostal: cp || null,
+    adresse,
+    implantationCommuneInsee: commune.code,
+    implantationCommuneNom: commune.nom,
+    communeStrict: true,
+    gestionnaire: `Commune de ${commune.nom}`,
+    telephone,
+    email: null,
+    siteWeb: null,
+    latitude: lat,
+    longitude: lon,
+    siret: null,
+    osmId: null,
+    statutVerification: "confirme",
+    rattachement: "confirme",
+    motifRattachement:
+      "Établissement de santé officiel recensé dans le fichier FINESS",
+    source: {
+      type: "finess",
+      url: "https://www.data.gouv.fr/",
+    },
+    sources: [
+      {
+        type: "finess",
+        url: "https://www.data.gouv.fr/",
+        ...(finessId ? { id: finessId } : {}),
+        dateCollecte: COLLECT_DATE,
+      },
+    ],
+    dateCollecte: COLLECT_DATE,
+    preuves: [
+      "Source : Fichier FINESS (data.gouv.fr)",
+      ...(finessId ? [`FINESS : ${finessId}`] : []),
+      `Code INSEE : ${commune.code}`,
+    ],
+  };
+}
+
+async function fetchFinessFromTabularApi(deptCode, communesByCode) {
+  const items = [];
+  const pageSize = 200;
+  let page = 1;
+
+  while (page <= 15) {
+    const url = `https://tabular-api.data.gouv.fr/api/resources/${FINESS_RESOURCE_ID}/data/?page=${page}&page_size=${pageSize}&departement__exact=${encodeURIComponent(
+      deptCode
+    )}`;
+    const res = await fetchWithRetry(url, {
+      retries: 2,
+      timeoutMs: 15000,
+      label: `FINESS Tabular API (${deptCode}, page=${page})`,
+      cacheNamespace: "finess-sante",
+      cacheKey: `finess-tab:${deptCode}:p${page}`,
+      cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
+    });
+    const json = await res.json();
+    const rows = Array.isArray(json?.data) ? json.data : [];
+    if (rows.length === 0) break;
+
+    for (const row of rows) {
+      const insee = cleanText(
+        row.departement && row.commune
+          ? `${row.departement}${String(row.commune).padStart(3, "0")}`
+          : row.code_commune || row.insee || ""
+      );
+      const commune = communesByCode.get(insee);
+      if (!commune) continue;
+
+      const item = buildFinessServiceItem(row, commune);
+      if (item) items.push(item);
+    }
+
+    if (rows.length < pageSize) break;
+    page += 1;
+  }
+
+  return items;
+}
+
+async function fetchFinessFromCsvFallback(deptCode, communesByCode) {
+  const res = await fetchTextWithRetry(FINESS_CSV_URL, {
+    retries: 2,
+    timeoutMs: 45000,
+    label: `FINESS CSV (${deptCode})`,
+    cacheNamespace: "finess-sante-csv",
+    cacheKey: `finess-csv:${deptCode}`,
+    cacheMaxAgeMs: 7 * 24 * 3600 * 1000,
+  });
+
+  const text = await res.text();
+  const lines = text.split(/\r?\n/).filter(Boolean);
+  if (lines.length < 2) return [];
+
+  const delimiter = lines[0].includes(";") ? ";" : ",";
+  const headers = parseDelimitedLine(lines[0], delimiter).map((h) =>
+    normalizeKeyPart(h).replace(/\s+/g, "_")
+  );
+
+  const items = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseDelimitedLine(lines[i], delimiter);
+    const row = {};
+    for (let c = 0; c < headers.length; c++) {
+      row[headers[c]] = vals[c] ?? "";
+    }
+
+    const deptVal = cleanText(row.departement || "");
+    const insee = cleanText(
+      row.code_commune ||
+        row.insee ||
+        (deptVal && row.commune
+          ? `${deptVal}${String(row.commune).padStart(3, "0")}`
+          : "")
+    );
+
+    if (deptVal && deptVal !== deptCode && !insee.startsWith(deptCode)) {
+      continue;
+    }
+
+    const commune = communesByCode.get(insee);
+    if (!commune) continue;
+
+    const item = buildFinessServiceItem(row, commune);
+    if (item) items.push(item);
+  }
+
+  return items;
+}
+
+async function fetchFinessSante(deptCode, communesByCode) {
+  try {
+    const apiItems = await fetchFinessFromTabularApi(deptCode, communesByCode);
+    if (apiItems.length > 0) return apiItems;
+  } catch (err) {
+    console.warn(`[Santé FINESS API] Repli CSV : ${err.message}`);
+  }
+
+  try {
+    return await fetchFinessFromCsvFallback(deptCode, communesByCode);
+  } catch (err) {
+    console.warn(`[Santé FINESS CSV] Indisponible : ${err.message}`);
+    return [];
+  }
 }
 
 async function fetchServicePublicSante(deptCode, communesByCode) {
@@ -393,6 +639,9 @@ out center tags;
 }
 
 function buildDedupeKey(item) {
+  if (item.idService && String(item.idService).startsWith("finess:")) {
+    return item.idService;
+  }
   return [
     "sante",
     cleanText(item.codeInsee),
@@ -447,14 +696,16 @@ export async function collectSante(deptCode, communesBase) {
   const byInsee = new Map();
   const dedupeMap = new Map();
 
-  const [servicePublicItems, overpassItems] = await Promise.all([
+  const [finessItems, servicePublicItems, overpassItems] = await Promise.all([
+    fetchFinessSante(deptCode, communesByCode),
     fetchServicePublicSante(deptCode, communesByCode),
     fetchOverpassSanteDept(deptCode, communesBase, communesByCode),
   ]);
 
   await sleep(100);
 
-  const allRaw = [...servicePublicItems, ...overpassItems];
+  // Priorité aux données officielles FINESS, puis Service-Public, puis OSM
+  const allRaw = [...finessItems, ...servicePublicItems, ...overpassItems];
 
   for (const rawItem of allRaw) {
     if (!ALLOWED_HEALTH_TYPES.has(rawItem.type)) continue;
@@ -506,7 +757,7 @@ export async function collectSante(deptCode, communesBase) {
   }
 
   console.log(
-    `[Santé] ${totalPublished} fiches publiées (hôpitaux, médecins/cabinets médicaux, maisons de santé/médicales, pharmacies) sur ${byInsee.size} communes (Service-Public: ${servicePublicItems.length}, OSM: ${overpassItems.length}).`
+    `[Santé] ${totalPublished} fiches publiées sur ${byInsee.size} communes (FINESS: ${finessItems.length}, Service-Public: ${servicePublicItems.length}, OSM: ${overpassItems.length}).`
   );
 
   return byInsee;
