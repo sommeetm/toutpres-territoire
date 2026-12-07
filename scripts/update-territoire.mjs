@@ -236,7 +236,7 @@ function formatServicePublicAddress(rawAdresse) {
   }
 }
 
-function isMairieRecord(record) {
+function isMairieOrAnnexRecord(record) {
   const nomNorm = normalizeKeyPart(record?.nom || "");
   let pivotNorm = "";
   try {
@@ -254,7 +254,25 @@ function isMairieRecord(record) {
   } catch {
     pivotNorm = "";
   }
-  return pivotNorm.includes("mairie") || nomNorm.startsWith("mairie");
+
+  if (pivotNorm.includes("mairie")) return true;
+  if (nomNorm.startsWith("mairie")) return true;
+  if (
+    /\bmairie\s+(de\s+secteur|annexe|de\s+quartier|deleguee)\b/.test(nomNorm)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isSecondaryMairie(nom) {
+  const n = normalizeKeyPart(nom);
+  return (
+    n.includes("secteur") ||
+    n.includes("annexe") ||
+    n.includes("quartier") ||
+    n.includes("deleguee")
+  );
 }
 
 async function sleep(ms) {
@@ -327,6 +345,7 @@ async function fetchMairiesServicePublic(deptCode, communesBase) {
   let offset = 0;
   let total = Infinity;
   let pages = 0;
+  let totalMairiesCount = 0;
 
   while (offset < total && pages < 200) {
     pages += 1;
@@ -343,7 +362,7 @@ async function fetchMairiesServicePublic(deptCode, communesBase) {
     if (records.length === 0) break;
 
     for (const r of records) {
-      if (!isMairieRecord(r)) continue;
+      if (!isMairieOrAnnexRecord(r)) continue;
       const insee = cleanText(r.code_insee_commune);
       const commune = communesByCode.get(insee);
       if (!commune) continue;
@@ -370,9 +389,13 @@ async function fetchMairiesServicePublic(deptCode, communesBase) {
         formatServicePublicAddress(r.adresse) ||
         `${commune.codePostal} ${commune.nom}`;
       const nom = cleanText(r.nom) || `Mairie - ${commune.nom}`;
+      const secondary = isSecondaryMairie(nom);
+      const dedupeKey = secondary
+        ? `mairie-annexe-${insee}-${slugify(nom)}`
+        : `mairie-principale-${insee}`;
 
       const item = {
-        idService: `mairie-principale-${insee}`,
+        idService: dedupeKey,
         categorie: "Mairie & démarches",
         nom,
         adresse,
@@ -384,8 +407,9 @@ async function fetchMairiesServicePublic(deptCode, communesBase) {
         siteWeb,
         ...(horaires.length > 0 ? { horaires } : {}),
         rattachement: "confirme",
-        motifRattachement:
-          "Mairie officielle implantée sur la commune (Annuaire Service-Public)",
+        motifRattachement: secondary
+          ? "Mairie annexe / de secteur implantée sur la commune (Annuaire Service-Public)"
+          : "Mairie officielle implantée sur la commune (Annuaire Service-Public)",
         source: "Annuaire Service-Public",
         preuves: [
           "Source : Annuaire Service-Public",
@@ -394,15 +418,29 @@ async function fetchMairiesServicePublic(deptCode, communesBase) {
         ],
       };
 
-      if (!byInsee.has(insee)) {
-        byInsee.set(insee, item);
+      const existingList = byInsee.get(insee) || [];
+      if (!existingList.some((e) => e.idService === item.idService)) {
+        existingList.push(item);
+        byInsee.set(insee, existingList);
+        totalMairiesCount += 1;
       }
     }
 
     offset += limit;
   }
 
-  console.log(`Mairies alimentées : ${byInsee.size} communes.`);
+  for (const list of byInsee.values()) {
+    list.sort((a, b) => {
+      const aSec = isSecondaryMairie(a.nom) ? 1 : 0;
+      const bSec = isSecondaryMairie(b.nom) ? 1 : 0;
+      if (aSec !== bSec) return aSec - bSec;
+      return a.nom.localeCompare(b.nom, "fr");
+    });
+  }
+
+  console.log(
+    `Mairies & mairies de secteur alimentées : ${totalMairiesCount} fiches sur ${byInsee.size} communes.`
+  );
   return byInsee;
 }
 
@@ -511,28 +549,29 @@ async function main() {
 
   const communes = communesBase
     .map((c) => {
-      const mairie = mairiesByInsee.get(c.code);
-      const services = mairie
-        ? [mairie]
-        : [
-            {
-              idService: `mairie-principale-${c.code}`,
-              categorie: "Mairie & démarches",
-              nom: `Mairie - ${c.nom}`,
-              adresse: `${c.codePostal} ${c.nom}`,
-              implantationCommuneInsee: c.code,
-              implantationCommuneNom: c.nom,
-              communeStrict: true,
-              telephone: "",
-              email: "",
-              siteWeb: "",
-              rattachement: "confirme",
-              motifRattachement:
-                "Commune officielle référencée dans l'API Géo",
-              source: "API Géo",
-              preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
-            },
-          ];
+      const mairies = mairiesByInsee.get(c.code) || [];
+      const services =
+        mairies.length > 0
+          ? mairies
+          : [
+              {
+                idService: `mairie-principale-${c.code}`,
+                categorie: "Mairie & démarches",
+                nom: `Mairie - ${c.nom}`,
+                adresse: `${c.codePostal} ${c.nom}`,
+                implantationCommuneInsee: c.code,
+                implantationCommuneNom: c.nom,
+                communeStrict: true,
+                telephone: "",
+                email: "",
+                siteWeb: "",
+                rattachement: "confirme",
+                motifRattachement:
+                  "Commune officielle référencée dans l'API Géo",
+                source: "API Géo",
+                preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
+              },
+            ];
 
       return {
         id: `${slugify(c.nom)}-${c.code}`,
