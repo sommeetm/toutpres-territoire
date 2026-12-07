@@ -1,10 +1,7 @@
 name: Trier les mairies de secteur
 
 on:
-  workflow_dispatch: # Permet de lancer le tri à la main d'un clic dans l'onglet Actions
-  push:
-    paths:
-      - "**.json" # Se déclenche si un JSON change (vous pouvez cibler un fichier précis)
+  workflow_dispatch: # Déclenchement manuel depuis l'onglet Actions
 
 permissions:
   contents: write
@@ -21,16 +18,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Remonter les mairies de secteur dans le JSON
+      - name: Remonter les mairies de secteur dans territoire-somme.json
         run: |
           python3 - << 'EOF'
           import json, re
 
-          # Remplacez par le chemin exact de votre fichier JSON dans le dépôt
-          FICHIER_ENTREE = "communes_somme.json"
-          FICHIER_SORTIE = "communes_somme_trie.json"
+          FICHIER_CIBLE = "public/data/territoire-somme.json"
 
-          with open(FICHIER_ENTREE, "r", encoding="utf-8") as f:
+          with open(FICHIER_CIBLE, "r", encoding="utf-8") as f:
               data = json.load(f)
 
           communes = data if isinstance(data, list) else data.get("communes", [])
@@ -61,14 +56,16 @@ jobs:
               services = commune.get("services", [])
               commune["services"] = sorted(services, key=priorite_service)
 
-          with open(FICHIER_SORTIE, "w", encoding="utf-8") as f:
+          with open(FICHIER_CIBLE, "w", encoding="utf-8") as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
+
+          print(f"Tri terminé sur {len(communes)} communes dans {FICHIER_CIBLE}.")
           EOF
 
-      - name: Enregistrer le fichier trié sur GitHub
+      - name: Enregistrer les modifications sur GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add communes_somme_trie.json
-          git diff --staged --quiet || git commit -m "chore: remonter les mairies de secteur dans le JSON"
+          git add public/data/territoire-somme.json
+          git diff --staged --quiet || git commit -m "chore: remonter les mairies de secteur dans territoire-somme.json"
           git push
