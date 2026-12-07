@@ -28,6 +28,7 @@ function cleanText(val) {
     .replace(/\u00a0/g, " ")
     .replace(/\s+/g, " ")
     .replace(/\bplace d l'Église\b/gi, "place de l'Église")
+    .replace(/\bVendred1\b/g, "Vendredi")
     .trim();
 }
 
@@ -1756,7 +1757,7 @@ function evaluateHealthSireneEntity({
     /\b(raperie|cooperative)\b/.test(normAddr) ||
     (normName === "maison medicale" && normAddr.includes("mairie"))
   ) {
-    return { keep: false, isSisaOrMsp: false };
+    return { keep: false, isMaisonSante: false };
   }
 
   const allowedHealthNafs = new Set([
@@ -1771,27 +1772,29 @@ function evaluateHealthSireneEntity({
     "86.90F",
   ]);
 
-  const hasHealthOrMspName =
+  const isMaisonSanteLabel =
     /\bsisa\b/.test(normName) ||
     /\bmsp\b/.test(normName) ||
     normName.includes("maison de sante") ||
     normName.includes("maison medicale") ||
     normName.includes("pole de sante") ||
-    normName.includes("centre de sante");
+    normName.includes("centre de sante") ||
+    normName.includes("cabinet medical") ||
+    normName.includes("centre medical");
 
-  if (
-    cleanNj === "6599" ||
-    (hasHealthOrMspName &&
-      (allowedHealthNafs.has(cleanNaf) || cleanNaf === "66.19A"))
-  ) {
-    return { keep: true, isSisaOrMsp: true };
+  if (cleanNj === "6599") {
+    return { keep: true, isMaisonSante: true };
+  }
+
+  if (isMaisonSanteLabel && allowedHealthNafs.has(cleanNaf)) {
+    return { keep: true, isMaisonSante: true };
   }
 
   if (allowedHealthNafs.has(cleanNaf)) {
-    return { keep: true, isSisaOrMsp: false };
+    return { keep: true, isMaisonSante: false };
   }
 
-  return { keep: false, isSisaOrMsp: false };
+  return { keep: false, isMaisonSante: false };
 }
 
 async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
@@ -1802,17 +1805,122 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   const queries = [
     "maison de sante",
     "maison medicale",
-    "sisa",
     "pole de sante",
     "centre de sante",
-    "pharmacie",
+    "sisa",
     "cabinet medical",
+    "pharmacie",
     "infirmier",
     "kinesitherapeute",
     "dentiste",
   ];
 
   const seenSiret = new Set();
+
+  const ingestSirenePage = (results = []) => {
+    for (const ent of results) {
+      const allEtabs = [
+        ...(ent.siege ? [ent.siege] : []),
+        ...(Array.isArray(ent.matching_etablissements)
+          ? ent.matching_etablissements
+          : []),
+      ];
+
+      for (const etab of allEtabs) {
+        const insee = cleanText(etab.commune || ent.siege?.commune || "");
+        const cp = cleanText(etab.code_postal || ent.siege?.code_postal || "");
+        if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) {
+          continue;
+        }
+
+        const commune =
+          communesByCode.get(insee) ||
+          resolveCommuneImplantation(
+            {
+              insee,
+              cp,
+              commune: cleanText(
+                etab.libelle_commune || ent.siege?.libelle_commune || ""
+              ),
+            },
+            communesBase,
+            deptCode
+          );
+        if (!commune) continue;
+
+        const nomEnseigne = cleanText(
+          (Array.isArray(etab.liste_enseignes) && etab.liste_enseignes[0]) ||
+            etab.nom_commercial ||
+            ent.nom_complet ||
+            ent.nom_raison_sociale ||
+            ""
+        );
+        const naf = cleanText(
+          etab.activite_principale || ent.activite_principale || ""
+        );
+        const natureJuridique = cleanText(ent.nature_juridique || "");
+        const adresse = cleanText(
+          etab.adresse ||
+            [
+              etab.numero_voie,
+              etab.type_voie,
+              etab.libelle_voie,
+              cp || commune.codePostal,
+              commune.nom,
+            ]
+              .filter(Boolean)
+              .join(" ")
+        );
+
+        const evalResult = evaluateHealthSireneEntity({
+          nomEnseigne,
+          adresse,
+          naf,
+          natureJuridique,
+        });
+        if (!evalResult.keep) continue;
+
+        const siret = cleanText(etab.siret || ent.siren || "");
+        if (siret && seenSiret.has(siret)) continue;
+        if (siret) seenSiret.add(siret);
+
+        const nomAffiche =
+          evalResult.isMaisonSante &&
+          !/maison|pole|centre|sisa|msp|cabinet/i.test(nomEnseigne)
+            ? `Maison de santé — ${nomEnseigne}`
+            : nomEnseigne || `Structure de santé - ${commune.nom}`;
+
+        const item = {
+          categorie: "Santé & urgences",
+          nom: nomAffiche,
+          adresse,
+          implantationCommuneInsee: commune.code,
+          implantationCommuneNom: commune.nom,
+          telephone: "",
+          siteWeb: "",
+          rattachement: "confirme",
+          motifRattachement: evalResult.isMaisonSante
+            ? "Maison de santé / structure de soins implantée sur la commune (Répertoire SIRENE)"
+            : "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
+          source: "Recherche Entreprises (SIRENE)",
+          preuves: [
+            "Source : API Recherche Entreprises (SIRENE)",
+            `Commune d'implantation : ${commune.nom} (${commune.code})`,
+            ...(naf ? [`Code NAF : ${naf}`] : []),
+            ...(natureJuridique === "6599"
+              ? ["Statut : SISA (Maison de santé pluridisciplinaire)"]
+              : []),
+            ...(siret ? [`SIRET : ${siret}`] : []),
+          ],
+        };
+
+        if (!byImplantationInsee.has(commune.code)) {
+          byImplantationInsee.set(commune.code, []);
+        }
+        byImplantationInsee.get(commune.code).push(item);
+      }
+    }
+  };
 
   for (const q of queries) {
     for (let page = 1; page <= 12; page++) {
@@ -1829,117 +1937,47 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
         const results = json.results || [];
         if (results.length === 0) break;
         ok = true;
-
-        for (const ent of results) {
-          const allEtabs = [
-            ...(ent.siege ? [ent.siege] : []),
-            ...(Array.isArray(ent.matching_etablissements)
-              ? ent.matching_etablissements
-              : []),
-          ];
-
-          for (const etab of allEtabs) {
-            const insee = cleanText(etab.commune || ent.siege?.commune || "");
-            const cp = cleanText(
-              etab.code_postal || ent.siege?.code_postal || ""
-            );
-            if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) {
-              continue;
-            }
-
-            const commune =
-              communesByCode.get(insee) ||
-              resolveCommuneImplantation(
-                {
-                  insee,
-                  cp,
-                  commune: cleanText(
-                    etab.libelle_commune || ent.siege?.libelle_commune || ""
-                  ),
-                },
-                communesBase,
-                deptCode
-              );
-            if (!commune) continue;
-
-            const nomEnseigne = cleanText(
-              (Array.isArray(etab.liste_enseignes) && etab.liste_enseignes[0]) ||
-                etab.nom_commercial ||
-                ent.nom_complet ||
-                ent.nom_raison_sociale ||
-                ""
-            );
-            const naf = cleanText(
-              etab.activite_principale || ent.activite_principale || ""
-            );
-            const natureJuridique = cleanText(ent.nature_juridique || "");
-            const adresse = cleanText(
-              etab.adresse ||
-                [
-                  etab.numero_voie,
-                  etab.type_voie,
-                  etab.libelle_voie,
-                  cp || commune.codePostal,
-                  commune.nom,
-                ]
-                  .filter(Boolean)
-                  .join(" ")
-            );
-
-            const evalResult = evaluateHealthSireneEntity({
-              nomEnseigne,
-              adresse,
-              naf,
-              natureJuridique,
-            });
-            if (!evalResult.keep) continue;
-
-            const siret = cleanText(etab.siret || ent.siren || "");
-            if (siret && seenSiret.has(siret)) continue;
-            if (siret) seenSiret.add(siret);
-
-            const nomAffiche =
-              evalResult.isSisaOrMsp &&
-              !/maison|pole|centre|sisa|msp/i.test(nomEnseigne)
-                ? `${nomEnseigne} — Maison de santé (SISA)`
-                : nomEnseigne || `Structure de santé - ${commune.nom}`;
-
-            const item = {
-              categorie: "Santé & urgences",
-              nom: nomAffiche,
-              adresse,
-              implantationCommuneInsee: commune.code,
-              implantationCommuneNom: commune.nom,
-              telephone: "",
-              siteWeb: "",
-              rattachement: "confirme",
-              motifRattachement: evalResult.isSisaOrMsp
-                ? "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)"
-                : "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-              source: "Recherche Entreprises (SIRENE)",
-              preuves: [
-                "Source : API Recherche Entreprises (SIRENE)",
-                `Commune d'implantation : ${commune.nom} (${commune.code})`,
-                ...(naf ? [`Code NAF : ${naf}`] : []),
-                ...(natureJuridique === "6599"
-                  ? ["Statut : SISA (Maison de santé pluridisciplinaire)"]
-                  : []),
-                ...(siret ? [`SIRET : ${siret}`] : []),
-              ],
-            };
-
-            if (!byImplantationInsee.has(commune.code)) {
-              byImplantationInsee.set(commune.code, []);
-            }
-            byImplantationInsee.get(commune.code).push(item);
-          }
-        }
-
+        ingestSirenePage(results);
         if (results.length < 25) break;
+        await sleep(160);
       } catch (err) {
         console.warn(`Recherche Entreprises (${q}) : ${err.message}`);
         break;
       }
+    }
+  }
+
+  const communesSansSante = communesBase.filter(
+    (c) => !(byImplantationInsee.get(c.code) || []).length
+  );
+  const healthNafParam =
+    "47.73Z,86.10Z,86.21Z,86.22C,86.23Z,86.90A,86.90B,86.90E,86.90F";
+
+  for (let idx = 0; idx < communesSansSante.length; idx++) {
+    const comm = communesSansSante[idx];
+    try {
+      const url = `https://recherche-entreprises.api.gouv.fr/search?code_commune=${encodeURIComponent(
+        comm.code
+      )}&activite_principale=${encodeURIComponent(
+        healthNafParam
+      )}&per_page=25&page=1`;
+      const res = await fetchWithRetry(url, {
+        retries: 1,
+        timeoutMs: 10000,
+        label: `Recherche Entreprises Commune (${comm.code})`,
+      });
+      const json = await res.json();
+      const results = json.results || [];
+      if (results.length > 0) {
+        ok = true;
+        ingestSirenePage(results);
+      }
+    } catch {
+      // Poursuit sur les autres communes sans interrompre la génération
+    }
+
+    if (idx % 5 === 4) {
+      await sleep(1000);
     }
   }
 
