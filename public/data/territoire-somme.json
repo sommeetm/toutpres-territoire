@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T06:31:26.484Z",
+  "updatedAt": "2026-12-07T06:35:51.148Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -908,11 +908,8 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Abbeville (80001)",
             "Code NAF : 47.73Z",
-            "SIRET : 82795298700010",
-            "SIRET : 34803263200013"
+            "SIRET : 82795298700010"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80001-pharmacie-europe"
         },
         {
@@ -1066,11 +1063,8 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Abbeville (80001)",
             "Code NAF : 47.73Z",
-            "SIRET : 51391829200014",
-            "SIRET : 44046177000016"
+            "SIRET : 51391829200014"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80001-pharmacie-rouvroy"
         },
         {
@@ -1094,101 +1088,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80001-pharmacie-saint-vulfran"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DU MARCHE",
-          "adresse": "21 RUE DU MARECHAL FOCH 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 47.73Z",
-            "SIRET : 79352101400019"
-          ],
-          "idService": "sante-urgence-80001-pharmacie-marche"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DUPIRE",
-          "adresse": "70 ROUTE DE DOULLENS 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 47.73Z",
-            "SIRET : 84038612200013"
-          ],
-          "idService": "sante-urgence-80001-pharmacie-dupire"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SNC PHARMACIE DU MARCHE",
-          "adresse": "23 RUE MARECHAL FOCH 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 47.73Z",
-            "SIRET : 40179540600016"
-          ],
-          "idService": "sante-urgence-80001-snc-pharmacie-marche"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SNC PHARMACIE MARCADE",
-          "adresse": "59 CHS MARCADE 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 47.73Z",
-            "SIRET : 41051851800015"
-          ],
-          "idService": "sante-urgence-80001-snc-pharmacie-marcade"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SNC LAVILLE TUDO PHARMACIE SAINT VULFRAN",
-          "adresse": "15 RUE SAINT VULFRAN 80100 ABBEVILLE",
-          "implantationCommuneInsee": "80001",
-          "implantationCommuneNom": "Abbeville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Abbeville (80001)",
-            "Code NAF : 47.73Z",
-            "SIRET : 40443526500016"
-          ],
-          "idService": "sante-urgence-80001-snc-laville-tudo-pharmacie-saint-vulfran"
         }
       ]
     },
@@ -2139,44 +2038,6 @@
             "SIRET : 10572682200015"
           ],
           "idService": "sante-urgence-80011-pharmacie-bourgeois"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE VASSEUR",
-          "adresse": "3 RUE DES 4 LEMAIRE 80470 AILLY-SUR-SOMME",
-          "implantationCommuneInsee": "80011",
-          "implantationCommuneNom": "Ailly-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Ailly-sur-Somme (80011)",
-            "Code NAF : 47.73Z",
-            "SIRET : 34204622400016"
-          ],
-          "idService": "sante-urgence-80011-pharmacie-vasseur"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LAETITIA CAVILLON",
-          "adresse": "9 RESIDENCE LA CLAIRIERE 80470 AILLY-SUR-SOMME",
-          "implantationCommuneInsee": "80011",
-          "implantationCommuneNom": "Ailly-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Ailly-sur-Somme (80011)",
-            "Code NAF : 86.90F",
-            "SIRET : 49936456000015"
-          ],
-          "idService": "sante-urgence-80011-laetitia-cavillon"
         }
       ]
     },
@@ -2340,25 +2201,6 @@
             "SIRET : 81410772800010"
           ],
           "idService": "sante-urgence-80013-selas-pharmacie-antoine-legrand"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE LAFAYE",
-          "adresse": "HAUTECLOCQUE 6 AVENUE DU GENERAL LECLERC 80270 AIRAINES",
-          "implantationCommuneInsee": "80013",
-          "implantationCommuneNom": "Airaines",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Airaines (80013)",
-            "Code NAF : 47.73Z",
-            "SIRET : 51808770500019"
-          ],
-          "idService": "sante-urgence-80013-pharmacie-lafaye"
         }
       ]
     },
@@ -2989,44 +2831,6 @@
             "SIRET : 34886404200018"
           ],
           "idService": "sante-urgence-80016-pharmacie-moitier-satchivi"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DE LA GARE",
-          "adresse": "8 PL PAUL DOUMER 80300 ALBERT",
-          "implantationCommuneInsee": "80016",
-          "implantationCommuneNom": "Albert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Albert (80016)",
-            "Code NAF : 47.73Z",
-            "SIRET : 81449359900017"
-          ],
-          "idService": "sante-urgence-80016-pharmacie-gare"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "THIERRY DUPLAN",
-          "adresse": "2 RUE DE GOMICOURT 80300 ALBERT",
-          "implantationCommuneInsee": "80016",
-          "implantationCommuneNom": "Albert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Albert (80016)",
-            "Code NAF : 47.73Z",
-            "SIRET : 42075207300023"
-          ],
-          "idService": "sante-urgence-80016-thierry-duplan"
         }
       ]
     },
@@ -8469,25 +8273,6 @@
             "SIRET : 45407696900012"
           ],
           "idService": "sante-urgence-80062-pharmacie-liger"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MONSIEUR MENTION, MASSEUR KINESITHERAPEUTE, SOCIETE CIVILE PROFESSIONNELLE DE MASSEURS KINESITHERAPEUTES",
-          "adresse": "2 RUE DE LIOMER 80430 BEAUCAMPS-LE-VIEUX",
-          "implantationCommuneInsee": "80062",
-          "implantationCommuneNom": "Beaucamps-le-Vieux",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Beaucamps-le-Vieux (80062)",
-            "Code NAF : 86.90E",
-            "SIRET : 38916806300037"
-          ],
-          "idService": "sante-urgence-80062-monsieur-mention-masseur-kinesitherapeute-societe-civile-professionnelle-masseurs-kinesitherapeutes"
         }
       ]
     },
@@ -10460,25 +10245,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80096-buraliste-lpp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE L. DE ROCCO",
-          "adresse": "2 RUE DE GAMACHES 80130 BETHENCOURT-SUR-MER",
-          "implantationCommuneInsee": "80096",
-          "implantationCommuneNom": "Béthencourt-sur-Mer",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Béthencourt-sur-Mer (80096)",
-            "Code NAF : 47.73Z",
-            "SIRET : 39107879700019"
-          ],
-          "idService": "sante-urgence-80096-pharmacie-rocco"
         }
       ]
     },
@@ -12414,25 +12180,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "PHARMACIE POMMIER MARIE-CLAIRE",
-          "adresse": "135 RUE VICTOR HUGO 80440 BOVES",
-          "implantationCommuneInsee": "80131",
-          "implantationCommuneNom": "Boves",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Boves (80131)",
-            "Code NAF : 47.73Z",
-            "SIRET : 34145756200013"
-          ],
-          "idService": "sante-urgence-80131-pharmacie-pommier-marie-claire"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SELARL DE CHIRURGIEN-DENTISTE JULIEN DESMAREST",
           "adresse": "RUE DU CDT JAN 80440 BOVES",
           "implantationCommuneInsee": "80131",
@@ -12829,44 +12576,6 @@
             "SIRET : 98784574000016"
           ],
           "idService": "sante-urgence-80136-pharmacie-parin"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DEMAZEAU - PARIN",
-          "adresse": "10 PLACE DE LA LIBERTE 80340 BRAY-SUR-SOMME",
-          "implantationCommuneInsee": "80136",
-          "implantationCommuneNom": "Bray-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Code NAF : 47.73Z",
-            "SIRET : 43410400600011"
-          ],
-          "idService": "sante-urgence-80136-pharmacie-demazeau-parin"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SEBASTIEN RANOUILLE",
-          "adresse": "2 RUE DU 1ER SEPTEMBRE 1944 80340 BRAY-SUR-SOMME",
-          "implantationCommuneInsee": "80136",
-          "implantationCommuneNom": "Bray-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Bray-sur-Somme (80136)",
-            "Code NAF : 86.90E",
-            "SIRET : 50816787100021"
-          ],
-          "idService": "sante-urgence-80136-sebastien-ranouille"
         }
       ]
     },
@@ -15357,31 +15066,11 @@
             "Commune d'implantation : Cayeux-sur-Mer (80182)",
             "Code NAF : 47.73Z",
             "SIRET : 81320299100028",
-            "SIRET : 81320299100010",
-            "SIRET : 45407858500014"
+            "SIRET : 81320299100010"
           ],
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80182-pharmacie-centrale"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DES GALETS",
-          "adresse": "193 RUE DU MARECHAL FOCH 80410 CAYEUX-SUR-MER",
-          "implantationCommuneInsee": "80182",
-          "implantationCommuneNom": "Cayeux-sur-Mer",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Cayeux-sur-Mer (80182)",
-            "Code NAF : 47.73Z",
-            "SIRET : 51342114900016"
-          ],
-          "idService": "sante-urgence-80182-pharmacie-galets"
         }
       ]
     },
@@ -15958,25 +15647,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80193"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ALICE LEROUX",
-          "adresse": "FERME DE COURCELLES 80250 CHIRMONT",
-          "implantationCommuneInsee": "80193",
-          "implantationCommuneNom": "Chirmont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Chirmont (80193)",
-            "Code NAF : 86.90E",
-            "SIRET : 75249301500016"
-          ],
-          "idService": "sante-urgence-80193-alice-leroux"
         }
       ]
     },
@@ -16566,44 +16236,6 @@
             "SIRET : 75360552600015"
           ],
           "idService": "sante-urgence-80204-pharmacie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE CENTRALE",
-          "adresse": "7 GDE RUE 80360 COMBLES",
-          "implantationCommuneInsee": "80204",
-          "implantationCommuneNom": "Combles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Combles (80204)",
-            "Code NAF : 47.73Z",
-            "SIRET : 40068419700017"
-          ],
-          "idService": "sante-urgence-80204-pharmacie-centrale"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE BRANDAO-COURTOIS",
-          "adresse": "7 GRAND RUE 80360 COMBLES",
-          "implantationCommuneInsee": "80204",
-          "implantationCommuneNom": "Combles",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Combles (80204)",
-            "Code NAF : 47.73Z",
-            "SIRET : 50240970900016"
-          ],
-          "idService": "sante-urgence-80204-pharmacie-brandao-courtois"
         }
       ]
     },
@@ -17350,25 +16982,6 @@
             "SIRET : 32174963200014"
           ],
           "idService": "sante-urgence-80212-pharmacie-centre"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "LEPERS JOLLANT - SCP DE MASSEURS KINESITHERAPEUTES",
-          "adresse": "16 RUE THEODORE ROUSSEL 80800 CORBIE",
-          "implantationCommuneInsee": "80212",
-          "implantationCommuneNom": "Corbie",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Corbie (80212)",
-            "Code NAF : 86.90E",
-            "SIRET : 35398530200028"
-          ],
-          "idService": "sante-urgence-80212-lepers-jollant-masseurs-kinesitherapeutes"
         }
       ]
     },
@@ -20329,25 +19942,6 @@
             "SIRET : 75050719600012"
           ],
           "idService": "sante-urgence-80256-pharmacie-pavaut"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "[NON-DIFFUSIBLE]",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80256",
-          "implantationCommuneNom": "Dreuil-lès-Amiens",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Dreuil-lès-Amiens (80256)",
-            "Code NAF : 86.90E",
-            "SIRET : 85277557600014"
-          ],
-          "idService": "sante-urgence-80256-non-diffusible"
         }
       ]
     },
@@ -20817,25 +20411,6 @@
             "SIRET : 80874228200011"
           ],
           "idService": "sante-urgence-80261-pharmacie-lafayette-amiens-sud"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "DETAIL - HOLDING",
-          "adresse": "PHARMACIE DE DURY CENTRE COMMER ROUTE DE PARIS 80480 DURY",
-          "implantationCommuneInsee": "80261",
-          "implantationCommuneNom": "Dury",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Dury (80261)",
-            "Code NAF : 47.73Z",
-            "SIRET : 83857079400035"
-          ],
-          "idService": "sante-urgence-80261-detail-holding"
         }
       ]
     },
@@ -23833,8 +23408,7 @@
             "Commune d'implantation : Flesselles (80316)",
             "Code NAF : 47.73Z",
             "SIRET : 87796678800029",
-            "SIRET : 87796678800011",
-            "SIRET : 75390555300016"
+            "SIRET : 87796678800011"
           ],
           "collectiviteCompetente": "",
           "gestionnaire": "",
@@ -24164,11 +23738,8 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Flixecourt (80318)",
             "Code NAF : 47.73Z",
-            "SIRET : 81271881500010",
-            "SIRET : 49112736100013"
+            "SIRET : 81271881500010"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80318-pharmacie-nievre"
         },
         {
@@ -24186,31 +23757,9 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Flixecourt (80318)",
             "Code NAF : 47.73Z",
-            "SIRET : 88027208300010",
-            "SIRET : 32746688400027"
+            "SIRET : 88027208300010"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80318-pharmacie-vallee"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ISABELLE DUSAUSSOY DEVRED (DEVRED) (PHARMACIE DE LA VALLEE)",
-          "adresse": "28 RUE ROGER GODARD 80420 FLIXECOURT",
-          "implantationCommuneInsee": "80318",
-          "implantationCommuneNom": "Flixecourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Flixecourt (80318)",
-            "Code NAF : 47.73Z",
-            "SIRET : 32746688400019"
-          ],
-          "idService": "sante-urgence-80318-isabelle-dusaussoy-devred-devred-pharmacie-vallee"
         }
       ]
     },
@@ -25257,11 +24806,8 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Fouilloy (80338)",
             "Code NAF : 47.73Z",
-            "SIRET : 78930061300013",
-            "SIRET : 34299481100012"
+            "SIRET : 78930061300013"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80338-pharmacie-nouvelle"
         }
       ]
@@ -28913,25 +28459,6 @@
             "SIRET : 52061764800016"
           ],
           "idService": "sante-urgence-80406-pharmacie-deschamps"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MONSIEUR MENTION, MASSEUR KINESITHERAPEUTE, SOCIETE CIVILE PROFESSIONNELLE DE MASSEURS KINESITHERAPEUTES",
-          "adresse": "1 PLACE DU 8 MAI 1945 80490 HALLENCOURT",
-          "implantationCommuneInsee": "80406",
-          "implantationCommuneNom": "Hallencourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hallencourt (80406)",
-            "Code NAF : 86.90E",
-            "SIRET : 38916806300029"
-          ],
-          "idService": "sante-urgence-80406-monsieur-mention-masseur-kinesitherapeute-societe-civile-professionnelle-masseurs-kinesitherapeutes"
         }
       ]
     },
@@ -29464,25 +28991,6 @@
             "SIRET : 52891409600011"
           ],
           "idService": "sante-urgence-80410-pharmacie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DE ROYALLIEU",
-          "adresse": "22 RTE DE CHAUNY 80400 HAM",
-          "implantationCommuneInsee": "80410",
-          "implantationCommuneNom": "Ham",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Ham (80410)",
-            "Code NAF : 47.73Z",
-            "SIRET : 38974285900017"
-          ],
-          "idService": "sante-urgence-80410-pharmacie-royallieu"
         }
       ]
     },
@@ -30179,25 +29687,6 @@
             "SIRET : 79266986300021"
           ],
           "idService": "sante-urgence-80424-morgane-huyghe"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MASSO KINESITHERAPEUTE",
-          "adresse": "27 RUE DE PARIS 80680 HEBECOURT",
-          "implantationCommuneInsee": "80424",
-          "implantationCommuneNom": "Hébécourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Hébécourt (80424)",
-            "Code NAF : 86.90E",
-            "SIRET : 75249301500024"
-          ],
-          "idService": "sante-urgence-80424-masso-kinesitherapeute"
         }
       ]
     },
@@ -32994,28 +32483,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80109-coccimarket-rp-relais-poste-commercant"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DE LA VANNERIE",
-          "adresse": "24 ROUTE NATIONALE 80150 LE BOISLE",
-          "implantationCommuneInsee": "80109",
-          "implantationCommuneNom": "Le Boisle",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Le Boisle (80109)",
-            "Code NAF : 47.73Z",
-            "SIRET : 83460832500025",
-            "SIRET : 83460832500017"
-          ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
-          "idService": "sante-urgence-80109-pharmacie-vannerie"
         }
       ]
     },
@@ -33282,25 +32749,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80228-pharmacie-baie-somme"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "EURL PHARMACIE RENAUX",
-          "adresse": "59 RUE DE LA PORTE DU PONT 80550 LE CROTOY",
-          "implantationCommuneInsee": "80228",
-          "implantationCommuneNom": "Le Crotoy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Le Crotoy (80228)",
-            "Code NAF : 47.73Z",
-            "SIRET : 41352031300011"
-          ],
-          "idService": "sante-urgence-80228-eurl-pharmacie-renaux"
         }
       ]
     },
@@ -34230,25 +33678,6 @@
             "SIRET : 51483932300011"
           ],
           "idService": "sante-urgence-80479-pharmacie-deleau"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SARL PHARMACIE MILLE",
-          "adresse": "42 RTE DE NORMANDIE 80290 LIGNIERES-CHATELAIN",
-          "implantationCommuneInsee": "80479",
-          "implantationCommuneNom": "Lignières-Châtelain",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Lignières-Châtelain (80479)",
-            "Code NAF : 47.73Z",
-            "SIRET : 42933465900019"
-          ],
-          "idService": "sante-urgence-80479-sarl-pharmacie-mille"
         }
       ]
     },
@@ -34810,31 +34239,9 @@
             "Source : API Recherche Entreprises (SIRENE)",
             "Commune d'implantation : Longpré-les-Corps-Saints (80488)",
             "Code NAF : 47.73Z",
-            "SIRET : 94006075900013",
-            "SIRET : 33890165500021"
+            "SIRET : 94006075900013"
           ],
-          "collectiviteCompetente": "",
-          "gestionnaire": "",
           "idService": "sante-urgence-80488-pharmacie-moulin"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE SAVARY-PATOU",
-          "adresse": "12 PL DE LA LIBERATION 80510 LONGPRE-LES-CORPS-SAINTS",
-          "implantationCommuneInsee": "80488",
-          "implantationCommuneNom": "Longpré-les-Corps-Saints",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Longpré-les-Corps-Saints (80488)",
-            "Code NAF : 47.73Z",
-            "SIRET : 33890165500013"
-          ],
-          "idService": "sante-urgence-80488-pharmacie-savary-patou"
         }
       ]
     },
@@ -35049,25 +34456,6 @@
             "SIRET : 79501719300017"
           ],
           "idService": "sante-urgence-80489-pharmacie-cointe"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE SATCHIVI",
-          "adresse": "28 AVENUE HENRI BARBUSSE 80330 LONGUEAU",
-          "implantationCommuneInsee": "80489",
-          "implantationCommuneNom": "Longueau",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Longueau (80489)",
-            "Code NAF : 47.73Z",
-            "SIRET : 48326182200017"
-          ],
-          "idService": "sante-urgence-80489-pharmacie-satchivi"
         }
       ]
     },
@@ -35292,25 +34680,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80495"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DE LUCHEUX SARL",
-          "adresse": "3 RUE DU PONT DES MOINES 80600 LUCHEUX",
-          "implantationCommuneInsee": "80495",
-          "implantationCommuneNom": "Lucheux",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Lucheux (80495)",
-            "Code NAF : 47.73Z",
-            "SIRET : 44822678700019"
-          ],
-          "idService": "sante-urgence-80495-pharmacie-sarl"
         }
       ]
     },
@@ -35820,44 +35189,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "poste-commune-80507"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE VOITURIER",
-          "adresse": "37 RUE CARON 80800 MARCELCAVE",
-          "implantationCommuneInsee": "80507",
-          "implantationCommuneNom": "Marcelcave",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Marcelcave (80507)",
-            "Code NAF : 47.73Z",
-            "SIRET : 43754219400026"
-          ],
-          "idService": "sante-urgence-80507-pharmacie-voiturier"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SABINE VOITURIER (TOULEMONDE)",
-          "adresse": "10 RUE DE LA MAIRIE 80800 MARCELCAVE",
-          "implantationCommuneInsee": "80507",
-          "implantationCommuneNom": "Marcelcave",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Marcelcave (80507)",
-            "Code NAF : 47.73Z",
-            "SIRET : 43754219400018"
-          ],
-          "idService": "sante-urgence-80507-sabine-voiturier-toulemonde"
         }
       ]
     },
@@ -36075,44 +35406,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80512"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "EURL CLEMENCOT",
-          "adresse": "ROUTE DE ROUEN 80132 MAREUIL-CAUBERT",
-          "implantationCommuneInsee": "80512",
-          "implantationCommuneNom": "Mareuil-Caubert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Mareuil-Caubert (80512)",
-            "Code NAF : 47.73Z",
-            "SIRET : 52426761400021"
-          ],
-          "idService": "sante-urgence-80512-eurl-clemencot"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE CLEMENCOT",
-          "adresse": "10 RUE JACQUES MOIGNET 80132 MAREUIL-CAUBERT",
-          "implantationCommuneInsee": "80512",
-          "implantationCommuneNom": "Mareuil-Caubert",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Mareuil-Caubert (80512)",
-            "Code NAF : 47.73Z",
-            "SIRET : 52426761400013"
-          ],
-          "idService": "sante-urgence-80512-pharmacie-clemencot"
         }
       ]
     },
@@ -37767,25 +37060,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80547"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SEBASTIEN RANOUILLE",
-          "adresse": "26 RUE D'ALBERT 80300 MILLENCOURT",
-          "implantationCommuneInsee": "80547",
-          "implantationCommuneNom": "Millencourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Millencourt (80547)",
-            "Code NAF : 86.90E",
-            "SIRET : 50816787100013"
-          ],
-          "idService": "sante-urgence-80547-sebastien-ranouille"
         }
       ]
     },
@@ -38319,25 +37593,6 @@
             "SIRET : 92316911400017"
           ],
           "idService": "sante-urgence-80554-pharmacie-tincq"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "KINESITHERAPEUTE",
-          "adresse": "4 RUE DES DRAGONESSES 80540 MOLLIENS-DREUIL",
-          "implantationCommuneInsee": "80554",
-          "implantationCommuneNom": "Molliens-Dreuil",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Molliens-Dreuil (80554)",
-            "Code NAF : 86.90E",
-            "SIRET : 49936456000056"
-          ],
-          "idService": "sante-urgence-80554-kinesitherapeute"
         }
       ]
     },
@@ -39134,25 +38389,6 @@
             "SIRET : 82188855900019"
           ],
           "idService": "sante-urgence-80561-pharmacie-clement-chassang"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE HOSTEQUIN",
-          "adresse": "20 PL DU GENERAL DE GAULLE 80500 MONTDIDIER",
-          "implantationCommuneInsee": "80561",
-          "implantationCommuneNom": "Montdidier",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Montdidier (80561)",
-            "Code NAF : 47.73Z",
-            "SIRET : 34276609400011"
-          ],
-          "idService": "sante-urgence-80561-pharmacie-hostequin"
         }
       ]
     },
@@ -41793,25 +41029,6 @@
             "SIRET : 80263796700018"
           ],
           "idService": "sante-urgence-80606-pharmacie-vimeu-vert"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MONSIEUR MENTION, MASSEUR KINESITHERAPEUTE, SOCIETE CIVILE PROFESSIONNELLE DE MASSEURS KINESITHERAPEUTES",
-          "adresse": "25 RUE DU GENERAL DE GAULLE 80140 OISEMONT",
-          "implantationCommuneInsee": "80606",
-          "implantationCommuneNom": "Oisemont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Oisemont (80606)",
-            "Code NAF : 86.90E",
-            "SIRET : 38916806300011"
-          ],
-          "idService": "sante-urgence-80606-monsieur-mention-masseur-kinesitherapeute-societe-civile-professionnelle-masseurs-kinesitherapeutes"
         }
       ]
     },
@@ -43008,25 +42225,6 @@
             "SIRET : 38248757700027"
           ],
           "idService": "sante-urgence-80620-grande-pharmacie-centre"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE BLONDEL",
-          "adresse": "8 PLACE DU COMMANDANT LOUIS DAUDRE 80200 PERONNE",
-          "implantationCommuneInsee": "80620",
-          "implantationCommuneNom": "Péronne",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Péronne (80620)",
-            "Code NAF : 47.73Z",
-            "SIRET : 38356110700012"
-          ],
-          "idService": "sante-urgence-80620-pharmacie-blondel"
         }
       ]
     },
@@ -43826,25 +43024,6 @@
             "SIRET : 49315554300017"
           ],
           "idService": "sante-urgence-80630-pharmacie-fardel"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE GENTIT",
-          "adresse": "2 PLACE DE LA REPUBLIQUE 80290 POIX-DE-PICARDIE",
-          "implantationCommuneInsee": "80630",
-          "implantationCommuneNom": "Poix-de-Picardie",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Poix-de-Picardie (80630)",
-            "Code NAF : 47.73Z",
-            "SIRET : 41188379600012"
-          ],
-          "idService": "sante-urgence-80630-pharmacie-gentit"
         }
       ]
     },
@@ -44236,46 +43415,6 @@
             "SIRET : 93435538900016"
           ],
           "idService": "sante-urgence-80635-eurl-pharmacie-remi-brasseur"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SC LES PRES DE L'HEURE",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80635",
-          "implantationCommuneNom": "Pont-Remy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Pont-Remy (80635)",
-            "Code NAF : 47.73Z",
-            "Statut : SISA (Maison de santé pluridisciplinaire)",
-            "SIRET : 50789535700022"
-          ],
-          "idService": "sante-urgence-80635-sc-pres-heure"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DES DIX PONTS",
-          "adresse": "[NON-DIFFUSIBLE]",
-          "implantationCommuneInsee": "80635",
-          "implantationCommuneNom": "Pont-Remy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Maison de santé / SISA implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Pont-Remy (80635)",
-            "Code NAF : 47.73Z",
-            "Statut : SISA (Maison de santé pluridisciplinaire)",
-            "SIRET : 50789535700030"
-          ],
-          "idService": "sante-urgence-80635-pharmacie-dix-ponts"
         }
       ]
     },
@@ -44588,25 +43727,6 @@
             "SIRET : 84462384300019"
           ],
           "idService": "sante-urgence-80639-pharmacie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE C. POSTEL",
-          "adresse": "12 RTE NATIONALE 80260 POULAINVILLE",
-          "implantationCommuneInsee": "80639",
-          "implantationCommuneNom": "Poulainville",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Poulainville (80639)",
-            "Code NAF : 47.73Z",
-            "SIRET : 34778464700013"
-          ],
-          "idService": "sante-urgence-80639-pharmacie-c-postel"
         }
       ]
     },
@@ -46435,25 +45555,6 @@
             "SIRET : 80763520600012"
           ],
           "idService": "sante-urgence-80674-pharmacie-caroline-lemaitre"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SNC PHARMACIE GAFFET ET LEMAITRE",
-          "adresse": "42 AV DE LA DEFENSE PASSIVE 80136 RIVERY",
-          "implantationCommuneInsee": "80674",
-          "implantationCommuneNom": "Rivery",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rivery (80674)",
-            "Code NAF : 47.73Z",
-            "SIRET : 38293448700028"
-          ],
-          "idService": "sante-urgence-80674-snc-pharmacie-gaffet-et-lemaitre"
         }
       ]
     },
@@ -46498,25 +45599,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80675"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "MARGAUX MAULNY KINESITHERAPEUTE",
-          "adresse": "3 B RUE HAUTE 80160 ROGY",
-          "implantationCommuneInsee": "80675",
-          "implantationCommuneNom": "Rogy",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Rogy (80675)",
-            "Code NAF : 86.90E",
-            "SIRET : 10902960300015"
-          ],
-          "idService": "sante-urgence-80675-margaux-maulny-kinesitherapeute"
         }
       ]
     },
@@ -47623,25 +46705,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SNC PHARMACIE DE L'AVRE",
-          "adresse": "8 RUE SAINT PIERRE 80700 ROYE",
-          "implantationCommuneInsee": "80685",
-          "implantationCommuneNom": "Roye",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Roye (80685)",
-            "Code NAF : 47.73Z",
-            "SIRET : 39259347100023"
-          ],
-          "idService": "sante-urgence-80685-snc-pharmacie-avre"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "SELARL DE CHIRURGIEN DENTISTE CABINET DENTAIRE DE L'AVRE",
           "adresse": "2 B RUE CHIVOT 80700 ROYE",
           "implantationCommuneInsee": "80685",
@@ -48337,25 +47400,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "la-poste-80692-bp"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE MOULLART",
-          "adresse": "9 RUE DU TITRE 80970 SAILLY-FLIBEAUCOURT",
-          "implantationCommuneInsee": "80692",
-          "implantationCommuneNom": "Sailly-Flibeaucourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Sailly-Flibeaucourt (80692)",
-            "Code NAF : 47.73Z",
-            "SIRET : 45209888200015"
-          ],
-          "idService": "sante-urgence-80692-pharmacie-moullart"
         }
       ]
     },
@@ -48979,44 +48023,6 @@
             "Pivot : mairie"
           ],
           "idService": "mairie-principale-80702"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "CLAIRE NONIN",
-          "adresse": "1ER ETAGE 45 RUE DES OTAGES 80680 SAINT-FUSCIEN",
-          "implantationCommuneInsee": "80702",
-          "implantationCommuneNom": "Saint-Fuscien",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Fuscien (80702)",
-            "Code NAF : 86.90E",
-            "SIRET : 83116184900029"
-          ],
-          "idService": "sante-urgence-80702-claire-nonin"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "NONIN CLAIRE KINESITHERAPEUTE",
-          "adresse": "3 B RUE DE L'EGLISE 80680 SAINT-FUSCIEN",
-          "implantationCommuneInsee": "80702",
-          "implantationCommuneNom": "Saint-Fuscien",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Fuscien (80702)",
-            "Code NAF : 86.90E",
-            "SIRET : 83116184900037"
-          ],
-          "idService": "sante-urgence-80702-nonin-claire-kinesitherapeute"
         },
         {
           "categorie": "Santé & urgences",
@@ -50540,25 +49546,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80721-grande-pharmacie-baie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SELARL PHARMACIE DE LA FERTE",
-          "adresse": "51 RUE DE LA FERTE 80230 SAINT-VALERY-SUR-SOMME",
-          "implantationCommuneInsee": "80721",
-          "implantationCommuneNom": "Saint-Valery-sur-Somme",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saint-Valery-sur-Somme (80721)",
-            "Code NAF : 47.73Z",
-            "SIRET : 44085954400015"
-          ],
-          "idService": "sante-urgence-80721-pharmacie-ferte"
         }
       ]
     },
@@ -50845,25 +49832,6 @@
             "SIRET : 85073630700016"
           ],
           "idService": "sante-urgence-80724-pharmacie-routier-lestang"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SNC PHARMACIE CAVEL ET DUPOND",
-          "adresse": "139 RUE JEAN CATELAS 80480 SALEUX",
-          "implantationCommuneInsee": "80724",
-          "implantationCommuneNom": "Saleux",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Saleux (80724)",
-            "Code NAF : 47.73Z",
-            "SIRET : 39259263000017"
-          ],
-          "idService": "sante-urgence-80724-snc-pharmacie-cavel-et-dupond"
         }
       ]
     },
@@ -51399,25 +50367,6 @@
             "SIRET : 83163943000014"
           ],
           "idService": "sante-urgence-80732-selas-pharmacie-larris"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE DES LARRIS",
-          "adresse": "91 PL DU GENERAL LECLERC 80140 SENARPONT",
-          "implantationCommuneInsee": "80732",
-          "implantationCommuneNom": "Senarpont",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Senarpont (80732)",
-            "Code NAF : 47.73Z",
-            "SIRET : 35233904800014"
-          ],
-          "idService": "sante-urgence-80732-pharmacie-larris"
         }
       ]
     },
@@ -53086,44 +52035,6 @@
             "SIRET : 98905242800020"
           ],
           "idService": "sante-urgence-80625-melina-spillemaecker-spillemaecker"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "ARNAUD GROSSEMY - PHARMACIE DE LA VALLEE",
-          "adresse": "PIERREPONT SUR AVRE 1495 RTE NATIONALE 80500 TROIS-RIVIERES",
-          "implantationCommuneInsee": "80625",
-          "implantationCommuneNom": "Trois-Rivières",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Trois-Rivières (80625)",
-            "Code NAF : 47.73Z",
-            "SIRET : 80397054000016"
-          ],
-          "idService": "sante-urgence-80625-arnaud-grossemy-pharmacie-vallee"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "SELARL PHARMACIE DE LA VALLEE",
-          "adresse": "47 RTE NATIONALE 80500 TROIS-RIVIERES",
-          "implantationCommuneInsee": "80625",
-          "implantationCommuneNom": "Trois-Rivières",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Trois-Rivières (80625)",
-            "Code NAF : 47.73Z",
-            "SIRET : 44288768300013"
-          ],
-          "idService": "sante-urgence-80625-pharmacie-vallee"
         }
       ]
     },
@@ -54274,25 +53185,6 @@
         },
         {
           "categorie": "Santé & urgences",
-          "nom": "SNC CARETTE-ALBERT",
-          "adresse": "85 RUE GODARD DUBUC 80650 VIGNACOURT",
-          "implantationCommuneInsee": "80793",
-          "implantationCommuneNom": "Vignacourt",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Vignacourt (80793)",
-            "Code NAF : 47.73Z",
-            "SIRET : 34505406800027"
-          ],
-          "idService": "sante-urgence-80793-snc-carette-albert"
-        },
-        {
-          "categorie": "Santé & urgences",
           "nom": "CLAIRE JEANNINE SIMO LEPINE",
           "adresse": "99 ALLEE DU NOYER 80650 VIGNACOURT",
           "implantationCommuneInsee": "80793",
@@ -54673,25 +53565,6 @@
             "SIRET : 50251980400012"
           ],
           "idService": "sante-urgence-80798-pharmacie"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "OBELINE LERICHE",
-          "adresse": "2 RUE DU PETIT BOIS 80260 VILLERS-BOCAGE",
-          "implantationCommuneInsee": "80798",
-          "implantationCommuneNom": "Villers-Bocage",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Villers-Bocage (80798)",
-            "Code NAF : 86.90E",
-            "SIRET : 45074136800028"
-          ],
-          "idService": "sante-urgence-80798-obeline-leriche"
         }
       ]
     },
@@ -55035,25 +53908,6 @@
           "collectiviteCompetente": "",
           "gestionnaire": "",
           "idService": "sante-urgence-80799-pharmacie-petit-cozette"
-        },
-        {
-          "categorie": "Santé & urgences",
-          "nom": "PHARMACIE ABRAHAM-HENNE",
-          "adresse": "1 PL ROBINVALE 80800 VILLERS-BRETONNEUX",
-          "implantationCommuneInsee": "80799",
-          "implantationCommuneNom": "Villers-Bretonneux",
-          "telephone": "",
-          "siteWeb": "",
-          "rattachement": "confirme",
-          "motifRattachement": "Structure de santé ou officine implantée sur la commune (Répertoire SIRENE)",
-          "source": "Recherche Entreprises (SIRENE)",
-          "preuves": [
-            "Source : API Recherche Entreprises (SIRENE)",
-            "Commune d'implantation : Villers-Bretonneux (80799)",
-            "Code NAF : 47.73Z",
-            "SIRET : 48494227100012"
-          ],
-          "idService": "sante-urgence-80799-pharmacie-abraham-henne"
         }
       ]
     },
@@ -57633,7 +56487,7 @@
         {
           "categorie": "Déchèterie",
           "nom": "Déchèterie Huchenneville (CC du Vimeu)",
-          "adresse": "Rue Fourrière 80132 Huchenneville",
+          "adresse": "80132 Huchenneville",
           "implantationCommuneInsee": "80444",
           "implantationCommuneNom": "Huchenneville",
           "telephone": "03 22 19 12 23",
@@ -57647,8 +56501,7 @@
             "Source : ADEME SINOE (sinoe-(r)-annuaire-des-decheteries-dma)",
             "EPCI : CC du Vimeu (200070944)",
             "Implantation : Huchenneville (80444)",
-            "Gestionnaire : REGIE",
-            "Adresse déchèterie précisée via BAN"
+            "Gestionnaire : REGIE"
           ],
           "idService": "decheterie-80444-huchenneville"
         },
