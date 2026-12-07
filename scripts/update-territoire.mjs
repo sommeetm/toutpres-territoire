@@ -233,7 +233,10 @@ function scoreServiceCompleteness(srv) {
 
   if (sourceNorm.includes("service public")) score += 40;
   else if (sourceNorm.includes("la poste")) score += 38;
-  else if (sourceNorm.includes("finess") || sourceNorm.includes("annuaire sante"))
+  else if (
+    sourceNorm.includes("finess") ||
+    sourceNorm.includes("annuaire sante")
+  )
     score += 37;
   else if (sourceNorm.includes("sinoe")) score += 36;
   else if (sourceNorm.includes("recherche entreprises")) score += 35;
@@ -743,7 +746,7 @@ async function fetchWithRetry(
       const res = await fetch(url, {
         headers: {
           Accept: "application/json",
-          "User-Agent": "ToutPresTerritoire/0.1 (contact@sanaterrastudio.org)",
+          "User-Agent": "ToutPresTerritoire/0.1",
           ...headers,
         },
         signal: AbortSignal.timeout(timeoutMs),
@@ -1190,9 +1193,7 @@ async function fetchServicesPublics(deptCode, communesBase) {
   }
 
   console.log(
-    `Annuaire Service-Public : ${byImplantationInsee.size} communes alimentées (80415=${
-      (byImplantationInsee.get("80415") || []).length
-    }).`
+    `Annuaire Service-Public : ${byImplantationInsee.size} communes alimentées.`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
@@ -1439,9 +1440,7 @@ async function fetchLaPostePointsContact(deptCode, communesBase) {
   }
 
   console.log(
-    `Open Data La Poste : ${byImplantationInsee.size} communes alimentées (80415=${
-      (byImplantationInsee.get("80415") || []).length
-    }).`
+    `Open Data La Poste : ${byImplantationInsee.size} communes alimentées.`
   );
   return { byImplantationInsee, ok };
 }
@@ -1735,12 +1734,6 @@ async function fetchSinoeDecheteries(deptCode, communesBase, epcisCatalog) {
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
 
-// Évalue si un établissement SIRENE relève réellement du secteur Santé / Maisons de santé (SISA)
-// - Conserve les SISA officielles (nature_juridique === "6599", ex. SANA TERRA au 11 rue du Quesnel)
-//   et les maisons de santé / centres de santé / cabinets / pharmacies / labos légitimes.
-// - Écarte les homonymes agricoles/entreposage (ex. code NAF 52.10B à Arvillers),
-//   les locations immobilières / anciennes mairies (68.20B), les praticiens hors périmètre (86.90D)
-//   et les haltes-garderies (88.91A).
 function evaluateHealthSireneEntity({
   nomEnseigne,
   adresse,
@@ -1752,7 +1745,6 @@ function evaluateHealthSireneEntity({
   const cleanNaf = cleanText(naf).toUpperCase();
   const cleanNj = cleanText(natureJuridique);
 
-  // Rejet explicite des faux positifs observés
   if (
     cleanNaf === "52.10B" ||
     cleanNaf === "68.20B" ||
@@ -1768,22 +1760,16 @@ function evaluateHealthSireneEntity({
   }
 
   const allowedHealthNafs = new Set([
-    "47.73Z", // Pharmacie
-    "86.10Z", // Établissement hospitalier
-    "86.21Z", // Médecine générale
-    "86.22C", // Autre médecine spécialisée
-    "86.23Z", // Pratique dentaire
-    "86.90A", // Ambulances
-    "86.90B", // Laboratoires d'analyses médicales
-    "86.90E", // Soins infirmiers / kinésithérapie / paramédicaux
-    "86.90F", // Autres activités de santé humaine
+    "47.73Z",
+    "86.10Z",
+    "86.21Z",
+    "86.22C",
+    "86.23Z",
+    "86.90A",
+    "86.90B",
+    "86.90E",
+    "86.90F",
   ]);
-
-  // Une SISA (nature juridique 6599, Société Interprofessionnelle de Soins Ambulatoires)
-  // est par définition une Maison de Santé Pluriprofessionnelle officielle (même si enregistrée sous 66.19A)
-  if (cleanNj === "6599") {
-    return { keep: true, isSisaOrMsp: true };
-  }
 
   const hasHealthOrMspName =
     /\bsisa\b/.test(normName) ||
@@ -1793,7 +1779,11 @@ function evaluateHealthSireneEntity({
     normName.includes("pole de sante") ||
     normName.includes("centre de sante");
 
-  if (hasHealthOrMspName && allowedHealthNafs.has(cleanNaf)) {
+  if (
+    cleanNj === "6599" ||
+    (hasHealthOrMspName &&
+      (allowedHealthNafs.has(cleanNaf) || cleanNaf === "66.19A"))
+  ) {
     return { keep: true, isSisaOrMsp: true };
   }
 
@@ -1810,7 +1800,6 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   let ok = false;
 
   const queries = [
-    "sana terra",
     "maison de sante",
     "maison medicale",
     "sisa",
@@ -1850,8 +1839,10 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
           ];
 
           for (const etab of allEtabs) {
-            const insee = cleanText(etab.commune || "");
-            const cp = cleanText(etab.code_postal || "");
+            const insee = cleanText(etab.commune || ent.siege?.commune || "");
+            const cp = cleanText(
+              etab.code_postal || ent.siege?.code_postal || ""
+            );
             if (!insee.startsWith(deptCode) && !cp.startsWith(deptCode)) {
               continue;
             }
@@ -1862,7 +1853,9 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
                 {
                   insee,
                   cp,
-                  commune: cleanText(etab.libelle_commune || ""),
+                  commune: cleanText(
+                    etab.libelle_commune || ent.siege?.libelle_commune || ""
+                  ),
                 },
                 communesBase,
                 deptCode
@@ -1951,9 +1944,7 @@ async function fetchSanteRechercheEntreprises(deptCode, communesBase) {
   }
 
   console.log(
-    `Recherche Entreprises Santé (${deptCode}) : ${byImplantationInsee.size} communes alimentées (80415=${
-      (byImplantationInsee.get("80415") || []).length
-    }).`
+    `Recherche Entreprises Santé (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
   );
   return { byImplantationInsee, ok };
 }
@@ -2094,7 +2085,7 @@ out center tags;
   `.trim();
 
   const queriesToTry = [
-    { name: "area-80", query: areaQuery },
+    { name: `area-${deptCode}`, query: areaQuery },
     { name: "bbox-somme", query: bboxQuery },
   ];
 
@@ -2113,7 +2104,7 @@ out center tags;
           headers: {
             Accept: "*/*",
             "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-            "User-Agent": "ToutPresTerritoire/0.1 (contact@sanaterrastudio.org)",
+            "User-Agent": "ToutPresTerritoire/0.1",
           },
           body: `data=${encodeURIComponent(qObj.query)}`,
           signal: AbortSignal.timeout(40000),
@@ -2245,9 +2236,7 @@ out center tags;
   }
 
   console.log(
-    `OpenStreetMap (${deptCode}) : ${byImplantationInsee.size} communes alimentées (80415=${
-      (byImplantationInsee.get("80415") || []).length
-    }).`
+    `OpenStreetMap (${deptCode}) : ${byImplantationInsee.size} communes alimentées.`
   );
   return { byImplantationInsee, intercommunauxByEpci, ok };
 }
@@ -2286,7 +2275,7 @@ async function enrichHealthContactDetails(communes) {
       const res = await fetch(url, {
         headers: {
           Accept: "application/json",
-          "User-Agent": "ToutPresTerritoire/0.1 (contact@sanaterrastudio.org)",
+          "User-Agent": "ToutPresTerritoire/0.1",
         },
         signal: AbortSignal.timeout(6000),
       });
@@ -2314,9 +2303,7 @@ async function enrichHealthContactDetails(communes) {
       );
       return (
         candNorm &&
-        (candNorm.includes(srvNorm) ||
-          srvNorm.includes(candNorm) ||
-          (srvNorm.includes("sana terra") && candNorm.includes("sana terra")))
+        (candNorm.includes(srvNorm) || srvNorm.includes(candNorm))
       );
     });
     if (!match) continue;
@@ -2369,7 +2356,6 @@ function cleanServicesList(
     const categorie = cleanText(raw.categorie) || "Service public";
     const implInsee = cleanText(raw.implantationCommuneInsee);
 
-    // Une mairie ne doit jamais être rattachée à une autre commune que la sienne
     if (
       categorie === "Mairie & démarches" &&
       ownerInsee &&
@@ -2693,22 +2679,6 @@ async function main() {
     hasReliableSource:
       spRes.ok || posteRes.ok || sinoeRes.ok || santeRes.ok || osmRes.ok,
   });
-
-  const temoin = communes.find((c) => c.insee === "80415");
-  if (temoin) {
-    console.log(
-      `Contrôle témoin ${temoin.nom} (${temoin.insee}) : ${temoin.services.length} services ->`,
-      temoin.services.map(
-        (s) => `${s.categorie}: ${s.nom} | ${s.adresse} [${s.source}]`
-      )
-    );
-    const epciTemoin = temoin.epciCode ? epcis[temoin.epciCode] : null;
-    if (epciTemoin) {
-      console.log(
-        `Contrôle témoin EPCI ${epciTemoin.nom} (${epciTemoin.code}) : ${epciTemoin.servicesIntercommunaux.length} services intercommunaux.`
-      );
-    }
-  }
 
   console.log(
     `Fichier généré (${outputPath}) : ${communes.length} communes enregistrées.`
