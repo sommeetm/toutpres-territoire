@@ -5,6 +5,7 @@ import { collectMairies } from "./collectors/mairies.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
+const COLLECT_DATE = new Date().toISOString().slice(0, 10);
 
 function getOutputPath(deptCode) {
   if (deptCode === "80") {
@@ -36,20 +37,43 @@ async function main() {
           ? mairies
           : [
               {
+                id: `mairie-principale-${c.code}`,
                 idService: `mairie-principale-${c.code}`,
                 categorie: "Mairie & démarches",
+                categorieAffichage: "Mairie & démarches",
+                type: "mairie_principale",
                 nom: `Mairie - ${c.nom}`,
+                commune: c.nom,
+                codeInsee: c.code,
+                codePostal: c.codePostal || null,
                 adresse: `${c.codePostal} ${c.nom}`,
                 implantationCommuneInsee: c.code,
                 implantationCommuneNom: c.nom,
                 communeStrict: true,
-                telephone: "",
-                email: "",
-                siteWeb: "",
+                gestionnaire: `Commune de ${c.nom}`,
+                telephone: null,
+                email: null,
+                siteWeb: null,
+                latitude: c.lat,
+                longitude: c.lon,
+                siret: null,
+                osmId: null,
+                statutVerification: "confirme",
                 rattachement: "confirme",
                 motifRattachement:
                   "Commune officielle référencée dans l'API Géo",
-                source: "API Géo",
+                source: {
+                  type: "api_geo",
+                  url: "https://geo.api.gouv.fr/",
+                },
+                sources: [
+                  {
+                    type: "api_geo",
+                    url: "https://geo.api.gouv.fr/",
+                    dateCollecte: COLLECT_DATE,
+                  },
+                ],
+                dateCollecte: COLLECT_DATE,
                 preuves: ["Source : API Géo", `Code INSEE : ${c.code}`],
               },
             ];
