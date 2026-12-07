@@ -30,6 +30,7 @@ interface ServiceItem {
   adresse: string;
   implantationCommuneInsee?: string;
   implantationCommuneNom?: string;
+  communeStrict?: boolean;
   perimetreDesserte?: string;
   telephone?: string;
   siteWeb?: string;
@@ -573,7 +574,7 @@ export default function TerritoireSommePage() {
     }
 
     // Niveau 2 : services physiquement implantés dans les autres communes du même EPCI
-    // Triés des communes les plus proches aux plus éloignées depuis la commune sélectionnée
+    // Les mairies des autres communes sont exclues : seule la mairie de la commune sélectionnée est affichée.
     const voisineItems: DisplayServiceItem[] = [];
     if (commune.epciCode) {
       const epciCommunes = data.communes
@@ -592,6 +593,9 @@ export default function TerritoireSommePage() {
           const srv = otherCommune.services[i];
           const key = getServiceCanonicalKey(srv, i);
           if (intercoKeys.has(key)) continue;
+          if (srv.communeStrict || normalizeCategoryKey(srv.categorie) === "mairie & demarche") {
+            continue;
+          }
           if (!matchesServiceFilters(srv)) continue;
 
           voisineItems.push({
