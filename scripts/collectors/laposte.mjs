@@ -11,25 +11,6 @@ const RAW_LAPOSTE_CACHE_PATH = path.join(
   "laposte-somme-raw.json"
 );
 
-function distanceKm(lat1, lon1, lat2, lon2) {
-  if (
-    typeof lat1 !== "number" ||
-    typeof lon1 !== "number" ||
-    typeof lat2 !== "number" ||
-    typeof lon2 !== "number"
-  ) {
-    return Infinity;
-  }
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 async function readPreExtractedLaPoste() {
   try {
     const raw = await fs.readFile(RAW_LAPOSTE_CACHE_PATH, "utf-8");
@@ -59,8 +40,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         : `La Poste - ${communeSite.nom}`);
 
     const cp = cleanText(raw.code_postal || "") || communeSite.codePostal;
-    let adresse =
-      cleanText(raw.adresse || "") || `${cp} ${communeSite.nom}`;
+    let adresse = cleanText(raw.adresse || "") || `${cp} ${communeSite.nom}`;
     let lat = typeof raw.latitude === "number" ? raw.latitude : null;
     let lon = typeof raw.longitude === "number" ? raw.longitude : null;
 
@@ -88,8 +68,6 @@ export async function collectLaPoste(deptCode, communesBase) {
       }
     }
 
-    const epciCode = communeSite.epciCode || communeSite.epci?.code || null;
-    const epciNom = communeSite.epciNom || communeSite.epci?.nom || null;
     const siret = cleanText(raw.siret || "");
     const spId = cleanText(raw.service_public_id || "");
     const fromServicePublic = !siret && Boolean(spId);
@@ -102,8 +80,6 @@ export async function collectLaPoste(deptCode, communesBase) {
       isApc,
       nom,
       communeSite,
-      epciCode,
-      epciNom,
       codePostal: cp,
       adresse,
       telephone: cleanText(raw.telephone || "") || null,
@@ -117,47 +93,16 @@ export async function collectLaPoste(deptCode, communesBase) {
   let totalFiches = 0;
 
   for (const commune of communesBase) {
-    const epciCode = commune.epciCode || commune.epci?.code || null;
-
-    // 1. Points postaux implantés directement sur la commune (dont agences postales communales)
+    // Uniquement les points postaux implantés directement sur la commune (pas de repli sur d'autres communes)
     const onCommune = normalizedPoints.filter(
       (p) => p.communeSite.code === commune.code
     );
 
-    const selected = [...onCommune];
+    if (onCommune.length === 0) continue;
 
-    // 2. Si aucun point postal sur la commune, rattacher les plus proches (même EPCI ou <= 15 km)
-    if (selected.length === 0 && normalizedPoints.length > 0) {
-      const ranked = normalizedPoints
-        .map((p) => ({
-          point: p,
-          sameEpci: Boolean(epciCode && p.epciCode === epciCode),
-          dist: distanceKm(commune.lat, commune.lon, p.latitude, p.longitude),
-        }))
-        .filter((x) => x.sameEpci || x.dist <= 15)
-        .sort((a, b) => {
-          if (Math.abs(a.dist - b.dist) > 1.0) return a.dist - b.dist;
-          if (a.sameEpci !== b.sameEpci) return a.sameEpci ? -1 : 1;
-          return a.dist - b.dist;
-        });
-
-      for (const x of ranked.slice(0, 2)) {
-        selected.push(x.point);
-      }
-    }
-
-    if (selected.length === 0) continue;
-
-    selected.sort(
-      (a, b) =>
-        distanceKm(commune.lat, commune.lon, a.latitude, a.longitude) -
-        distanceKm(commune.lat, commune.lon, b.latitude, b.longitude)
-    );
-
-    const fichesCommune = selected.map((pt) => {
+    const fichesCommune = onCommune.map((pt) => {
       const baseSlug = pt.siret || pt.spId || slugify(pt.nom);
       const id = `poste-${baseSlug}-${commune.code}`;
-      const isLocal = pt.communeSite.code === commune.code;
       const sourceObj = pt.fromServicePublic
         ? {
             type: "service_public",
@@ -185,7 +130,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         adresse: pt.adresse,
         implantationCommuneInsee: pt.communeSite.code,
         implantationCommuneNom: pt.communeSite.nom,
-        communeStrict: isLocal,
+        communeStrict: true,
         gestionnaire: pt.gestionnaire,
         telephone: pt.telephone,
         email: null,
@@ -196,10 +141,8 @@ export async function collectLaPoste(deptCode, communesBase) {
         siret: pt.siret || null,
         osmId: null,
         statutVerification: "confirme",
-        rattachement: isLocal ? "confirme" : "epci",
-        motifRattachement: isLocal
-          ? `Point postal implanté sur ${commune.nom}`
-          : `Point postal de proximité implanté à ${pt.communeSite.nom}`,
+        rattachement: "confirme",
+        motifRattachement: `Point postal implanté sur ${commune.nom}`,
         source: sourceObj,
         sources: [
           {
@@ -223,7 +166,7 @@ export async function collectLaPoste(deptCode, communesBase) {
   }
 
   console.log(
-    `[La Poste] ${normalizedPoints.length} points retenus dans le ${deptCode}, ${totalFiches} rattachements publiés sur ${byInsee.size} communes.`
+    `[La Poste] ${normalizedPoints.length} points retenus dans le ${deptCode}, ${totalFiches} rattachements locaux publiés sur ${byInsee.size} communes.`
   );
 
   return byInsee;
