@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Pré-extraction exhaustive des bureaux de poste, agences postales communales et relais poste (Dept 80)."""
+"""Pré-extraction rapide des bureaux de poste, agences postales communales et relais poste (Dept 80)."""
 
 import json
 import os
-import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -11,19 +10,17 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/0.4 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/0.5 (+https://github.com/sommeetm)"
 RECHERCHE_ENTREPRISES_URL = "https://recherche-entreprises.api.gouv.fr/search"
 SERVICE_PUBLIC_URL = (
     "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
     "api-lannuaire-administration/records"
 )
-GEO_COMMUNES_80_URL = (
-    "https://geo.api.gouv.fr/departements/80/communes?fields=code,nom,codesPostaux,centre"
-)
 
 EXCLUDED_KEYWORDS = [
     "poste de raccordement",
     "poste source",
+    "poste de secours",
     "transformateur",
     "electrique",
     "hotel de la poste",
@@ -37,7 +34,11 @@ EXCLUDED_KEYWORDS = [
 ]
 
 
-def fetch_json(url: str, timeout: int = 30):
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def fetch_json(url: str, timeout: int = 25):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
@@ -49,52 +50,59 @@ def normalize_str(val: str) -> str:
     return " ".join(s.lower().split())
 
 
-def classify_postal_point(nom: str, naf: str) -> str | None:
+def classify_postal_point(nom: str, naf: str = "", extra_text: str = "") -> str | None:
+    combined = normalize_str(f"{nom} {extra_text}")
     norm_nom = normalize_str(nom)
     norm_naf = (naf or "").strip().upper()
 
-    if any(ex in norm_nom for ex in EXCLUDED_KEYWORDS):
-        if "relais poste" not in norm_nom and "relais-poste" not in norm_nom:
+    if any(ex in combined for ex in EXCLUDED_KEYWORDS):
+        if "relais poste" not in combined and "agence postale" not in combined:
             return None
 
-    if "agence postale" in norm_nom or "agence-postale" in norm_nom:
+    has_apc = (
+        "agence postale" in combined
+        or "agence-postale" in combined
+        or " apc " in f" {combined} "
+    )
+    if has_apc:
         return "agence_postale_communale"
+
     if (
-        "relais poste" in norm_nom
-        or "relais-poste" in norm_nom
-        or "relais de la poste" in norm_nom
+        "relais poste" in combined
+        or "relais-poste" in combined
+        or "relais de la poste" in combined
     ):
         return "relais_poste"
-    if norm_naf in ("53.10Z", "53.20Z") or "bureau de poste" in norm_nom:
-        return "bureau_de_poste"
-    if norm_nom == "la poste" or norm_nom.startswith("la poste "):
+
+    if (
+        norm_naf in ("53.10Z", "53.20Z")
+        or "bureau de poste" in norm_nom
+        or norm_nom == "la poste"
+        or norm_nom.startswith("la poste ")
+    ):
         return "bureau_de_poste"
 
     return None
 
 
-def get_somme_postal_codes() -> list[str]:
-    communes = fetch_json(GEO_COMMUNES_80_URL, timeout=30)
-    cps = set()
-    for c in communes or []:
-        for cp in c.get("codesPostaux") or []:
-            cp_clean = str(cp).strip()
-            if cp_clean.startswith("80") and len(cp_clean) == 5:
-                cps.add(cp_clean)
-    return sorted(cps)
-
-
-def collect_via_recherche_entreprises_by_cp(postal_codes: list[str]) -> dict[str, dict]:
-    """Contourne la limite de 10 établissements par entreprise en interrogeant par code postal."""
+def collect_via_recherche_entreprises() -> dict[str, dict]:
     by_key: dict[str, dict] = {}
+    queries = [
+        ("53.10Z", None),
+        ("53.20Z", None),
+        (None, "agence postale"),
+        (None, "relais poste"),
+        (None, "la poste"),
+    ]
 
-    for cp in postal_codes:
-        for naf_filter, text_q in [("53.10Z", None), (None, "agence postale"), (None, "relais poste")]:
+    for naf_filter, text_q in queries:
+        page = 1
+        while True:
             params = [
-                f"code_postal={urllib.parse.quote(cp)}",
+                "departement=80",
                 "etat_administratif=A",
                 "per_page=25",
-                "page=1",
+                f"page={page}",
             ]
             if naf_filter:
                 params.append(f"activite_principale={urllib.parse.quote(naf_filter)}")
@@ -103,11 +111,16 @@ def collect_via_recherche_entreprises_by_cp(postal_codes: list[str]) -> dict[str
 
             url = f"{RECHERCHE_ENTREPRISES_URL}?{'&'.join(params)}"
             try:
-                data = fetch_json(url, timeout=20)
-            except Exception:
-                continue
+                data = fetch_json(url, timeout=25)
+            except Exception as exc:
+                log(f"[La Poste Python] RE warning ({text_q or naf_filter}, p.{page}): {exc}")
+                break
 
-            for ent in data.get("results") or []:
+            results = data.get("results") or []
+            if not results:
+                break
+
+            for ent in results:
                 nom_ent = str(ent.get("nom_complet") or ent.get("nom_raison_sociale") or "").strip()
                 naf_ent = str(ent.get("activite_principale") or "").strip()
 
@@ -125,7 +138,7 @@ def collect_via_recherche_entreprises_by_cp(postal_codes: list[str]) -> dict[str
                     if not point_type:
                         continue
 
-                    etab_cp = str(etab.get("code_postal") or cp).strip()
+                    cp = str(etab.get("code_postal") or "").strip()
                     adresse = str(etab.get("adresse") or "").strip()
                     lat = None
                     lon = None
@@ -162,7 +175,7 @@ def collect_via_recherche_entreprises_by_cp(postal_codes: list[str]) -> dict[str
                         "type_point": point_type,
                         "nom": nom_affiche,
                         "code_insee": insee,
-                        "code_postal": etab_cp,
+                        "code_postal": cp,
                         "adresse": adresse,
                         "naf": naf_ent,
                         "latitude": lat,
@@ -170,32 +183,29 @@ def collect_via_recherche_entreprises_by_cp(postal_codes: list[str]) -> dict[str
                         "telephone": None,
                         "horaires": [],
                     }
-        time.sleep(0.05)
+
+            total_pages = int(data.get("total_pages") or 1)
+            if page >= total_pages or page >= 20:
+                break
+            page += 1
 
     return by_key
 
 
 def collect_apc_via_service_public() -> dict[str, dict]:
-    """Récupère les agences postales communales mentionnées dans l'Annuaire Service-Public (Dept 80)."""
     by_key: dict[str, dict] = {}
+    where = urllib.parse.quote(
+        'startswith(code_insee_commune, "80") and search(*, "postale")'
+    )
     offset = 0
     limit = 100
-
-    where = urllib.parse.quote(
-        'startswith(code_insee_commune, "80") and ('
-        'search(nom, "agence postale") or '
-        'search(mission, "agence postale") or '
-        'search(texte_reference, "agence postale") or '
-        'search(commentaire_horaire, "agence postale") or '
-        'search(information_complementaire, "agence postale"))'
-    )
 
     while True:
         url = f"{SERVICE_PUBLIC_URL}?where={where}&limit={limit}&offset={offset}"
         try:
-            data = fetch_json(url, timeout=30)
+            data = fetch_json(url, timeout=25)
         except Exception as exc:
-            print(f"[La Poste Python] Service-Public APC warning : {exc}")
+            log(f"[La Poste Python] Service-Public warning : {exc}")
             break
 
         results = data.get("results") or []
@@ -212,11 +222,28 @@ def collect_apc_via_service_public() -> dict[str, dict]:
             if not commune_nom and nom_raw.lower().startswith("mairie - "):
                 commune_nom = nom_raw[9:].strip()
 
-            nom_affiche = (
-                nom_raw
-                if "agence postale" in normalize_str(nom_raw)
-                else f"Agence postale communale - {commune_nom or nom_raw}"
+            extra_blob = " ".join(
+                str(rec.get(k) or "")
+                for k in (
+                    "mission",
+                    "texte_reference",
+                    "commentaire_horaire",
+                    "information_complementaire",
+                    "service_disponible",
+                )
             )
+            point_type = classify_postal_point(nom_raw, "84.11Z", extra_blob)
+            if not point_type:
+                continue
+
+            if point_type == "agence_postale_communale":
+                nom_affiche = (
+                    nom_raw
+                    if "agence postale" in normalize_str(nom_raw)
+                    else f"Agence postale communale - {commune_nom or nom_raw}"
+                )
+            else:
+                nom_affiche = nom_raw
 
             adresses = rec.get("adresse")
             if isinstance(adresses, str):
@@ -256,10 +283,10 @@ def collect_apc_via_service_public() -> dict[str, dict]:
                 tel = str(tels[0].get("valeur") or "").strip() or None
 
             sp_id = str(rec.get("id") or insee).strip()
-            by_key[f"sp-apc:{insee}"] = {
+            by_key[f"sp-poste:{insee}:{sp_id}"] = {
                 "siret": "",
                 "service_public_id": sp_id,
-                "type_point": "agence_postale_communale",
+                "type_point": point_type,
                 "nom": nom_affiche,
                 "code_insee": insee,
                 "code_postal": cp,
@@ -279,13 +306,9 @@ def collect_apc_via_service_public() -> dict[str, dict]:
 
 
 def collect_laposte_somme() -> list[dict]:
-    postal_codes = get_somme_postal_codes()
-    print(f"[La Poste Python] {len(postal_codes)} codes postaux distincts dans la Somme (80).")
+    re_points = collect_via_recherche_entreprises()
+    sp_points = collect_apc_via_service_public()
 
-    re_points = collect_via_recherche_entreprises_by_cp(postal_codes)
-    sp_apc_points = collect_apc_via_service_public()
-
-    # Fusionner sans dupliquer une APC déjà détectée par SIRENE sur la même commune
     merged: dict[str, dict] = dict(re_points)
     insee_with_apc = {
         item["code_insee"]
@@ -293,9 +316,10 @@ def collect_laposte_somme() -> list[dict]:
         if item["type_point"] == "agence_postale_communale"
     }
 
-    for key, apc in sp_apc_points.items():
-        if apc["code_insee"] not in insee_with_apc:
-            merged[key] = apc
+    for key, pt in sp_points.items():
+        if pt["type_point"] == "agence_postale_communale" and pt["code_insee"] in insee_with_apc:
+            continue
+        merged[key] = pt
 
     items = sorted(merged.values(), key=lambda x: (x["code_insee"], x["nom"]))
     counts = {
@@ -305,7 +329,7 @@ def collect_laposte_somme() -> list[dict]:
         ),
         "relais_poste": sum(1 for x in items if x["type_point"] == "relais_poste"),
     }
-    print(
+    log(
         f"[La Poste Python] Somme (80) : {len(items)} points actifs retenus "
         f"(Bureaux: {counts['bureau_de_poste']}, "
         f"Agences postales communales: {counts['agence_postale_communale']}, "
@@ -320,16 +344,16 @@ def main() -> None:
     try:
         items = collect_laposte_somme()
     except Exception as exc:
-        print(f"[La Poste Python] Erreur extraction : {exc}")
+        log(f"[La Poste Python] Erreur extraction : {exc}")
 
     if not items and os.path.exists(OUTPUT_PATH):
-        print("[La Poste Python] Source indisponible : conservation du cache existant.")
+        log("[La Poste Python] Source indisponible : conservation du cache existant.")
         return
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump({"dept": "80", "points_poste": items}, f, ensure_ascii=False, indent=2)
 
-    print(f"[La Poste Python] Écrit {OUTPUT_PATH} ({len(items)} points).")
+    log(f"[La Poste Python] Écrit {OUTPUT_PATH} ({len(items)} points).")
 
 
 if __name__ == "__main__":
