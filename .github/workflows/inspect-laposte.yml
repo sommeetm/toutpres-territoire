@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Inspect Service-Public & data.gouv.fr Poste (Dept 80)
+      - name: Inspect Datanova La Poste & API Recherche Entreprises (Dept 80)
         run: |
           python3 - << 'EOF'
           import json, urllib.parse, urllib.request
@@ -25,29 +25,39 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
-          # 1. Service-Public : bureaux de poste & agences postales communales dans le 80
-          where = urllib.parse.quote(
-              'startswith(code_insee_commune, "80") and ('
-              'search(nom, "poste") or search(pivot, "poste") or '
-              'search(nom, "agence postale") or search(pivot, "agence_postale"))'
-          )
-          sp_url = f"https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where={where}&limit=100"
-          sp = fetch_json(sp_url)
-          rows = sp.get("results") or []
-          print(f"Service-Public Poste (80) : total={sp.get('total_count')}, récupérés={len(rows)}")
-          for r in rows[:15]:
-              print(" ", r.get("code_insee_commune"), "|", r.get("pivot"), "|", r.get("nom"))
+          # 1. Portail Open Data officiel La Poste (Datanova)
+          try:
+              dn_url = "https://datanova.laposte.fr/data-fair/api/v1/datasets?q=points%20de%20contact&size=5"
+              dn = fetch_json(dn_url)
+              for d in dn.get("results") or []:
+                  print("Datanova dataset :", d.get("id"), "|", d.get("title"), "| count:", d.get("count"))
+          except Exception as e:
+              print("Datanova error :", e)
 
-          # 2. Recherche jeu officiel La Poste sur data.gouv.fr
-          q = urllib.parse.quote("points de contact reseau postal")
-          dg_search = fetch_json(f"https://www.data.gouv.fr/api/1/datasets/?q={q}&page_size=5")
-          for ds in dg_search.get("data") or []:
-              csvs = [
-                  (res.get("title"), res.get("format"), res.get("url"))
-                  for res in (ds.get("resources") or [])
-                  if "csv" in (res.get("format") or "").lower() or "csv" in (res.get("url") or "").lower()
-              ]
-              print("Dataset data.gouv.fr :", ds.get("id"), "|", ds.get("title"), "| CSVs:", len(csvs))
-              for c in csvs[:3]:
-                  print("   CSV:", c)
+          # 2. API Recherche Entreprises (SIREN La Poste 356000000 dans le 80)
+          try:
+              re_url = "https://recherche-entreprises.api.gouv.fr/search?q=356000000&departement=80&per_page=25&page=1"
+              re_data = fetch_json(re_url)
+              results = re_data.get("results") or []
+              for ent in results:
+                  if ent.get("siren") == "356000000":
+                      etabs = ent.get("matching_etablissements") or []
+                      print(f"API Entreprises SIREN 356000000 (80) : total_etablissements={ent.get('nombre_etablissements')}, matching={len(etabs)}")
+                      for e in etabs[:10]:
+                          print(" ", e.get("commune"), "|", e.get("siret"), "|", e.get("adresse"))
+          except Exception as e:
+              print("API Entreprises error :", e)
+
+          # 3. Recherche "agence postale communale" dans le 80 via API Recherche Entreprises
+          try:
+              apc_url = "https://recherche-entreprises.api.gouv.fr/search?q=agence%20postale%20communale&departement=80&per_page=25&page=1"
+              apc_data = fetch_json(apc_url)
+              print(f"API Entreprises 'agence postale communale' (80) : total_results={apc_data.get('total_results')}")
+              for ent in (apc_data.get("results") or [])[:10]:
+                  etabs = ent.get("matching_etablissements") or []
+                  adr = etabs[0].get("adresse") if etabs else ""
+                  insee = etabs[0].get("commune") if etabs else ""
+                  print(" ", insee, "|", ent.get("nom_complet"), "|", adr)
+          except Exception as e:
+              print("API Entreprises APC error :", e)
           EOF
