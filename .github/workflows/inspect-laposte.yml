@@ -12,46 +12,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Inspect data.gouv.fr Poste Dataset (Dept 80)
+      - name: Inspect laposte-poincont2 API (Dept 80)
         run: |
           python3 - << 'EOF'
-          import csv, io, json, ssl, urllib.request
+          import json, ssl, urllib.parse, urllib.request
 
           ctx = ssl._create_unverified_context()
 
-          def fetch_bytes(url):
+          def fetch_json(url):
               req = urllib.request.Request(
                   url,
                   headers={"User-Agent": "ToutPresInspect/1.0 (+https://github.com/sommeetm)"}
               )
-              with urllib.request.urlopen(req, timeout=45, context=ctx) as resp:
-                  return resp.read()
+              with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
 
-          meta_url = "https://www.data.gouv.fr/api/1/datasets/liste-des-bureaux-de-poste-agences-postales-et-relais-poste/"
-          ds = json.loads(fetch_bytes(meta_url).decode("utf-8"))
-          resources = ds.get("resources") or []
-          print("Titre :", ds.get("title"))
-          for r in resources:
-              print("  Ressource :", r.get("id"), "|", r.get("format"), "|", r.get("title"), "|", r.get("url"))
-
-          target = next(
-              (r for r in resources if "csv" in (r.get("format") or "").lower() or "json" in (r.get("format") or "").lower()),
-              resources[0] if resources else None
-          )
-          if target and target.get("url"):
-              raw_text = fetch_bytes(target["url"]).decode("utf-8-sig", errors="replace")
-              sample = raw_text[:2048]
-              delim = ";" if sample.count(";") >= sample.count(",") else ","
-              reader = csv.DictReader(io.StringIO(raw_text), delimiter=delim)
-              print("Colonnes :", reader.fieldnames)
-              rows_80 = []
-              for row in reader:
-                  vals = " ".join(str(v or "") for v in row.values())
-                  insee = str(row.get("code_insee") or row.get("Code_INSEE") or row.get("code_commune_insee") or "").strip()
-                  cp = str(row.get("code_postal") or row.get("Code_postal") or "").strip()
-                  if insee.startswith("80") or cp.startswith("80") or " 80" in vals:
-                      rows_80.append(row)
-              print(f"Total points de contact La Poste (80) : {len(rows_80)}")
-              for r in rows_80[:15]:
-                  print(" ", {k: v for k, v in r.items() if v})
+          q = urllib.parse.quote("80")
+          url = f"https://data.laposte.fr/api/explore/v2.1/catalog/datasets/laposte-poincont2/records?where=search(*%2C%20%2280%22)&limit=100"
+          data = fetch_json(url)
+          rows = data.get("results") or []
+          print(f"Total records laposte-poincont2 match '80' : {data.get('total_count')} (récupérés: {len(rows)})")
+          if rows:
+              print("Clés disponibles :", list(rows[0].keys()))
+          for r in rows[:15]:
+              print(" ", r)
           EOF
