@@ -90,9 +90,14 @@ export async function collectLaPoste(deptCode, communesBase) {
 
     const epciCode = communeSite.epciCode || communeSite.epci?.code || null;
     const epciNom = communeSite.epciNom || communeSite.epci?.nom || null;
+    const siret = cleanText(raw.siret || "");
+    const spId = cleanText(raw.service_public_id || "");
+    const fromServicePublic = !siret && Boolean(spId);
 
     normalizedPoints.push({
-      siret: cleanText(raw.siret || ""),
+      siret,
+      spId,
+      fromServicePublic,
       pointType,
       isApc,
       nom,
@@ -101,6 +106,7 @@ export async function collectLaPoste(deptCode, communesBase) {
       epciNom,
       codePostal: cp,
       adresse,
+      telephone: cleanText(raw.telephone || "") || null,
       gestionnaire: isApc ? `Commune de ${communeSite.nom}` : "La Poste",
       latitude: lat ?? communeSite.lat,
       longitude: lon ?? communeSite.lon,
@@ -149,13 +155,26 @@ export async function collectLaPoste(deptCode, communesBase) {
     );
 
     const fichesCommune = selected.map((pt) => {
-      const baseSlug = pt.siret || slugify(pt.nom);
-      const id = `sirene-poste-${baseSlug}-${commune.code}`;
+      const baseSlug = pt.siret || pt.spId || slugify(pt.nom);
+      const id = `poste-${baseSlug}-${commune.code}`;
       const isLocal = pt.communeSite.code === commune.code;
+      const sourceObj = pt.fromServicePublic
+        ? {
+            type: "service_public",
+            url: "https://lannuaire.service-public.fr/",
+          }
+        : {
+            type: "recherche_entreprises",
+            url: "https://recherche-entreprises.api.gouv.fr/",
+          };
 
       return {
         id,
-        idService: pt.siret ? `siret:${pt.siret}` : id,
+        idService: pt.siret
+          ? `siret:${pt.siret}`
+          : pt.spId
+            ? `sp:${pt.spId}`
+            : id,
         categorie: "La Poste",
         categorieAffichage: "La Poste",
         type: pt.pointType,
@@ -168,7 +187,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         implantationCommuneNom: pt.communeSite.nom,
         communeStrict: isLocal,
         gestionnaire: pt.gestionnaire,
-        telephone: null,
+        telephone: pt.telephone,
         email: null,
         siteWeb: "https://www.laposte.fr/",
         horaires: [],
@@ -179,23 +198,21 @@ export async function collectLaPoste(deptCode, communesBase) {
         statutVerification: "confirme",
         rattachement: isLocal ? "confirme" : "epci",
         motifRattachement: isLocal
-          ? `Point postal implanté sur ${commune.nom} (Base SIRENE / Recherche Entreprises)`
+          ? `Point postal implanté sur ${commune.nom}`
           : `Point postal de proximité implanté à ${pt.communeSite.nom}`,
-        source: {
-          type: "recherche_entreprises",
-          url: "https://recherche-entreprises.api.gouv.fr/",
-        },
+        source: sourceObj,
         sources: [
           {
-            type: "recherche_entreprises",
-            url: "https://recherche-entreprises.api.gouv.fr/",
+            ...sourceObj,
             ...(pt.siret ? { siret: pt.siret } : {}),
             dateCollecte: COLLECT_DATE,
           },
         ],
         dateCollecte: COLLECT_DATE,
         preuves: [
-          "Source : Base SIRENE officielle (API Recherche Entreprises)",
+          pt.fromServicePublic
+            ? "Source : Annuaire officiel du Service Public"
+            : "Source : Base SIRENE officielle (API Recherche Entreprises)",
           `Commune d'implantation : ${pt.communeSite.nom} (${pt.communeSite.code})`,
         ],
       };
