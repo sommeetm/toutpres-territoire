@@ -12,52 +12,47 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Inspect Datanova La Poste & API Recherche Entreprises (Dept 80)
+      - name: Inspect Datanova La Poste & API Entreprises 53.10Z (Dept 80)
         run: |
           python3 - << 'EOF'
-          import json, urllib.parse, urllib.request
+          import json, ssl, urllib.parse, urllib.request
 
-          def fetch_json(url):
+          ctx = ssl._create_unverified_context()
+
+          def fetch_json(url, use_unverified_ssl=False):
               req = urllib.request.Request(
                   url,
                   headers={"User-Agent": "ToutPresInspect/1.0 (+https://github.com/sommeetm)"}
               )
-              with urllib.request.urlopen(req, timeout=30) as resp:
+              with urllib.request.urlopen(req, timeout=30, context=(ctx if use_unverified_ssl else None)) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
-          # 1. Portail Open Data officiel La Poste (Datanova)
+          # 1. Datanova La Poste avec SSL tolérant
           try:
               dn_url = "https://datanova.laposte.fr/data-fair/api/v1/datasets?q=points%20de%20contact&size=5"
-              dn = fetch_json(dn_url)
+              dn = fetch_json(dn_url, use_unverified_ssl=True)
               for d in dn.get("results") or []:
-                  print("Datanova dataset :", d.get("id"), "|", d.get("title"), "| count:", d.get("count"))
+                  ds_id = d.get("id")
+                  print("Datanova dataset :", ds_id, "|", d.get("title"), "| count:", d.get("count"))
+                  if ds_id:
+                      lines_url = f"https://datanova.laposte.fr/data-fair/api/v1/datasets/{urllib.parse.quote(ds_id)}/lines?q=80&size=10"
+                      lines = fetch_json(lines_url, use_unverified_ssl=True)
+                      print("  Exemples lignes (q=80) :", lines.get("total"))
+                      for row in (lines.get("results") or [])[:5]:
+                          print("   ", {k: v for k, v in list(row.items())[:10]})
           except Exception as e:
               print("Datanova error :", e)
 
-          # 2. API Recherche Entreprises (SIREN La Poste 356000000 dans le 80)
+          # 2. API Recherche Entreprises : NAF 53.10Z (La Poste) + agences postales dans le 80
           try:
-              re_url = "https://recherche-entreprises.api.gouv.fr/search?q=356000000&departement=80&per_page=25&page=1"
+              re_url = "https://recherche-entreprises.api.gouv.fr/search?q=poste&activite_principale=53.10Z&departement=80&per_page=25&page=1"
               re_data = fetch_json(re_url)
-              results = re_data.get("results") or []
-              for ent in results:
-                  if ent.get("siren") == "356000000":
-                      etabs = ent.get("matching_etablissements") or []
-                      print(f"API Entreprises SIREN 356000000 (80) : total_etablissements={ent.get('nombre_etablissements')}, matching={len(etabs)}")
-                      for e in etabs[:10]:
-                          print(" ", e.get("commune"), "|", e.get("siret"), "|", e.get("adresse"))
+              print(f"API Entreprises NAF 53.10Z (80) : total_results={re_data.get('total_results')}")
+              for ent in (re_data.get("results") or [])[:5]:
+                  etabs = ent.get("matching_etablissements") or []
+                  print(" ", ent.get("siren"), "|", ent.get("nom_complet"), "| matching_etabs:", len(etabs))
+                  for e in etabs[:5]:
+                      print("    ->", e.get("commune"), "|", e.get("adresse"))
           except Exception as e:
               print("API Entreprises error :", e)
-
-          # 3. Recherche "agence postale communale" dans le 80 via API Recherche Entreprises
-          try:
-              apc_url = "https://recherche-entreprises.api.gouv.fr/search?q=agence%20postale%20communale&departement=80&per_page=25&page=1"
-              apc_data = fetch_json(apc_url)
-              print(f"API Entreprises 'agence postale communale' (80) : total_results={apc_data.get('total_results')}")
-              for ent in (apc_data.get("results") or [])[:10]:
-                  etabs = ent.get("matching_etablissements") or []
-                  adr = etabs[0].get("adresse") if etabs else ""
-                  insee = etabs[0].get("commune") if etabs else ""
-                  print(" ", insee, "|", ent.get("nom_complet"), "|", adr)
-          except Exception as e:
-              print("API Entreprises APC error :", e)
           EOF
