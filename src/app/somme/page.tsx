@@ -107,13 +107,12 @@ const QUICK_CATEGORIES = [
   { id: "ALL", label: "Tous les services" },
   { id: "Mairie & démarches", label: "Mairie & quartiers" },
   { id: "Déchèterie", label: "Déchèterie" },
-  { id: "France Services", label: "France Services" },
+  { id: "Service public & France Services", label: "Service public & France Services" },
   { id: "Police & Gendarmerie", label: "Police & Gendarmerie" },
   { id: "La Poste", label: "La Poste" },
   { id: "Santé & urgences", label: "Santé" },
   { id: "Tourisme & accueil", label: "Tourisme" },
   { id: "Bibliothèque & culture", label: "Bibliothèque & culture" },
-  { id: "Service public", label: "Service public" },
 ];
 
 const SYNONYM_GROUPS: string[][] = [
@@ -123,7 +122,7 @@ const SYNONYM_GROUPS: string[][] = [
   ["bibliotheque", "mediatheque", "culture", "livres"],
   ["poste", "courrier", "postal", "colis", "agence postale", "relais poste"],
   ["tourisme", "syndicat d'initiative", "accueil"],
-  ["france services", "msap", "aide aux demarches"],
+  ["service public", "france services", "msap", "aide aux demarches", "administration", "prefecture", "impots", "caf", "cpam", "france travail"],
   ["sante", "urgences", "hopital", "clinique", "maison de sante", "medecin", "pharmacie"],
 ];
 
@@ -188,6 +187,9 @@ function normalizeCategoryKey(cat: string): string {
   if (norm.includes("mairie")) {
     return "mairie";
   }
+  if (norm.includes("service public") || norm.includes("france services")) {
+    return "service-public-france-services";
+  }
   return norm.replace(/s\b/g, "");
 }
 
@@ -204,7 +206,7 @@ function getServiceCanonicalKey(srv: ServiceItem, fallbackIndex = 0): string {
   if (srv.idService && srv.idService.trim()) {
     return srv.idService.trim();
   }
-  const catKey = normalizeCategoryKey(srv.categorie) || "service-public";
+  const catKey = normalizeCategoryKey(srv.categorie) || "service-public-france-services";
   const nomKey = normalizeSearch(srv.nom) || "service";
   const addrKey = normalizeSearch(srv.adresse);
   const inseeKey = (srv.implantationCommuneInsee || "").trim() || "sans-insee";
