@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Pré-extraction rapide des bureaux de poste, agences postales communales et relais poste (Dept 80)."""
+"""Pré-extraction des bureaux de poste, agences postales communales et relais poste (Dept 80)."""
 
 import json
 import os
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/0.6 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/0.7 (+https://github.com/sommeetm)"
 RECHERCHE_ENTREPRISES_URL = "https://recherche-entreprises.api.gouv.fr/search"
 SERVICE_PUBLIC_URL = (
     "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
@@ -38,10 +40,24 @@ def log(msg: str) -> None:
     print(msg, flush=True)
 
 
-def fetch_json(url: str, timeout: int = 25):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+def fetch_json(url: str, timeout: int = 25, max_retries: int = 4):
+    last_exc = None
+    for attempt in range(max_retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code == 429 or exc.code >= 500:
+                wait = 2 * (2 ** attempt)
+                time.sleep(wait)
+                continue
+            raise
+        except Exception as exc:
+            last_exc = exc
+            time.sleep(1.5 * (attempt + 1))
+    raise last_exc
 
 
 def normalize_str(val: str) -> str:
@@ -91,6 +107,7 @@ def collect_via_recherche_entreprises() -> dict[str, dict]:
     queries = [
         ("53.10Z", None),
         ("53.20Z", None),
+        ("84.11Z", "agence postale"),
         (None, "agence postale"),
         (None, "relais poste"),
         (None, "la poste"),
@@ -189,6 +206,9 @@ def collect_via_recherche_entreprises() -> dict[str, dict]:
             if page >= total_pages or page >= 20:
                 break
             page += 1
+            time.sleep(0.35)
+
+        time.sleep(0.4)
 
     return by_key
 
@@ -302,6 +322,7 @@ def collect_apc_via_service_public() -> dict[str, dict]:
         if len(results) < limit:
             break
         offset += limit
+        time.sleep(0.35)
 
     return by_key
 
