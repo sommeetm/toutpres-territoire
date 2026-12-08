@@ -20,7 +20,12 @@ import {
   X,
 } from "lucide-react";
 
-type RattachementStatut = "confirme" | "a_verifier" | "non_confirme" | "inconnu";
+type RattachementStatut =
+  | "confirme"
+  | "epci"
+  | "a_verifier"
+  | "non_confirme"
+  | "inconnu";
 
 type SourceInfo = string | { type?: string; url?: string };
 
@@ -38,6 +43,8 @@ interface ServiceItem {
   horaires?: string[];
   collectiviteCompetente?: string;
   gestionnaire?: string;
+  latitude?: number | null;
+  longitude?: number | null;
   rattachement?: RattachementStatut;
   motifRattachement?: string;
   source?: SourceInfo;
@@ -123,10 +130,10 @@ const SYNONYM_GROUPS: string[][] = [
 ];
 
 function distanceKm(
-  lat1?: number,
-  lon1?: number,
-  lat2?: number,
-  lon2?: number
+  lat1?: number | null,
+  lon1?: number | null,
+  lat2?: number | null,
+  lon2?: number | null
 ): number {
   if (
     typeof lat1 !== "number" ||
@@ -143,6 +150,14 @@ function distanceKm(
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceLabel(km?: number): string | null {
+  if (typeof km !== "number" || !Number.isFinite(km) || km < 0.2) return null;
+  if (km < 1) {
+    return `${Math.round(km * 1000)} m`;
+  }
+  return `${km.toFixed(1).replace(".", ",")} km`;
 }
 
 function normalizeSearch(str: string): string {
@@ -341,6 +356,7 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
   const statut = srv.rattachement || "inconnu";
   const communeImplantation =
     srv.implantationCommuneNom || srv.communeOrigineNom || "";
+  const distLabel = formatDistanceLabel(srv.distanceDepuisSelectionKm);
 
   const sourceText =
     typeof srv.source === "string"
@@ -359,11 +375,15 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
           {srv.categorie}
+          {distLabel ? ` • à ${distLabel}` : ""}
         </span>
 
-        {statut === "confirme" ? (
+        {statut === "confirme" || statut === "epci" ? (
           <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200">
-            <ShieldCheck className="w-3 h-3" /> Rattachement confirmé
+            <ShieldCheck className="w-3 h-3" />{" "}
+            {statut === "epci"
+              ? "Rattachement intercommunal"
+              : "Rattachement confirmé"}
           </span>
         ) : statut === "non_confirme" ? (
           <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200">
@@ -460,6 +480,7 @@ export default function TerritoireSommePage() {
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
+  const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
   const [geoInfo, setGeoInfo] = useState<string | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
@@ -482,6 +503,14 @@ export default function TerritoireSommePage() {
     if (!data || !selectedId) return null;
     return data.communes.find((c) => c.id === selectedId) ?? null;
   }, [data, selectedId]);
+
+  const communeByInsee = useMemo(() => {
+    const map = new Map<string, CommuneTerritoire>();
+    for (const c of data?.communes || []) {
+      map.set(c.insee, c);
+    }
+    return map;
+  }, [data]);
 
   const activeEpci = useMemo(() => {
     if (!data || !commune?.epciCode) return null;
@@ -517,6 +546,9 @@ export default function TerritoireSommePage() {
       return [] as DisplayServiceItem[];
     }
 
+    const refLat = userCoords?.lat ?? commune.lat;
+    const refLon = userCoords?.lon ?? commune.lon;
+
     const rawInterco = activeEpci?.servicesIntercommunaux || [];
     const intercoKeys = new Set<string>();
     for (let i = 0; i < rawInterco.length; i++) {
@@ -527,26 +559,57 @@ export default function TerritoireSommePage() {
     for (let i = 0; i < (commune.services || []).length; i++) {
       const srv = commune.services[i];
       if (!matchesServiceFilters(srv)) continue;
+
+      const implInsee = srv.implantationCommuneInsee || commune.insee;
+      const implCommune = communeByInsee.get(implInsee);
+      const targetLat =
+        typeof srv.latitude === "number"
+          ? srv.latitude
+          : (implCommune?.lat ?? commune.lat);
+      const targetLon =
+        typeof srv.longitude === "number"
+          ? srv.longitude
+          : (implCommune?.lon ?? commune.lon);
+
+      const isOnCommune = implInsee === commune.insee;
+      const distKm =
+        !userCoords && isOnCommune
+          ? 0
+          : distanceKm(refLat, refLon, targetLat, targetLon);
+
       directItems.push({
         ...srv,
-        implantationCommuneInsee: srv.implantationCommuneInsee || commune.insee,
-        implantationCommuneNom: srv.implantationCommuneNom || commune.nom,
+        implantationCommuneInsee: implInsee,
+        implantationCommuneNom: srv.implantationCommuneNom || implCommune?.nom || commune.nom,
         communeOrigineNom: commune.nom,
         communeOrigineCp: commune.codePostal,
         communeOrigineInsee: commune.insee,
         niveauAffichage: 1,
         isIntercommunalManaged: intercoKeys.has(getServiceCanonicalKey(srv, i)),
-        distanceDepuisSelectionKm: 0,
+        distanceDepuisSelectionKm: distKm,
       });
     }
 
-    return dedupeDisplayServices(directItems);
-  }, [data, commune, activeEpci, selectedCategory, serviceQuery]);
+    const deduped = dedupeDisplayServices(directItems);
+
+    // Tri systématique du plus près au plus loin
+    deduped.sort((a, b) => {
+      const dA = a.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
+      const dB = b.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
+      if (Math.abs(dA - dB) > 0.05) {
+        return dA - dB;
+      }
+      return a.nom.localeCompare(b.nom, "fr");
+    });
+
+    return deduped;
+  }, [data, commune, communeByInsee, activeEpci, userCoords, selectedCategory, serviceQuery]);
 
   function handleSelectCommune(id: string) {
     setSelectedId(id);
     setCommuneQuery("");
     setServiceQuery("");
+    setUserCoords(null);
     setGeoInfo(null);
   }
 
@@ -555,6 +618,7 @@ export default function TerritoireSommePage() {
     setCommuneQuery("");
     setServiceQuery("");
     setSelectedCategory("ALL");
+    setUserCoords(null);
     setGeoInfo(null);
     setGeoError(null);
   }
@@ -573,6 +637,7 @@ export default function TerritoireSommePage() {
     }
 
     if (nearest) {
+      setUserCoords({ lat, lon });
       setSelectedId(nearest.id);
       setCommuneQuery("");
       setServiceQuery("");
@@ -667,7 +732,7 @@ export default function TerritoireSommePage() {
               Services rattachés à votre commune
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Sélectionnez une commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme pour consulter directement les services disponibles sur la commune.
+              Sélectionnez une commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme pour consulter directement les services disponibles, triés du plus proche au plus éloigné.
             </p>
           </div>
         </div>
@@ -860,7 +925,7 @@ export default function TerritoireSommePage() {
                   Sélectionnez une commune pour afficher les services disponibles
                 </p>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                  Vous verrez directement les services rattachés à la commune choisie.
+                  Vous verrez directement les services rattachés à la commune choisie, classés du plus proche au plus éloigné.
                 </p>
               </section>
             )}
