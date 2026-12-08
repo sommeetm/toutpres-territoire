@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T14:53:11.844Z",
+  "updatedAt": "2026-12-08T14:55:16.318Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -30,6 +30,11 @@
       "name": "laposte",
       "statut": "ok",
       "count": 179
+    },
+    {
+      "name": "france-services",
+      "statut": "ok",
+      "count": 39
     }
   ],
   "communes": [
@@ -1259,6 +1264,53 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80001-france-services-abbeville-80001",
+          "idService": "france-services-80001-france-services-abbeville-80001",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "Rue des Aubépines 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Abbeville",
+          "telephone": "09 70 20 07 80",
+          "email": "franceservices@ca-baiedesomme.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 13h30 - 17h00"
+          ],
+          "latitude": 50.107005,
+          "longitude": 1.855481,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-14840D-80001",
           "idService": "poste:14840D",
           "categorie": "La Poste",
@@ -2410,6 +2462,55 @@
             "Code INSEE : 80003"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80003-france-services-acheux-en-amienois-80003",
+          "idService": "france-services-80003-france-services-acheux-en-amienois-80003",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Acheux-en-Amiénois",
+          "commune": "Acheux-en-Amiénois",
+          "codeInsee": "80003",
+          "codePostal": "80560",
+          "adresse": "36 Rue de Léalvillers 80560 Acheux-en-Amiénois",
+          "implantationCommuneInsee": "80003",
+          "implantationCommuneNom": "Acheux-en-Amiénois",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Acheux-en-Amiénois",
+          "telephone": "03 22 76 06 58",
+          "email": "acheux-en-amienois@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Mardi au Jeudi : 09h00 - 12h00 / 13h00 - 17h00",
+            "Vendredi : 09h00 - 12h00 / 13h00 - 18h00",
+            "Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 50.071214,
+          "longitude": 2.527373,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80003",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-19249D-80003",
@@ -4565,6 +4666,54 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80009-france-services-ailly-le-haut-clocher-antenne-de-rue-80009",
+          "idService": "france-services-80009-france-services-ailly-le-haut-clocher-antenne-de-rue-80009",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services_itinerant",
+          "nom": "France services - Ailly-le-Haut-Clocher - Antenne de Rue",
+          "commune": "Ailly-le-Haut-Clocher",
+          "codeInsee": "80009",
+          "codePostal": "80690",
+          "adresse": "1 Rue d’Ergnies 80690 Ailly-le-Haut-Clocher",
+          "implantationCommuneInsee": "80009",
+          "implantationCommuneNom": "Ailly-le-Haut-Clocher",
+          "communeStrict": false,
+          "gestionnaire": "Commune de Ailly-le-Haut-Clocher",
+          "telephone": "03 22 27 27 10",
+          "email": "franceservices@ponthieu-marquenterre.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 14h00 - 17h30"
+          ],
+          "latitude": 50.078346,
+          "longitude": 1.998283,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "itinerant_rattache",
+          "motifRattachement": "Service France Services itinérant / rattaché (implantation : Ailly-le-Haut-Clocher)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80009",
+            "Commune d'implantation : Ailly-le-Haut-Clocher (80009)",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15217A-80009",
           "idService": "poste:15217A",
           "categorie": "La Poste",
@@ -5342,6 +5491,54 @@
             "FINESS : 800003774"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80010-france-services-ailly-sur-noye-80010",
+          "idService": "france-services-80010-france-services-ailly-sur-noye-80010",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Ailly-sur-Noye",
+          "commune": "Ailly-sur-Noye",
+          "codeInsee": "80010",
+          "codePostal": "80250",
+          "adresse": "103 Rue Sadi Carnot 80250 Ailly-sur-Noye",
+          "implantationCommuneInsee": "80010",
+          "implantationCommuneNom": "Ailly-sur-Noye",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Ailly-sur-Noye",
+          "telephone": "09 75 91 21 65",
+          "email": "pole-social.ailly@avrelucenoye.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Jeudi : 09h00 - 12h00 / 14h00 - 16h30",
+            "Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ],
+          "latitude": 49.751092,
+          "longitude": 2.359423,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80010",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15218A-80010",
@@ -17743,6 +17940,242 @@
             "FINESS : 800013971"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80021-france-services-amiens-est-80021",
+          "idService": "france-services-80021-france-services-amiens-est-80021",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Amiens - Est",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "162 Chaussée Jules Ferry 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 50 47 34",
+          "email": "franceservicesamiensest@amiens-metropole.com",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h00",
+            "Mardi au Vendredi : 09h00 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.881909,
+          "longitude": 2.328348,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80021-france-services-amiens-etouvie-80021",
+          "idService": "france-services-80021-france-services-amiens-etouvie-80021",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Amiens - Etouvie",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "3 Place du Pays d'Auge 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 97 15 82",
+          "email": "franceservicesamiensetouvie@amiens-metropole.com",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h00",
+            "Mardi au Vendredi : 09h00 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.913792,
+          "longitude": 2.253445,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80021-france-services-amiens-nord-80021",
+          "idService": "france-services-80021-france-services-amiens-nord-80021",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Amiens - Nord",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80080",
+          "adresse": "39 Avenue de la Paix 80080 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 66 10 28",
+          "email": "franceservicesamiensnord@amiens-metropole.com",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h00",
+            "Mardi au Vendredi : 09h00 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.911813,
+          "longitude": 2.306841,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80021-france-services-amiens-rollins-80021",
+          "idService": "france-services-80021-france-services-amiens-rollins-80021",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Amiens - Rollins",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "Rue du 08-mai-45 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 50 32 70",
+          "email": "franceservicesamienspierrerollin@amiens-metropole.com",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h00",
+            "Mardi au Vendredi : 09h00 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.874495,
+          "longitude": 2.310003,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80021-point-justice-en-france-service-d-amiens-etouvie-80021",
+          "idService": "france-services-80021-point-justice-en-france-service-d-amiens-etouvie-80021",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point justice en France service d'Amiens (Etouvie)",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Amiens",
+          "telephone": "03 22 97 15 82",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-24459D-80021",
@@ -33294,6 +33727,56 @@
             "Code INSEE : 80062"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80062-france-services-beaucamps-le-vieux-80062",
+          "idService": "france-services-80062-france-services-beaucamps-le-vieux-80062",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Beaucamps-le-Vieux",
+          "commune": "Beaucamps-le-Vieux",
+          "codeInsee": "80062",
+          "codePostal": "80430",
+          "adresse": "10 Rue Pierre Gaudefroy 80430 Beaucamps-le-Vieux",
+          "implantationCommuneInsee": "80062",
+          "implantationCommuneNom": "Beaucamps-le-Vieux",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Beaucamps-le-Vieux",
+          "telephone": "03 22 90 50 21",
+          "email": "centre-social@cc2so.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 09h00 - 12h30",
+            "Mardi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Mercredi : 09h00 - 12h30",
+            "Jeudi au Vendredi : 09h00 - 12h00 / 14h00 - 17h00"
+          ],
+          "latitude": 49.842577,
+          "longitude": 1.78251,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80062",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15233A-80062",
@@ -54640,6 +55123,100 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80131-france-services-boves-80131",
+          "idService": "france-services-80131-france-services-boves-80131",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Boves",
+          "commune": "Boves",
+          "codeInsee": "80131",
+          "codePostal": "80440",
+          "adresse": "6 Rue de l'Île Mystérieuse 80440 Boves",
+          "implantationCommuneInsee": "80131",
+          "implantationCommuneNom": "Boves",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Boves",
+          "telephone": "03 22 82 62 78",
+          "email": "franceservices-boves@picardie.msa.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Mardi : 09h00 - 12h30 / 13h30 - 17h00",
+            "Mercredi : 09h00 - 12h30",
+            "Jeudi : 09h00 - 12h30 / 13h30 - 17h00",
+            "Vendredi : 09h00 - 12h30"
+          ],
+          "latitude": 49.866057,
+          "longitude": 2.364971,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80131",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80131-point-justice-en-france-service-de-boves-80131",
+          "idService": "france-services-80131-point-justice-en-france-service-de-boves-80131",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point-justice en France service de Boves",
+          "commune": "Boves",
+          "codeInsee": "80131",
+          "codePostal": "80440",
+          "adresse": "Boves",
+          "implantationCommuneInsee": "80131",
+          "implantationCommuneNom": "Boves",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Boves",
+          "telephone": "03 22 82 62 78",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.849782,
+          "longitude": 2.376974,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80131"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15245A-80131",
           "idService": "poste:15245A",
           "categorie": "La Poste",
@@ -56842,6 +57419,55 @@
             "FINESS : 800006900"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80136-france-services-bray-sur-somme-80136",
+          "idService": "france-services-80136-france-services-bray-sur-somme-80136",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Bray-sur-Somme",
+          "commune": "Bray-sur-Somme",
+          "codeInsee": "80136",
+          "codePostal": "80340",
+          "adresse": "Allée des Petits Pas 80340 Bray-sur-Somme",
+          "implantationCommuneInsee": "80136",
+          "implantationCommuneNom": "Bray-sur-Somme",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Bray-sur-Somme",
+          "telephone": "03 75 63 00 39",
+          "email": "bray-sur-somme@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr/",
+          "horaires": [
+            "Mardi au Jeudi : 09h00 - 12h00 / 13h00 - 17h00",
+            "Vendredi : 09h00 - 12h00 / 13h00 - 18h00",
+            "Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 49.940732,
+          "longitude": 2.720857,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80136",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-16634D-80136",
@@ -82601,6 +83227,53 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80212-france-services-corbie-80212",
+          "idService": "france-services-80212-france-services-corbie-80212",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Corbie",
+          "commune": "Corbie",
+          "codeInsee": "80212",
+          "codePostal": "80800",
+          "adresse": "84 Rue des Herboristes 80800 Corbie",
+          "implantationCommuneInsee": "80212",
+          "implantationCommuneNom": "Corbie",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Corbie",
+          "telephone": "03 22 96 29 00",
+          "email": "val-de-somme@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 17h00"
+          ],
+          "latitude": 49.912659,
+          "longitude": 2.514185,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80212",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15259A-80212",
           "idService": "poste:15259A",
           "categorie": "La Poste",
@@ -96935,6 +97608,101 @@
             "Code INSEE : 80253"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80253-france-services-doullens-80253",
+          "idService": "france-services-80253-france-services-doullens-80253",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Doullens",
+          "commune": "Doullens",
+          "codeInsee": "80253",
+          "codePostal": "80600",
+          "adresse": "2 Rue des Soeurs Grises 80600 Doullens",
+          "implantationCommuneInsee": "80253",
+          "implantationCommuneNom": "Doullens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Doullens",
+          "telephone": "03 22 93 09 52",
+          "email": "mfs@cctnp.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 08h30 - 12h00 / 13h30 - 17h00",
+            "Mardi : 08h30 - 12h00",
+            "Mercredi : 13h30 - 17h00",
+            "Jeudi : 08h30 - 12h00 / 13h30 - 17h00",
+            "Vendredi : 13h30 - 17h00"
+          ],
+          "latitude": 50.156104,
+          "longitude": 2.338563,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80253",
+            "Horaires : 5 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80253-point-justice-en-france-service-de-doullens-80253",
+          "idService": "france-services-80253-point-justice-en-france-service-de-doullens-80253",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point-justice en France service de Doullens",
+          "commune": "Doullens",
+          "codeInsee": "80253",
+          "codePostal": "80600",
+          "adresse": "Doullens",
+          "implantationCommuneInsee": "80253",
+          "implantationCommuneNom": "Doullens",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Doullens",
+          "telephone": "03 22 93 09 52",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 50.16229,
+          "longitude": 2.351045,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80253"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15267A-80253",
@@ -116936,6 +117704,100 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80318-france-services-flixecourt-80318",
+          "idService": "france-services-80318-france-services-flixecourt-80318",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Flixecourt",
+          "commune": "Flixecourt",
+          "codeInsee": "80318",
+          "codePostal": "80420",
+          "adresse": "Rue de la Catiche 80420 Flixecourt",
+          "implantationCommuneInsee": "80318",
+          "implantationCommuneNom": "Flixecourt",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Flixecourt",
+          "telephone": "06 82 97 50 29",
+          "email": "franceservices@flixecourt.fr",
+          "siteWeb": "https://www.france-services.gouv.fr/",
+          "horaires": [
+            "Mardi : 09h00 - 12h00 / 13h30 - 17h00",
+            "Mercredi : 09h00 - 12h30 / 13h30 - 16h30",
+            "Jeudi : 13h30 - 17h30",
+            "Vendredi : 09h00 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 50.015507,
+          "longitude": 2.082438,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80318",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80318-point-justice-en-france-service-de-flixecourt-80318",
+          "idService": "france-services-80318-point-justice-en-france-service-de-flixecourt-80318",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point justice en France service de Flixecourt",
+          "commune": "Flixecourt",
+          "codeInsee": "80318",
+          "codePostal": "80420",
+          "adresse": "Flixecourt",
+          "implantationCommuneInsee": "80318",
+          "implantationCommuneNom": "Flixecourt",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Flixecourt",
+          "telephone": "06 82 97 50 29",
+          "email": "franceservices@flixecourt.fr",
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 50.015907,
+          "longitude": 2.071713,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80318"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15280A-80318",
           "idService": "poste:15280A",
           "categorie": "La Poste",
@@ -131748,6 +132610,58 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80368-france-services-friville-escarbotin-80368",
+          "idService": "france-services-80368-france-services-friville-escarbotin-80368",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services_itinerant",
+          "nom": "France services - Friville-Escarbotin",
+          "commune": "Friville-Escarbotin",
+          "codeInsee": "80368",
+          "codePostal": "80130",
+          "adresse": "170bis Rue du Général Leclerc 80130 Friville-Escarbotin",
+          "implantationCommuneInsee": "80368",
+          "implantationCommuneNom": "Friville-Escarbotin",
+          "communeStrict": false,
+          "gestionnaire": "Commune de Friville-Escarbotin",
+          "telephone": "06 59 83 95 77",
+          "email": "franceservices@cc-vimeu.fr",
+          "siteWeb": "https://www.france-services.gouv.fr/",
+          "horaires": [
+            "Lundi : 08h45 - 12h15",
+            "Mardi : 08h45 - 12h15 / 14h00 - 16h45",
+            "Mercredi : 08h45 - 12h15 / 14h00 - 18h00",
+            "Jeudi : 08h45 - 12h15",
+            "Vendredi : 14h00 - 17h30"
+          ],
+          "latitude": 50.083472,
+          "longitude": 1.544709,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "itinerant_rattache",
+          "motifRattachement": "Service France Services itinérant / rattaché (implantation : Friville-Escarbotin)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80368",
+            "Commune d'implantation : Friville-Escarbotin (80368)",
+            "Horaires : 5 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15285A-80368",
           "idService": "poste:15285A",
           "categorie": "La Poste",
@@ -133498,6 +134412,55 @@
             "Code INSEE : 80373"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80373-france-services-gamaches-80373",
+          "idService": "france-services-80373-france-services-gamaches-80373",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Gamaches",
+          "commune": "Gamaches",
+          "codeInsee": "80373",
+          "codePostal": "80220",
+          "adresse": "Rue Charles de Gaulle 80220 Gamaches",
+          "implantationCommuneInsee": "80373",
+          "implantationCommuneNom": "Gamaches",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Gamaches",
+          "telephone": "03 22 61 56 75",
+          "email": "gamaches@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Mardi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Mercredi : 09h00 - 12h00",
+            "Jeudi au Vendredi : 09h00 - 12h00 / 14h00 - 17h00"
+          ],
+          "latitude": 49.986707,
+          "longitude": 1.556259,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80373",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15286A-80373",
@@ -144784,6 +145747,98 @@
             "Code INSEE : 80410"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80410-france-services-ham-80410",
+          "idService": "france-services-80410-france-services-ham-80410",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Ham",
+          "commune": "Ham",
+          "codeInsee": "80410",
+          "codePostal": "80400",
+          "adresse": "12 Rue Louis Braille 80400 Ham",
+          "implantationCommuneInsee": "80410",
+          "implantationCommuneNom": "Ham",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Ham",
+          "telephone": "03 22 37 00 22",
+          "email": "accueil@centresocialestsomme.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15 / 13h30 - 17h30",
+            "Samedi : 09h00 - 12h15 / 13h30 - 17h00"
+          ],
+          "latitude": 49.742688,
+          "longitude": 3.076041,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80410",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80410-point-justice-en-france-service-de-ham-80410",
+          "idService": "france-services-80410-point-justice-en-france-service-de-ham-80410",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point justice en France service de Ham",
+          "commune": "Ham",
+          "codeInsee": "80410",
+          "codePostal": "80400",
+          "adresse": "Ham",
+          "implantationCommuneInsee": "80410",
+          "implantationCommuneNom": "Ham",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Ham",
+          "telephone": "03 22 37 00 22",
+          "email": null,
+          "siteWeb": "https://cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.746377,
+          "longitude": 3.08118,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80410"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15292A-80410",
@@ -187921,6 +188976,54 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80533-france-services-mers-les-bains-80533",
+          "idService": "france-services-80533-france-services-mers-les-bains-80533",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Mers-les-Bains",
+          "commune": "Mers-les-Bains",
+          "codeInsee": "80533",
+          "codePostal": "80350",
+          "adresse": "Avenue du 18 Juin 1940 80350 Mers-les-Bains",
+          "implantationCommuneInsee": "80533",
+          "implantationCommuneNom": "Mers-les-Bains",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Mers-les-Bains",
+          "telephone": "02 32 06 03 56",
+          "email": "mers-les-bains@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h30",
+            "Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 50.065954,
+          "longitude": 1.384882,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80533",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15317A-80533",
           "idService": "poste:15317A",
           "categorie": "La Poste",
@@ -194146,6 +195249,57 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80554-france-services-molliens-dreuil-80554",
+          "idService": "france-services-80554-france-services-molliens-dreuil-80554",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Molliens-Dreuil",
+          "commune": "Molliens-Dreuil",
+          "codeInsee": "80554",
+          "codePostal": "80540",
+          "adresse": "25 rue du Général Leclerc Mairie 80540 Molliens-Dreuil",
+          "implantationCommuneInsee": "80554",
+          "implantationCommuneNom": "Molliens-Dreuil",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Molliens-Dreuil",
+          "telephone": "03 22 90 70 75",
+          "email": "mairie@molliensdreuil.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 09h00 - 12h00 / 13h30 - 17h30",
+            "Mardi : 12h00 - 17h30",
+            "Mercredi : 09h00 - 12h00",
+            "Jeudi : 13h30 - 19h00",
+            "Vendredi au Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 49.8797,
+          "longitude": 2.0141,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80554",
+            "Horaires : 5 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-19108D-80554",
           "idService": "poste:19108D",
           "categorie": "La Poste",
@@ -196480,6 +197634,147 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80561-france-services-montdidier-80561",
+          "idService": "france-services-80561-france-services-montdidier-80561",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Montdidier",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "41 Rue Jean Jaures 80500 Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Montdidier",
+          "telephone": "03 64 27 81 02",
+          "email": "montdidier@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Mercredi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Jeudi au Vendredi : 09h00 - 12h00"
+          ],
+          "latitude": 49.642003,
+          "longitude": 2.56443,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80561-point-justice-en-france-services-de-montdidier-80561",
+          "idService": "france-services-80561-point-justice-en-france-services-de-montdidier-80561",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point-justice en France services de Montdidier",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Montdidier",
+          "telephone": "03 64 27 81 02",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.646548,
+          "longitude": 2.570061,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80561-france-services-montdidier-itinerant-80561",
+          "idService": "france-services-80561-france-services-montdidier-itinerant-80561",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services_itinerant",
+          "nom": "France services - Montdidier (itinérant)",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "1136 rue Pasteur Prolongée Bus France Services de Grand Roye 80500 Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": false,
+          "gestionnaire": "Commune de Montdidier",
+          "telephone": "06 70 19 02 81",
+          "email": "franceservices.lelien@grandroye.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Jeudi : 09h30 - 12h15 / 13h45 - 16h30",
+            "Vendredi : 09h30 - 12h15"
+          ],
+          "latitude": 49.6475,
+          "longitude": 2.5662,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "itinerant_rattache",
+          "motifRattachement": "Service France Services itinérant / rattaché (implantation : Montdidier)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561",
+            "Commune d'implantation : Montdidier (80561)",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15323A-80561",
           "idService": "poste:15323A",
           "categorie": "La Poste",
@@ -198572,6 +199867,98 @@
             "Code INSEE : 80570"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80570-france-services-moreuil-80570",
+          "idService": "france-services-80570-france-services-moreuil-80570",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Moreuil",
+          "commune": "Moreuil",
+          "codeInsee": "80570",
+          "codePostal": "80110",
+          "adresse": "13 Rue Maurice Garin 80110 Moreuil",
+          "implantationCommuneInsee": "80570",
+          "implantationCommuneNom": "Moreuil",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Moreuil",
+          "telephone": "03 60 12 28 10",
+          "email": "espacefranceservice@avrelucenoye.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Jeudi : 09h00 - 12h00 / 14h00 - 16h30",
+            "Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ],
+          "latitude": 49.771479,
+          "longitude": 2.488779,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80570",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80570-point-justice-en-france-service-de-moreuil-80570",
+          "idService": "france-services-80570-point-justice-en-france-service-de-moreuil-80570",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point justice en France service de Moreuil",
+          "commune": "Moreuil",
+          "codeInsee": "80570",
+          "codePostal": "80110",
+          "adresse": "Moreuil",
+          "implantationCommuneInsee": "80570",
+          "implantationCommuneNom": "Moreuil",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Moreuil",
+          "telephone": "03 60 12 28 10",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.778513,
+          "longitude": 2.474414,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80570"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15324A-80570",
@@ -211095,6 +212482,55 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80606-france-services-oisemont-80606",
+          "idService": "france-services-80606-france-services-oisemont-80606",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Oisemont",
+          "commune": "Oisemont",
+          "codeInsee": "80606",
+          "codePostal": "80140",
+          "adresse": "6 Rue du Général de Gaulle 80140 Oisemont",
+          "implantationCommuneInsee": "80606",
+          "implantationCommuneNom": "Oisemont",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Oisemont",
+          "telephone": "03 22 31 31 48",
+          "email": "oisemont@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h00",
+            "Mardi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Mercredi au Vendredi : 09h00 - 12h00 / 13h30 - 17h00"
+          ],
+          "latitude": 49.955403,
+          "longitude": 1.764734,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80606",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15332A-80606",
           "idService": "poste:15332A",
           "categorie": "La Poste",
@@ -215043,6 +216479,56 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80620-france-services-peronne-80620",
+          "idService": "france-services-80620-france-services-peronne-80620",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "2 Avenue Charles de Gaulle 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Péronne",
+          "telephone": "03 22 82 62 17",
+          "email": "franceservices-peronne@picardie.msa.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Mardi : 09h00 - 12h30 / 13h30 - 16h30",
+            "Mercredi : 09h00 - 12h30",
+            "Jeudi : 09h00 - 12h30 / 13h30 - 16h30",
+            "Vendredi : 09h00 - 12h30"
+          ],
+          "latitude": 49.935629,
+          "longitude": 2.938863,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15333A-80620",
           "idService": "poste:15333A",
           "categorie": "La Poste",
@@ -217649,6 +219135,153 @@
             "Code INSEE : 80630"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80630-france-services-poix-de-picardie-80630",
+          "idService": "france-services-80630-france-services-poix-de-picardie-80630",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Poix-de-Picardie",
+          "commune": "Poix-de-Picardie",
+          "codeInsee": "80630",
+          "codePostal": "80290",
+          "adresse": "16bis Route d'Aumale 80290 Poix-de-Picardie",
+          "implantationCommuneInsee": "80630",
+          "implantationCommuneNom": "Poix-de-Picardie",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Poix-de-Picardie",
+          "telephone": "03 22 90 19 65",
+          "email": "franceservices2@cc2so.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 12h00 / 13h30 - 17h00",
+            "Mercredi : 13h30 - 17h00",
+            "Jeudi au Vendredi : 08h30 - 12h00"
+          ],
+          "latitude": 49.779565,
+          "longitude": 1.976714,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80630",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80630-point-justice-en-france-services-de-poix-de-picardie-80630",
+          "idService": "france-services-80630-point-justice-en-france-services-de-poix-de-picardie-80630",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point -justice en france services de Poix de Picardie",
+          "commune": "Poix-de-Picardie",
+          "codeInsee": "80630",
+          "codePostal": "80290",
+          "adresse": "Poix-de-Picardie",
+          "implantationCommuneInsee": "80630",
+          "implantationCommuneNom": "Poix-de-Picardie",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Poix-de-Picardie",
+          "telephone": "03 22 90 19 65",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [
+            "Lundi au Dimanche : 00h00 - 00h00"
+          ],
+          "latitude": 49.761537,
+          "longitude": 1.973396,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80630",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80630-france-services-poix-de-picardie-itinerant-80630",
+          "idService": "france-services-80630-france-services-poix-de-picardie-itinerant-80630",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services_itinerant",
+          "nom": "France services - Poix-de-Picardie (itinérant)",
+          "commune": "Poix-de-Picardie",
+          "codeInsee": "80630",
+          "codePostal": "80290",
+          "adresse": "16bis Route d'Aumale 80290 Poix-de-Picardie",
+          "implantationCommuneInsee": "80630",
+          "implantationCommuneNom": "Poix-de-Picardie",
+          "communeStrict": false,
+          "gestionnaire": "Commune de Poix-de-Picardie",
+          "telephone": "06 16 66 50 43",
+          "email": "laboussole@cc2so.fr",
+          "siteWeb": "https://www.caf.fr/allocataires/caf-de-la-somme/nous-contacter/points-d-accueil-de-votre-caf/bus-itinerant-sur-la-communaute-de-communes-somme-sud-ouest-la-boussole",
+          "horaires": [
+            "Lundi au Mardi : 09h30 - 12h00 / 13h30 - 16h00",
+            "Mercredi : 09h30 - 12h15",
+            "Jeudi : 09h30 - 12h00 / 13h30 - 16h30",
+            "Vendredi : 09h30 - 12h15 / 13h30 - 16h30"
+          ],
+          "latitude": 49.779565,
+          "longitude": 1.976714,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "itinerant_rattache",
+          "motifRattachement": "Service France Services itinérant / rattaché (implantation : Poix-de-Picardie)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80630",
+            "Commune d'implantation : Poix-de-Picardie (80630)",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15336A-80630",
@@ -233217,6 +234850,56 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80677-france-services-roisel-80677",
+          "idService": "france-services-80677-france-services-roisel-80677",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Roisel",
+          "commune": "Roisel",
+          "codeInsee": "80677",
+          "codePostal": "80240",
+          "adresse": "27 Rue Pasteur 80240 Roisel",
+          "implantationCommuneInsee": "80677",
+          "implantationCommuneNom": "Roisel",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Roisel",
+          "telephone": "03 22 83 59 03",
+          "email": "roisel@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Mardi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Mercredi : 09h00 - 12h00",
+            "Jeudi au Vendredi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 49.946143,
+          "longitude": 3.100964,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80677",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15350A-80677",
           "idService": "poste:15350A",
           "categorie": "La Poste",
@@ -236146,6 +237829,54 @@
           "collecteur": "sante"
         },
         {
+          "id": "france-services-80685-france-services-roye-80685",
+          "idService": "france-services-80685-france-services-roye-80685",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Roye",
+          "commune": "Roye",
+          "codeInsee": "80685",
+          "codePostal": "80700",
+          "adresse": "Place de la République 80700 Roye",
+          "implantationCommuneInsee": "80685",
+          "implantationCommuneNom": "Roye",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Roye",
+          "telephone": "03 22 37 15 94",
+          "email": "roye@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Mardi au Vendredi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 49.698791,
+          "longitude": 2.792961,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80685",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
           "id": "poste-15354A-80685",
           "idService": "poste:15354A",
           "categorie": "La Poste",
@@ -237460,6 +239191,53 @@
             "Code INSEE : 80688"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80688-france-services-ponthieu-marquenterre-80688",
+          "idService": "france-services-80688-france-services-ponthieu-marquenterre-80688",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Ponthieu-Marquenterre",
+          "commune": "Rue",
+          "codeInsee": "80688",
+          "codePostal": "80120",
+          "adresse": "33 bis route du Crotoy Communauté de communes Ponthieu-Marquenterre 80120 Rue",
+          "implantationCommuneInsee": "80688",
+          "implantationCommuneNom": "Rue",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Rue",
+          "telephone": "03 22 27 27 10",
+          "email": "franceservices@ponthieu-marquenterre.fr",
+          "siteWeb": "https://www.france-services.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 14h00 - 17h30"
+          ],
+          "latitude": 50.2796,
+          "longitude": 1.6697,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80688",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15356A-80688",
@@ -248173,6 +249951,98 @@
             "Code INSEE : 80721"
           ],
           "collecteur": "sante"
+        },
+        {
+          "id": "france-services-80721-france-services-saint-valery-sur-somme-80721",
+          "idService": "france-services-80721-france-services-saint-valery-sur-somme-80721",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "France services - Saint-Valery-sur-Somme",
+          "commune": "Saint-Valery-sur-Somme",
+          "codeInsee": "80721",
+          "codePostal": "80230",
+          "adresse": "19 Place Saint-Martin 80230 Saint-Valery-sur-Somme",
+          "implantationCommuneInsee": "80721",
+          "implantationCommuneNom": "Saint-Valery-sur-Somme",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Saint-Valery-sur-Somme",
+          "telephone": "03 75 62 01 65",
+          "email": "saint-valery-sur-somme@france-services.gouv.fr",
+          "siteWeb": "https://www.france-services.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Samedi : 09h00 - 12h00"
+          ],
+          "latitude": 50.188576,
+          "longitude": 1.629634,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80721",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "france-services"
+        },
+        {
+          "id": "france-services-80721-point-justice-en-france-service-saint-valery-sur-somme-80721",
+          "idService": "france-services-80721-point-justice-en-france-service-saint-valery-sur-somme-80721",
+          "categorie": "France Services",
+          "categorieAffichage": "France Services",
+          "type": "france_services",
+          "nom": "Point justice en France service Saint Valery sur Somme",
+          "commune": "Saint-Valery-sur-Somme",
+          "codeInsee": "80721",
+          "codePostal": "80230",
+          "adresse": "Saint-Valery-sur-Somme",
+          "implantationCommuneInsee": "80721",
+          "implantationCommuneNom": "Saint-Valery-sur-Somme",
+          "communeStrict": true,
+          "gestionnaire": "Commune de Saint-Valery-sur-Somme",
+          "telephone": "03 75 62 01 65",
+          "email": "saint-valery-sur-somme@france-services.gouv.fr",
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 50.17511,
+          "longitude": 1.631979,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Espace France Services implanté dans la commune (Annuaire Service-Public)",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80721"
+          ],
+          "collecteur": "france-services"
         },
         {
           "id": "poste-15367A-80721",
