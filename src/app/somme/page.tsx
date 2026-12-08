@@ -15,8 +15,6 @@ import {
   Navigation,
   Phone,
   Search,
-  ShieldCheck,
-  AlertTriangle,
   X,
 } from "lucide-react";
 
@@ -321,7 +319,7 @@ function HorairesAccordion({ horaires }: { horaires?: string[] }) {
   if (!horaires || horaires.length === 0) return null;
 
   return (
-    <div className="pt-1.5">
+    <div className="pt-1">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -350,10 +348,82 @@ function HorairesAccordion({ horaires }: { horaires?: string[] }) {
   );
 }
 
+function DetailsAccordion({
+  communeImplantation,
+  implantationCommuneInsee,
+  gestionnaire,
+  sourceText,
+  sourceUrl,
+}: {
+  communeImplantation?: string;
+  implantationCommuneInsee?: string;
+  gestionnaire?: string;
+  sourceText?: string;
+  sourceUrl?: string | null;
+}) {
+  const [open, setOpen] = useState(false);
+
+  if (!communeImplantation && !gestionnaire && !sourceText) return null;
+
+  return (
+    <div className="pt-1">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-slate-100 transition cursor-pointer"
+      >
+        <span>{open ? "Masquer les détails" : "Détails"}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="mt-2 rounded-xl bg-[#07111F]/75 border border-white/10 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
+          {communeImplantation && (
+            <p>
+              <span className="text-slate-400">Implantation :</span>{" "}
+              <strong className="text-slate-100">
+                {communeImplantation}
+                {implantationCommuneInsee ? ` (${implantationCommuneInsee})` : ""}
+              </strong>
+            </p>
+          )}
+          {gestionnaire && (
+            <p>
+              <span className="text-slate-400">Gestionnaire :</span>{" "}
+              <strong className="text-slate-100">{gestionnaire}</strong>
+            </p>
+          )}
+          {sourceText && (
+            <p className="text-[10px] text-slate-400">
+              Source :{" "}
+              {sourceUrl ? (
+                <a
+                  href={sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-white"
+                >
+                  {sourceText}
+                </a>
+              ) : (
+                sourceText
+              )}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
   const cleanUrl = normalizeExternalUrl(srv.siteWeb);
   const directionsUrl = buildDirectionsUrl(srv.nom, srv.adresse);
-  const statut = srv.rattachement || "inconnu";
   const communeImplantation =
     srv.implantationCommuneNom || srv.communeOrigineNom || "";
   const distLabel = formatDistanceLabel(srv.distanceDepuisSelectionKm);
@@ -377,66 +447,20 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
           {srv.categorie}
           {distLabel ? ` • à ${distLabel}` : ""}
         </span>
-
-        {statut === "confirme" || statut === "epci" ? (
-          <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-200">
-            <ShieldCheck className="w-3 h-3" />{" "}
-            {statut === "epci"
-              ? "Rattachement intercommunal"
-              : "Rattachement confirmé"}
-          </span>
-        ) : statut === "non_confirme" ? (
-          <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200">
-            <AlertTriangle className="w-3 h-3" /> Desserte non confirmée
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-500/20 border border-slate-300/30 text-slate-200">
-            <AlertTriangle className="w-3 h-3" /> Rattachement inconnu
-          </span>
-        )}
       </div>
 
       <p className="text-sm font-black text-white leading-snug">{srv.nom}</p>
       {srv.adresse && <p className="text-xs text-slate-200/90">{srv.adresse}</p>}
 
-      {(communeImplantation || srv.gestionnaire || sourceText) && (
-        <div className="rounded-xl bg-[#07111F]/65 border border-white/10 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
-          {communeImplantation && (
-            <p>
-              <span className="text-slate-400">Implantation :</span>{" "}
-              <strong className="text-slate-100">
-                {communeImplantation}
-                {srv.implantationCommuneInsee ? ` (${srv.implantationCommuneInsee})` : ""}
-              </strong>
-            </p>
-          )}
-          {srv.gestionnaire && (
-            <p>
-              <span className="text-slate-400">Gestionnaire :</span>{" "}
-              <strong className="text-slate-100">{srv.gestionnaire}</strong>
-            </p>
-          )}
-          {sourceText && (
-            <p className="text-[10px] text-slate-400">
-              Source :{" "}
-              {sourceUrl ? (
-                <a
-                  href={sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-white"
-                >
-                  {sourceText}
-                </a>
-              ) : (
-                sourceText
-              )}
-            </p>
-          )}
-        </div>
-      )}
-
       <HorairesAccordion horaires={srv.horaires} />
+
+      <DetailsAccordion
+        communeImplantation={communeImplantation}
+        implantationCommuneInsee={srv.implantationCommuneInsee}
+        gestionnaire={srv.gestionnaire}
+        sourceText={sourceText}
+        sourceUrl={sourceUrl}
+      />
 
       <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
         {srv.telephone && (
@@ -592,7 +616,6 @@ export default function TerritoireSommePage() {
 
     const deduped = dedupeDisplayServices(directItems);
 
-    // Tri systématique du plus près au plus loin
     deduped.sort((a, b) => {
       const dA = a.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
       const dB = b.distanceDepuisSelectionKm ?? Number.POSITIVE_INFINITY;
