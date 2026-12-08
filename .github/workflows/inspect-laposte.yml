@@ -1,0 +1,49 @@
+name: Inspect La Poste Sources (Somme)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inspect La Poste & Service-Public (Dept 80)
+        run: |
+          python3 - << 'EOF'
+          import csv, io, json, urllib.parse, urllib.request
+
+          def fetch_bytes(url):
+              req = urllib.request.Request(
+                  url,
+                  headers={"User-Agent": "ToutPresInspect/1.0 (+https://github.com/sommeetm)"}
+              )
+              with urllib.request.urlopen(req, timeout=45) as resp:
+                  return resp.read()
+
+          # 1. Jeu officiel La Poste sur data.gouv.fr
+          dg_url = "https://www.data.gouv.fr/api/1/datasets/liste-des-points-de-contact-du-reseau-postal-francais/"
+          ds = json.loads(fetch_bytes(dg_url).decode("utf-8"))
+          csv_res = [r for r in (ds.get("resources") or []) if (r.get("format") or "").lower() == "csv"]
+          print("Ressources CSV La Poste :", [(r.get("title"), r.get("url")) for r in csv_res[:3]])
+
+          if csv_res:
+              raw_csv = fetch_bytes(csv_res[0]["url"]).decode("utf-8-sig", errors="replace")
+              sample = raw_csv[:2048]
+              delim = ";" if sample.count(";") >= sample.count(",") else ","
+              reader = csv.DictReader(io.StringIO(raw_csv), delimiter=delim)
+              print("Colonnes CSV :", reader.fieldnames[:15])
+              rows_80 = []
+              for row in reader:
+                  insee = (row.get("Code_INSEE") or row.get("code_insee") or row.get("Code_insee") or "").strip()
+                  cp = (row.get("Code_postal") or row.get("code_postal") or "").strip()
+                  if insee.startswith("80") or cp.startswith("80"):
+                      rows_80.append(row)
+              print(f"Total points La Poste (80) : {len(rows_80)}")
+              for r in rows_80[:12]:
+                  print(" ", dict(list(r.items())[:8]))
+          EOF
