@@ -1,4 +1,4 @@
-name: Inspect La Poste Sources (Somme)
+name: Inspect APC Somme
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Inspect Recherche Entreprises La Poste & APC (Dept 80)
+      - name: Search APC in Somme
         run: |
           python3 - << 'EOF'
           import json, urllib.parse, urllib.request
@@ -25,40 +25,12 @@ jobs:
               with urllib.request.urlopen(req, timeout=30) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
-          seen_sirets = {}
-
-          for q in ["poste", "agence postale", "bureau de poste", "relais poste"]:
-              page = 1
-              while True:
-                  url = (
-                      f"https://recherche-entreprises.api.gouv.fr/search"
-                      f"?q={urllib.parse.quote(q)}&departement=80&per_page=25&page={page}"
-                  )
-                  data = fetch_json(url)
-                  results = data.get("results") or []
-                  if not results:
-                      break
-                  for ent in results:
-                      nom = ent.get("nom_complet") or ""
-                      naf = ent.get("activite_principale") or ""
-                      for etab in (ent.get("matching_etablissements") or []):
-                          siret = etab.get("siret")
-                          if not siret:
-                              continue
-                          seen_sirets[siret] = {
-                              "siret": siret,
-                              "nom": nom,
-                              "naf": naf,
-                              "commune": etab.get("commune"),
-                              "code_postal": etab.get("code_postal"),
-                              "adresse": etab.get("adresse"),
-                              "etat": etab.get("etat_administratif"),
-                          }
-                  if page >= (data.get("total_pages") or 1) or page >= 10:
-                      break
-                  page += 1
-
-          print(f"Total établissements uniques trouvés (80) : {len(seen_sirets)}")
-          for item in list(seen_sirets.values())[:25]:
-              print(" ", item["commune"], "|", item["naf"], "|", item["etat"], "|", item["nom"], "|", item["adresse"])
+          for q in ["agence postale", "relais poste", "la poste"]:
+              url = f"https://recherche-entreprises.api.gouv.fr/search?q={urllib.parse.quote(q)}&departement=80&per_page=25&page=1"
+              data = fetch_json(url)
+              print(f"=== Query '{q}' (total={data.get('total_results')}) ===")
+              for ent in (data.get("results") or [])[:15]:
+                  print(" ", ent.get("siren"), "|", ent.get("activite_principale"), "|", ent.get("nom_complet"))
+                  for etab in (ent.get("matching_etablissements") or [])[:3]:
+                      print("    etab:", etab.get("commune"), etab.get("code_postal"), etab.get("nom_commercial"), "|", etab.get("adresse"))
           EOF
