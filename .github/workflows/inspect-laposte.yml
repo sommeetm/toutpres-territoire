@@ -12,47 +12,46 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Inspect Datanova La Poste & API Entreprises 53.10Z (Dept 80)
+      - name: Inspect data.gouv.fr Poste Dataset (Dept 80)
         run: |
           python3 - << 'EOF'
-          import json, ssl, urllib.parse, urllib.request
+          import csv, io, json, ssl, urllib.request
 
           ctx = ssl._create_unverified_context()
 
-          def fetch_json(url, use_unverified_ssl=False):
+          def fetch_bytes(url):
               req = urllib.request.Request(
                   url,
                   headers={"User-Agent": "ToutPresInspect/1.0 (+https://github.com/sommeetm)"}
               )
-              with urllib.request.urlopen(req, timeout=30, context=(ctx if use_unverified_ssl else None)) as resp:
-                  return json.loads(resp.read().decode("utf-8"))
+              with urllib.request.urlopen(req, timeout=45, context=ctx) as resp:
+                  return resp.read()
 
-          # 1. Datanova La Poste avec SSL tolérant
-          try:
-              dn_url = "https://datanova.laposte.fr/data-fair/api/v1/datasets?q=points%20de%20contact&size=5"
-              dn = fetch_json(dn_url, use_unverified_ssl=True)
-              for d in dn.get("results") or []:
-                  ds_id = d.get("id")
-                  print("Datanova dataset :", ds_id, "|", d.get("title"), "| count:", d.get("count"))
-                  if ds_id:
-                      lines_url = f"https://datanova.laposte.fr/data-fair/api/v1/datasets/{urllib.parse.quote(ds_id)}/lines?q=80&size=10"
-                      lines = fetch_json(lines_url, use_unverified_ssl=True)
-                      print("  Exemples lignes (q=80) :", lines.get("total"))
-                      for row in (lines.get("results") or [])[:5]:
-                          print("   ", {k: v for k, v in list(row.items())[:10]})
-          except Exception as e:
-              print("Datanova error :", e)
+          meta_url = "https://www.data.gouv.fr/api/1/datasets/liste-des-bureaux-de-poste-agences-postales-et-relais-poste/"
+          ds = json.loads(fetch_bytes(meta_url).decode("utf-8"))
+          resources = ds.get("resources") or []
+          print("Titre :", ds.get("title"))
+          for r in resources:
+              print("  Ressource :", r.get("id"), "|", r.get("format"), "|", r.get("title"), "|", r.get("url"))
 
-          # 2. API Recherche Entreprises : NAF 53.10Z (La Poste) + agences postales dans le 80
-          try:
-              re_url = "https://recherche-entreprises.api.gouv.fr/search?q=poste&activite_principale=53.10Z&departement=80&per_page=25&page=1"
-              re_data = fetch_json(re_url)
-              print(f"API Entreprises NAF 53.10Z (80) : total_results={re_data.get('total_results')}")
-              for ent in (re_data.get("results") or [])[:5]:
-                  etabs = ent.get("matching_etablissements") or []
-                  print(" ", ent.get("siren"), "|", ent.get("nom_complet"), "| matching_etabs:", len(etabs))
-                  for e in etabs[:5]:
-                      print("    ->", e.get("commune"), "|", e.get("adresse"))
-          except Exception as e:
-              print("API Entreprises error :", e)
+          target = next(
+              (r for r in resources if "csv" in (r.get("format") or "").lower() or "json" in (r.get("format") or "").lower()),
+              resources[0] if resources else None
+          )
+          if target and target.get("url"):
+              raw_text = fetch_bytes(target["url"]).decode("utf-8-sig", errors="replace")
+              sample = raw_text[:2048]
+              delim = ";" if sample.count(";") >= sample.count(",") else ","
+              reader = csv.DictReader(io.StringIO(raw_text), delimiter=delim)
+              print("Colonnes :", reader.fieldnames)
+              rows_80 = []
+              for row in reader:
+                  vals = " ".join(str(v or "") for v in row.values())
+                  insee = str(row.get("code_insee") or row.get("Code_INSEE") or row.get("code_commune_insee") or "").strip()
+                  cp = str(row.get("code_postal") or row.get("Code_postal") or "").strip()
+                  if insee.startswith("80") or cp.startswith("80") or " 80" in vals:
+                      rows_80.append(row)
+              print(f"Total points de contact La Poste (80) : {len(rows_80)}")
+              for r in rows_80[:15]:
+                  print(" ", {k: v for k, v in r.items() if v})
           EOF
