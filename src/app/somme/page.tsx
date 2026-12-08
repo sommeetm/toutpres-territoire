@@ -108,7 +108,7 @@ const QUICK_CATEGORIES = [
   { id: "Mairie & démarches", label: "Mairie & quartiers" },
   { id: "Déchèterie", label: "Déchèterie" },
   { id: "France Services", label: "France Services" },
-  { id: "Gendarmerie & police", label: "Gendarmerie & Police" },
+  { id: "Police & Gendarmerie", label: "Police & Gendarmerie" },
   { id: "La Poste", label: "La Poste" },
   { id: "Santé & urgences", label: "Santé" },
   { id: "Tourisme & accueil", label: "Tourisme" },
@@ -118,10 +118,10 @@ const QUICK_CATEGORIES = [
 
 const SYNONYM_GROUPS: string[][] = [
   ["decheterie", "dechetter", "dechets", "dechet", "environnement", "ordures", "recyclage"],
-  ["gendarmerie", "commissariat", "police", "securite", "brigade"],
+  ["gendarmerie", "commissariat", "police", "police municipale", "securite", "brigade"],
   ["mairie", "quartier", "annexe", "antenne", "demarches", "etat civil", "hotel de ville"],
   ["bibliotheque", "mediatheque", "culture", "livres"],
-  ["poste", "courrier", "postal", "colis", "agence postale"],
+  ["poste", "courrier", "postal", "colis", "agence postale", "relais poste"],
   ["tourisme", "syndicat d'initiative", "accueil"],
   ["france services", "msap", "aide aux demarches"],
   ["sante", "urgences", "hopital", "clinique", "maison de sante", "medecin", "pharmacie"],
