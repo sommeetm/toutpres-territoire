@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Pré-extraction des bureaux de poste, agences postales communales et relais poste (Dept 80)."""
+"""Pré-extraction des bureaux de poste, agences postales communales (APC) et relais poste (Dept 80)."""
 
 import json
 import os
+import re
 import time
 import unicodedata
 import urllib.error
@@ -12,7 +13,7 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/0.7 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/0.8 (+https://github.com/sommeetm)"
 RECHERCHE_ENTREPRISES_URL = "https://recherche-entreprises.api.gouv.fr/search"
 SERVICE_PUBLIC_URL = (
     "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
@@ -33,6 +34,9 @@ EXCLUDED_KEYWORDS = [
     "gaec ",
     "sci ",
     "galene",
+    "assurance",
+    "informatique",
+    "immobilier",
 ]
 
 
@@ -75,10 +79,16 @@ def classify_postal_point(nom: str, naf: str = "", extra_text: str = "") -> str 
         if "relais poste" not in combined and "agence postale" not in combined:
             return None
 
+    has_apc_token = bool(re.search(r"\ba\.?p\.?c\.?\b", combined))
+    # Pour un sigle court comme "APC", vérifier que l'activité est cohérente (commune/mairie ou poste)
+    if has_apc_token and norm_naf and not norm_naf.startswith(("84.11", "53.10", "53.20")):
+        if "agence postale" not in combined and "mairie" not in combined and "commune" not in combined:
+            has_apc_token = False
+
     has_apc = (
         "agence postale" in combined
         or "agence-postale" in combined
-        or " apc " in f" {combined} "
+        or has_apc_token
     )
     if has_apc:
         return "agence_postale_communale"
@@ -106,8 +116,8 @@ def collect_via_recherche_entreprises() -> dict[str, dict]:
     by_key: dict[str, dict] = {}
     queries = [
         ("53.10Z", None),
-        ("53.20Z", None),
-        ("84.11Z", "agence postale"),
+        ("84.11Z", "APC"),
+        (None, "APC"),
         (None, "agence postale"),
         (None, "relais poste"),
         (None, "la poste"),
@@ -206,9 +216,9 @@ def collect_via_recherche_entreprises() -> dict[str, dict]:
             if page >= total_pages or page >= 20:
                 break
             page += 1
-            time.sleep(0.35)
+            time.sleep(0.55)
 
-        time.sleep(0.4)
+        time.sleep(0.6)
 
     return by_key
 
@@ -216,7 +226,8 @@ def collect_via_recherche_entreprises() -> dict[str, dict]:
 def collect_apc_via_service_public() -> dict[str, dict]:
     by_key: dict[str, dict] = {}
     where = urllib.parse.quote(
-        'startswith(code_insee_commune, "80") and (search(*, "postale") or search(*, "agence"))'
+        'startswith(code_insee_commune, "80") and '
+        '(search(*, "postale") or search(*, "agence") or search(*, "APC"))'
     )
     offset = 0
     limit = 100
