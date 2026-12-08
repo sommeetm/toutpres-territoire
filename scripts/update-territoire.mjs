@@ -12,6 +12,7 @@ import { collectDecheteries } from "./collectors/decheteries.mjs";
 import { collectGendarmerie } from "./collectors/gendarmerie.mjs";
 import { collectLaPoste } from "./collectors/laposte.mjs";
 import { collectFranceServices } from "./collectors/france-services.mjs";
+import { collectServicePublic } from "./collectors/service-public.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
@@ -41,6 +42,12 @@ const COLLECTORS = [
   {
     name: "france-services",
     run: collectFranceServices,
+    critical: false,
+    timeoutMs: 300_000,
+  },
+  {
+    name: "service-public",
+    run: collectServicePublic,
     critical: false,
     timeoutMs: 300_000,
   },
