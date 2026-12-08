@@ -12,48 +12,47 @@ import { fetchWithRetry } from "../lib/io.mjs";
 import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
-const MAX_PROXIMITE_KM = 35;
+const CATEGORY_LABEL = "Service public & France Services";
+const MAX_FRANCE_SERVICES_KM = 35;
+const MAX_SERVICE_PUBLIC_KM = 20;
+const MAX_PROXIMITY_RESULTS = 5;
 
-// Exclure ce qui est déjà couvert par les collecteurs dédiés
-const EXCLUDED_EXISTING_CATEGORIES_RE =
-  /\b(mairie|hotel\s+de\s+ville|france\s+services?|gendarmerie|brigade\s+de\s+proximite|commissariat|police\s+nationale|police\s+municipale|la\s+poste|bureau\s+de\s+poste|agence\s+postale|relais\s+poste|centre\s+hospitalier|hopital|ehpad|decheterie)\b/;
+const FRANCE_SERVICES_RE = /\bfrance\s+services?\b/i;
+const ITINERANT_RE =
+  /\b(itinerant|itineraire|bus|mobile|permanence|antenne)\b/;
+
+// Exclure strictement tout ce qui relève de Police & Gendarmerie (ainsi que Mairies, La Poste, Santé, Déchèteries)
+const EXCLUDED_OTHER_COLLECTORS_RE =
+  /\b(gendarmerie|brigade\s+de\s+proximite|brigade\s+territoriale|brigade\s+motorisee|peloton\s+de\s+surveillance|commissariat|hotel\s+de\s+police|police\s+nationale|police\s+municipale|la\s+poste|bureau\s+de\s+poste|agence\s+postale|relais\s+poste|centre\s+hospitalier|hopital|ehpad|decheterie)\b/;
+
+const MAIRIE_ONLY_RE = /\b(mairie|hotel\s+de\s+ville)\b/;
 
 const SERVICE_TYPES = [
   {
     type: "prefecture",
-    label: "Préfecture / Sous-préfecture",
-    re: /\b(prefecture|sous\s+prefecture)\b/,
-    proximityEligible: true,
+    re: /\b(prefecture|sous\s+prefecture|point\s+d\s*accueil\s+numerique)\b/,
   },
   {
     type: "finances_publiques",
-    label: "Finances publiques / Impôts",
-    re: /\b(finances\s+publiques|service\s+des\s+impots|tresorerie|centre\s+des\s+impots|\bsip\b|\bsie\b)\b/,
-    proximityEligible: true,
+    re: /\b(finances\s+publiques|service\s+des\s+impots|service\s+de\s+gestion\s+comptable|tresorerie|centre\s+des\s+impots|\bsip\b|\bsie\b|\bsgc\b)\b/,
   },
   {
     type: "protection_sociale",
-    label: "CAF / Assurance Maladie / Protection sociale",
     re: /\b(caisse\s+d\s*allocations\s+familiales|\bcaf\b|assurance\s+maladie|\bcpam\b|\bcarsat\b|\bmsa\b|mutualite\s+sociale\s+agricole|\burssaf\b)\b/,
-    proximityEligible: true,
   },
   {
     type: "emploi",
-    label: "France Travail / Mission locale",
     re: /\b(france\s+travail|pole\s+emploi|mission\s+locale|cap\s+emploi)\b/,
-    proximityEligible: true,
   },
   {
     type: "justice",
-    label: "Tribunal / Point-justice",
     re: /\b(tribunal|cour\s+d\s*appel|prud\s*hommes|maison\s+de\s+justice|point\s+justice|conseil\s+departemental\s+de\s+l\s*acces\s+au\s+droit)\b/,
-    proximityEligible: true,
+  },
+  {
+    type: "administration_publique",
+    re: /\b(direction\s+departementale|ddets|ddpp|ddtm|dsden|inspection\s+academique|onacvg|maison\s+departementale\s+des\s+personnes\s+handicapees|\bmdph\b|chambre\s+de\s+commerce|chambre\s+de\s+metiers|chambre\s+d\s*agriculture)\b/,
   },
 ];
-
-const PROXIMITY_ELIGIBLE_TYPES = new Set(
-  SERVICE_TYPES.filter((s) => s.proximityEligible).map((s) => s.type)
-);
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   if (
@@ -73,27 +72,49 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function classifyServicePublic(record) {
+function roundDistanceKm(dist) {
+  return Number.isFinite(dist) ? Math.round(dist * 10) / 10 : null;
+}
+
+function detectItinerant(record) {
+  const combinedNorm = normalizeKeyPart(
+    [
+      record?.nom || "",
+      record?.mission || "",
+      record?.information_complementaire || "",
+      record?.type_organisme || "",
+    ].join(" ")
+  );
+  return ITINERANT_RE.test(combinedNorm);
+}
+
+function classifyRecord(record) {
   const nom = cleanText(record?.nom || "");
   const nomNorm = normalizeKeyPart(nom);
   if (!nomNorm) return null;
 
-  if (EXCLUDED_EXISTING_CATEGORIES_RE.test(nomNorm)) {
+  // 1. Exclure Police & Gendarmerie ainsi que les autres catégories dédiées
+  if (EXCLUDED_OTHER_COLLECTORS_RE.test(nomNorm)) {
     return null;
   }
 
+  // 2. Espaces France Services (fixes ou itinérants)
+  if (FRANCE_SERVICES_RE.test(nomNorm)) {
+    return detectItinerant(record)
+      ? "france_services_itinerant"
+      : "france_services";
+  }
+
+  // 3. Écarter les mairies classiques (déjà dans le collecteur mairies)
+  if (MAIRIE_ONLY_RE.test(nomNorm)) {
+    return null;
+  }
+
+  // 4. Autres services publics & administrations
   for (const entry of SERVICE_TYPES) {
     if (entry.re.test(nomNorm)) {
       return entry.type;
     }
-  }
-
-  if (
-    /\b(direction\s+departementale|ddets|ddpp|ddtm|dsden|inspection\s+academique|onacvg|maison\s+departementale\s+des\s+personnes\s+handicapees|\bmdph\b|chambre\s+de\s+commerce|chambre\s+de\s+metiers|chambre\s+d\s*agriculture)\b/.test(
-      nomNorm
-    )
-  ) {
-    return "administration_publique";
   }
 
   return null;
@@ -125,7 +146,7 @@ function extractPrimaryPhone(rawPhone) {
   }
 }
 
-function parsePrimaryInsee(rawInsee, deptCode) {
+function parseCommuneCodes(rawInsee, deptCode) {
   const candidates = [];
   if (Array.isArray(rawInsee)) {
     for (const v of rawInsee) candidates.push(cleanText(v));
@@ -135,14 +156,16 @@ function parsePrimaryInsee(rawInsee, deptCode) {
       if (c) candidates.push(c);
     }
   }
-  return (
-    candidates.find(
-      (code) => /^\d{5}$/.test(code) && code.startsWith(deptCode)
-    ) || null
+  return Array.from(
+    new Set(
+      candidates.filter(
+        (code) => /^\d{5}$/.test(code) && code.startsWith(deptCode)
+      )
+    )
   );
 }
 
-async function fetchServicePublicRecords(deptCode) {
+async function fetchAllRecords(deptCode) {
   const records = [];
   const limit = 100;
   let offset = 0;
@@ -159,8 +182,8 @@ async function fetchServicePublicRecords(deptCode) {
     const res = await fetchWithRetry(url, {
       retries: 2,
       timeoutMs: 12000,
-      label: `Service-Public Administrations (${deptCode}, offset=${offset})`,
-      cacheNamespace: "service-public-admin-v1",
+      label: `Service-Public & France Services (${deptCode}, offset=${offset})`,
+      cacheNamespace: "service-public-unified-v1",
       cacheMaxAgeMs: 24 * 3600 * 1000,
     });
 
@@ -170,7 +193,7 @@ async function fetchServicePublicRecords(deptCode) {
     if (pageRecords.length === 0) break;
 
     for (const r of pageRecords) {
-      const subType = classifyServicePublic(r);
+      const subType = classifyRecord(r);
       if (subType) {
         records.push({ record: r, subType });
       }
@@ -187,23 +210,20 @@ export async function collectServicePublic(deptCode, communesBase) {
   const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
   const byInsee = new Map();
   const seenKeys = new Set();
-  const centersByType = new Map();
 
-  const rawEntries = await fetchServicePublicRecords(cleanDept);
+  const fixedFranceServices = [];
+  const fixedOtherServices = [];
+
+  const rawEntries = await fetchAllRecords(cleanDept);
 
   for (const { record: r, subType } of rawEntries) {
     const nom = cleanText(r.nom || "");
     if (!nom) continue;
 
-    const insee = parsePrimaryInsee(r.code_insee_commune, cleanDept);
-    if (!insee) continue;
-
-    const commune = communesByCode.get(insee);
-    if (!commune) continue;
-
-    const dedupeKey = `${insee}|${normalizeKeyPart(nom)}`;
-    if (seenKeys.has(dedupeKey)) continue;
-    seenKeys.add(dedupeKey);
+    const codesInsee = parseCommuneCodes(r.code_insee_commune, cleanDept);
+    const primaryCommune =
+      codesInsee.map((code) => communesByCode.get(code)).find(Boolean) || null;
+    if (!primaryCommune) continue;
 
     const telephone = extractPrimaryPhone(r.telephone);
     const email =
@@ -215,162 +235,319 @@ export async function collectServicePublic(deptCode, communesBase) {
 
     let adresse =
       adresseServicePublic ||
-      `${commune.codePostal || ""} ${commune.nom}`.trim() ||
+      `${primaryCommune.codePostal || ""} ${primaryCommune.nom}`.trim() ||
       null;
-    let codePostal = commune.codePostal || null;
-    let latitude = typeof commune.lat === "number" ? commune.lat : null;
-    let longitude = typeof commune.lon === "number" ? commune.lon : null;
+    let codePostal = primaryCommune.codePostal || null;
+    let latitude =
+      typeof primaryCommune.lat === "number" ? primaryCommune.lat : null;
+    let longitude =
+      typeof primaryCommune.lon === "number" ? primaryCommune.lon : null;
 
     if (adresse) {
       try {
         const banCheck = await geocodeAndVerifyCommune({
           adresse,
-          codeInsee: commune.code,
+          codeInsee: primaryCommune.code,
           codePostalFallback: codePostal,
         });
         adresse = banCheck.adresseNormalisee || adresse;
         codePostal = banCheck.codePostal || codePostal || null;
         if (typeof banCheck.latitude === "number") latitude = banCheck.latitude;
-        if (typeof banCheck.longitude === "number") longitude = banCheck.longitude;
+        if (typeof banCheck.longitude === "number") {
+          longitude = banCheck.longitude;
+        }
       } catch {
         // Conserver les données initiales sans inventer de valeur
       }
     }
 
-    const id = `service-public-${commune.code}-${slugify(nom)}`;
+    const isItinerant = subType === "france_services_itinerant";
+    const targetCommunes = isItinerant
+      ? codesInsee.map((code) => communesByCode.get(code)).filter(Boolean)
+      : [primaryCommune];
 
-    const item = {
-      id,
-      idService: id,
-      categorie: "Service public",
-      categorieAffichage: "Service public",
-      type: subType,
-      nom,
-      commune: commune.nom,
-      codeInsee: commune.code,
-      codePostal,
-      adresse,
-      implantationCommuneInsee: commune.code,
-      implantationCommuneNom: commune.nom,
-      communeStrict: true,
-      gestionnaire: cleanText(r.affectataire || "") || "Administration publique",
-      telephone,
-      email,
-      siteWeb,
-      horaires,
-      latitude,
-      longitude,
-      siret: null,
-      osmId: null,
-      statutVerification: "confirme",
-      rattachement: "confirme",
-      motifRattachement:
-        "Administration ou organisme public référencé dans l'Annuaire Service-Public",
-      source: {
-        type: "service_public",
-        url: "https://api-lannuaire.service-public.fr/",
-      },
-      sources: [
-        {
+    const gestionnaire =
+      cleanText(r.affectataire || "") ||
+      (subType.startsWith("france_services")
+        ? `Commune de ${primaryCommune.nom}`
+        : "Administration publique");
+
+    for (const targetCommune of targetCommunes) {
+      const dedupeKey = `${targetCommune.code}|${normalizeKeyPart(nom)}`;
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
+
+      const communeStrict =
+        !isItinerant && targetCommune.code === primaryCommune.code;
+
+      const itemLat =
+        targetCommune.code === primaryCommune.code
+          ? latitude
+          : typeof targetCommune.lat === "number"
+            ? targetCommune.lat
+            : null;
+      const itemLon =
+        targetCommune.code === primaryCommune.code
+          ? longitude
+          : typeof targetCommune.lon === "number"
+            ? targetCommune.lon
+            : null;
+
+      const distanceKm = communeStrict
+        ? 0
+        : roundDistanceKm(
+            haversineKm(
+              targetCommune.lat,
+              targetCommune.lon,
+              latitude,
+              longitude
+            )
+          );
+
+      const id = `sp-fs-${targetCommune.code}-${slugify(
+        `${nom}-${primaryCommune.code}`
+      )}`;
+
+      const item = {
+        id,
+        idService: id,
+        categorie: CATEGORY_LABEL,
+        categorieAffichage: CATEGORY_LABEL,
+        type: subType,
+        nom,
+        commune: targetCommune.nom,
+        codeInsee: targetCommune.code,
+        codePostal:
+          targetCommune.code === primaryCommune.code
+            ? codePostal
+            : targetCommune.codePostal || null,
+        adresse:
+          targetCommune.code === primaryCommune.code
+            ? adresse
+            : `${targetCommune.codePostal || ""} ${targetCommune.nom}`.trim() ||
+              adresse,
+        implantationCommuneInsee: primaryCommune.code,
+        implantationCommuneNom: primaryCommune.nom,
+        communeStrict,
+        distanceKm,
+        gestionnaire,
+        telephone,
+        email,
+        siteWeb,
+        horaires,
+        latitude: itemLat,
+        longitude: itemLon,
+        siret: null,
+        osmId: null,
+        statutVerification: "confirme",
+        rattachement: communeStrict ? "confirme" : "itinerant_rattache",
+        motifRattachement: communeStrict
+          ? subType === "france_services"
+            ? "Espace France Services implanté dans la commune (Annuaire Service-Public)"
+            : "Administration ou service public implanté dans la commune (Annuaire Service-Public)"
+          : `Service France Services itinérant / rattaché (implantation : ${primaryCommune.nom})`,
+        source: {
           type: "service_public",
           url: "https://api-lannuaire.service-public.fr/",
-          dateCollecte: COLLECT_DATE,
         },
-      ],
-      dateCollecte: COLLECT_DATE,
-      preuves: [
-        "Source : Annuaire Service-Public",
-        `Code INSEE : ${commune.code}`,
-        ...(horaires.length > 0
-          ? [`Horaires : ${horaires.length} plage(s)`]
-          : []),
-      ],
-    };
+        sources: [
+          {
+            type: "service_public",
+            url: "https://api-lannuaire.service-public.fr/",
+            dateCollecte: COLLECT_DATE,
+          },
+        ],
+        dateCollecte: COLLECT_DATE,
+        preuves: [
+          "Source : Annuaire Service-Public",
+          `Code INSEE : ${targetCommune.code}`,
+          ...(isItinerant
+            ? [
+                `Commune d'implantation : ${primaryCommune.nom} (${primaryCommune.code})`,
+              ]
+            : []),
+          ...(horaires.length > 0
+            ? [`Horaires : ${horaires.length} plage(s)`]
+            : []),
+        ],
+      };
 
-    const list = byInsee.get(commune.code) || [];
-    list.push(item);
-    byInsee.set(commune.code, list);
+      const list = byInsee.get(targetCommune.code) || [];
+      list.push(item);
+      byInsee.set(targetCommune.code, list);
 
-    if (PROXIMITY_ELIGIBLE_TYPES.has(subType)) {
-      const typedList = centersByType.get(subType) || [];
-      typedList.push(item);
-      centersByType.set(subType, typedList);
+      if (communeStrict) {
+        if (subType === "france_services") {
+          fixedFranceServices.push(item);
+        } else {
+          fixedOtherServices.push(item);
+        }
+      }
     }
   }
 
-  // Rattachement de proximité par sous-type (préfecture/sous-préfecture, impôts, CAF/CPAM, France Travail, justice)
+  // Rattachement de proximité unifié :
+  // 1) Si la commune n'a pas d'espace France Services direct, rattacher celui de la commune voisine la plus proche.
+  // 2) Compléter avec les services publics les plus proches dans un rayon de 20 km (max 5 fiches de proximité au total).
   let proximityAttachedCommunes = 0;
 
   for (const commune of communesBase) {
     const existingList = byInsee.get(commune.code) || [];
-    const existingTypes = new Set(existingList.map((item) => item.type));
-    let addedForCommune = false;
+    const existingImplantationKeys = new Set(
+      existingList.map(
+        (x) => `${x.implantationCommuneInsee}|${normalizeKeyPart(x.nom)}`
+      )
+    );
+    const hasDirectFranceServices = existingList.some(
+      (x) =>
+        x.type === "france_services" || x.type === "france_services_itinerant"
+    );
 
-    for (const [subType, centers] of centersByType.entries()) {
-      if (existingTypes.has(subType) || centers.length === 0) continue;
+    const proximityCandidates = [];
 
-      let bestDist = Infinity;
-      let nearestCenter = null;
+    // 1. Espace France Services fixe le plus proche
+    if (!hasDirectFranceServices && fixedFranceServices.length > 0) {
+      let bestFsDist = Infinity;
+      let nearestFs = null;
 
-      for (const center of centers) {
+      for (const fs of fixedFranceServices) {
         const dist = haversineKm(
           commune.lat,
           commune.lon,
-          center.latitude,
-          center.longitude
+          fs.latitude,
+          fs.longitude
         );
-        if (dist < bestDist) {
-          bestDist = dist;
-          nearestCenter = center;
+        if (dist < bestFsDist) {
+          bestFsDist = dist;
+          nearestFs = fs;
         }
       }
 
-      if (!nearestCenter || bestDist > MAX_PROXIMITE_KM) continue;
+      if (nearestFs && bestFsDist <= MAX_FRANCE_SERVICES_KM) {
+        const nearestInsee = nearestFs.implantationCommuneInsee;
+        const fsInNearestCommune = fixedFranceServices.filter(
+          (fs) => fs.implantationCommuneInsee === nearestInsee
+        );
 
-      const distanceKm = Math.round(bestDist * 10) / 10;
-      const proxId = `service-public-prox-${commune.code}-${slugify(
-        `${nearestCenter.nom}-${nearestCenter.implantationCommuneInsee}`
-      )}`;
+        for (const fs of fsInNearestCommune) {
+          const key = `${fs.implantationCommuneInsee}|${normalizeKeyPart(fs.nom)}`;
+          if (existingImplantationKeys.has(key)) continue;
+          existingImplantationKeys.add(key);
 
-      existingList.push({
-        ...nearestCenter,
-        id: proxId,
-        idService: proxId,
-        commune: commune.nom,
-        codeInsee: commune.code,
-        communeStrict: false,
-        distanceKm,
-        rattachement: "proximite",
-        motifRattachement: `Service public de proximité (${subType.replace(
-          /_/g,
-          " "
-        )}) situé à ${nearestCenter.implantationCommuneNom} (${distanceKm} km)`,
-        preuves: [
-          ...(nearestCenter.preuves || []),
-          `Rattachement de proximité : ${nearestCenter.implantationCommuneNom} (${distanceKm} km)`,
-        ],
-      });
-      addedForCommune = true;
+          const dist = haversineKm(
+            commune.lat,
+            commune.lon,
+            fs.latitude,
+            fs.longitude
+          );
+          const distanceKm = roundDistanceKm(dist);
+          const proxId = `sp-fs-prox-${commune.code}-${slugify(
+            `${fs.nom}-${fs.implantationCommuneInsee}`
+          )}`;
+
+          proximityCandidates.push({
+            ...fs,
+            id: proxId,
+            idService: proxId,
+            commune: commune.nom,
+            codeInsee: commune.code,
+            communeStrict: false,
+            distanceKm,
+            rattachement: "proximite",
+            motifRattachement: `Espace France Services le plus proche situé à ${fs.implantationCommuneNom}${
+              typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+            }`,
+            preuves: [
+              ...(fs.preuves || []),
+              `Rattachement de proximité : ${fs.implantationCommuneNom}${
+                typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+              }`,
+            ],
+          });
+        }
+      }
     }
 
-    if (addedForCommune) {
-      byInsee.set(commune.code, existingList);
+    // 2. Autres services publics dans un rayon de 20 km, triés par distance réelle
+    if (
+      existingList.length === 0 &&
+      proximityCandidates.length < MAX_PROXIMITY_RESULTS &&
+      fixedOtherServices.length > 0
+    ) {
+      const nearbyOthers = [];
+      for (const srv of fixedOtherServices) {
+        const key = `${srv.implantationCommuneInsee}|${normalizeKeyPart(srv.nom)}`;
+        if (existingImplantationKeys.has(key)) continue;
+
+        const dist = haversineKm(
+          commune.lat,
+          commune.lon,
+          srv.latitude,
+          srv.longitude
+        );
+        if (dist <= MAX_SERVICE_PUBLIC_KM) {
+          nearbyOthers.push({ srv, dist });
+        }
+      }
+
+      nearbyOthers.sort((a, b) => a.dist - b.dist);
+
+      for (const { srv, dist } of nearbyOthers) {
+        if (proximityCandidates.length >= MAX_PROXIMITY_RESULTS) break;
+        const key = `${srv.implantationCommuneInsee}|${normalizeKeyPart(srv.nom)}`;
+        if (existingImplantationKeys.has(key)) continue;
+        existingImplantationKeys.add(key);
+
+        const distanceKm = roundDistanceKm(dist);
+        const proxId = `sp-fs-prox-${commune.code}-${slugify(
+          `${srv.nom}-${srv.implantationCommuneInsee}`
+        )}`;
+
+        proximityCandidates.push({
+          ...srv,
+          id: proxId,
+          idService: proxId,
+          commune: commune.nom,
+          codeInsee: commune.code,
+          communeStrict: false,
+          distanceKm,
+          rattachement: "proximite",
+          motifRattachement: `Service public de proximité situé à ${srv.implantationCommuneNom}${
+            typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+          }`,
+          preuves: [
+            ...(srv.preuves || []),
+            `Rattachement de proximité : ${srv.implantationCommuneNom}${
+              typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+            }`,
+          ],
+        });
+      }
+    }
+
+    if (proximityCandidates.length > 0) {
+      byInsee.set(commune.code, [...existingList, ...proximityCandidates]);
       proximityAttachedCommunes += 1;
     }
   }
 
+  // Tri final strict du plus proche au plus loin de la commune sélectionnée
   let totalPublished = 0;
   for (const list of byInsee.values()) {
     list.sort((a, b) => {
+      const distA =
+        typeof a.distanceKm === "number"
+          ? a.distanceKm
+          : Number.POSITIVE_INFINITY;
+      const distB =
+        typeof b.distanceKm === "number"
+          ? b.distanceKm
+          : Number.POSITIVE_INFINITY;
+      if (distA !== distB) {
+        return distA - distB;
+      }
       if (a.communeStrict !== b.communeStrict) {
         return a.communeStrict ? -1 : 1;
-      }
-      if (
-        typeof a.distanceKm === "number" &&
-        typeof b.distanceKm === "number" &&
-        a.distanceKm !== b.distanceKm
-      ) {
-        return a.distanceKm - b.distanceKm;
       }
       return a.nom.localeCompare(b.nom, "fr");
     });
@@ -378,7 +555,7 @@ export async function collectServicePublic(deptCode, communesBase) {
   }
 
   console.log(
-    `[Service public] ${totalPublished} fiches publiées sur ${byInsee.size} communes (${proximityAttachedCommunes} communes enrichies par proximité — département ${cleanDept}).`
+    `[${CATEGORY_LABEL}] ${totalPublished} fiches publiées sur ${byInsee.size} communes (${fixedFranceServices.length} France Services fixes, ${fixedOtherServices.length} administrations fixes, ${proximityAttachedCommunes} communes complétées par proximité — département ${cleanDept}).`
   );
 
   return byInsee;
