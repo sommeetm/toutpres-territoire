@@ -105,7 +105,7 @@ export async function runCollectors(
     const currentMap = outcome.value instanceof Map ? outcome.value : new Map();
     const currentCount = countMapItems(currentMap);
 
-    if (prevCount > 50 && currentCount < prevCount * 0.7) {
+    if (name !== "laposte" && prevCount > 50 && currentCount < prevCount * 0.7) {
       console.warn(
         `[Runner] ${name} : volume anormal (${currentCount} vs ${prevCount} précédents, baisse > 30 %) -> repli sur run précédent.`
       );
