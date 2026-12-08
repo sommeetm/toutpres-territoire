@@ -38,6 +38,12 @@ const COLLECTORS = [
     critical: false,
     timeoutMs: 300_000,
   },
+  {
+    name: "france-services",
+    run: collectFranceServices,
+    critical: false,
+    timeoutMs: 300_000,
+  },
 ];
 
 function getOutputPath(deptCode) {
