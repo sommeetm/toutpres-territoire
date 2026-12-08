@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pré-extraction des points de contact La Poste via laposte-poincont2 (Dept 80)."""
+"""Pré-extraction des points de contact La Poste via laposte-poincont2 + horaires Service-Public (Dept 80)."""
 
 import json
 import os
@@ -13,8 +13,12 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/1.3 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/1.4 (+https://github.com/sommeetm)"
 DATASET_LINES_URL = "https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont2/lines"
+SERVICE_PUBLIC_URL = (
+    "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
+    "api-lannuaire-administration/records"
+)
 
 
 def log(msg: str) -> None:
@@ -106,9 +110,9 @@ def format_commune_display(commune_raw: str, commune_geoloc: str) -> str:
 def format_nom_affiche(nom_brut: str, point_type: str, insee: str, commune_clean: str) -> str:
     norm_nom = normalize_str(nom_brut)
     if point_type == "agence_postale_communale":
-        if insee == "80415" or re.search(r"\b(apc|ap)$", norm_nom):
-            if insee == "80415":
-                return "La Poste Agence Communale"
+        if insee == "80415":
+            return "La Poste Agence Communale"
+        if re.search(r"\b(apc|ap)$", norm_nom):
             return f"La Poste Agence Communale - {commune_clean}".strip(" -")
         if "agence postale" in norm_nom or "agence communale" in norm_nom:
             return nom_brut
@@ -141,7 +145,87 @@ def format_adresse(voie: str, cp: str, commune_clean: str) -> str:
     return f"{voie_clean}, {cp_commune}"
 
 
-def normalize_row(row: dict) -> dict | None:
+def parse_service_public_horaires(raw_plages) -> list:
+    if not raw_plages:
+        return []
+    if isinstance(raw_plages, str):
+        try:
+            raw_plages = json.loads(raw_plages)
+        except Exception:
+            txt = raw_plages.strip()
+            return [txt] if txt else []
+    if not isinstance(raw_plages, list):
+        return []
+
+    parsed = []
+    for plage in raw_plages:
+        if not isinstance(plage, dict):
+            continue
+        jour_debut = str(plage.get("nom_jour_debut") or plage.get("jour_debut") or "").strip()
+        jour_fin = str(plage.get("nom_jour_fin") or plage.get("jour_fin") or "").strip()
+        if jour_debut and jour_fin and jour_debut != jour_fin:
+            jours = f"{jour_debut} - {jour_fin}"
+        else:
+            jours = jour_debut or jour_fin
+
+        creneaux = []
+        for idx in ("1", "2"):
+            h_deb = str(plage.get(f"valeur_heure_debut_{idx}") or "").strip()
+            h_fin = str(plage.get(f"valeur_heure_fin_{idx}") or "").strip()
+            if h_deb and h_fin:
+                creneaux.append(f"{h_deb[:5]} - {h_fin[:5]}")
+
+        if jours and creneaux:
+            parsed.append({"jours": jours, "plages": creneaux})
+        elif creneaux:
+            parsed.append({"jours": "Ouverture", "plages": creneaux})
+    return parsed
+
+
+def fetch_horaires_by_insee_service_public() -> dict[str, list]:
+    by_insee: dict[str, list] = {}
+    where = urllib.parse.quote(
+        'startswith(code_insee_commune, "80") and '
+        '(search(*, "postale") or search(*, "agence") or search(*, "APC"))'
+    )
+    offset = 0
+    limit = 100
+
+    while True:
+        url = f"{SERVICE_PUBLIC_URL}?where={where}&limit={limit}&offset={offset}"
+        try:
+            data = fetch_json(url, timeout=25)
+        except Exception as exc:
+            log(f"[La Poste DataFair] Service-Public horaires warning : {exc}")
+            break
+
+        results = data.get("results") if isinstance(data, dict) else None
+        if not isinstance(results, list) or not results:
+            break
+
+        for rec in results:
+            insee = str(rec.get("code_insee_commune") or "").strip()
+            if not insee.startswith("80"):
+                continue
+            blob = normalize_str(
+                f"{rec.get('nom') or ''} {rec.get('mission') or ''} {rec.get('information_complementaire') or ''}"
+            )
+            if "agence postale" not in blob and "postale" not in blob and "apc" not in blob.split():
+                continue
+
+            horaires = parse_service_public_horaires(rec.get("plage_ouverture"))
+            if horaires and insee not in by_insee:
+                by_insee[insee] = horaires
+
+        if len(results) < limit:
+            break
+        offset += limit
+        time.sleep(0.25)
+
+    return by_insee
+
+
+def normalize_row(row: dict, horaires_by_insee: dict[str, list]) -> dict | None:
     nom_brut = pick_first(row, ["libelle_du_site"])
     raw_type = pick_first(row, ["caracteristique_du_site"])
     insee = pick_first(row, ["code_insee", "_reverse_geoloc-commune.insee_com"])
@@ -166,6 +250,7 @@ def normalize_row(row: dict) -> dict | None:
         lon = lon if lon is not None else parse_float(row["_geopoint"].get("lon"))
 
     tel = pick_first(row, ["numero_de_telephone"]) or None
+    horaires = horaires_by_insee.get(insee, [])
 
     return {
         "siret": "",
@@ -179,11 +264,13 @@ def normalize_row(row: dict) -> dict | None:
         "latitude": lat,
         "longitude": lon,
         "telephone": tel,
-        "horaires": [],
+        "horaires": horaires,
     }
 
 
 def collect_laposte_somme() -> list[dict]:
+    horaires_by_insee = fetch_horaires_by_insee_service_public()
+
     page = 1
     size = 100
     items: list[dict] = []
@@ -212,7 +299,7 @@ def collect_laposte_somme() -> list[dict]:
         for row in results:
             if not isinstance(row, dict) or not is_dept_80(row):
                 continue
-            norm = normalize_row(row)
+            norm = normalize_row(row, horaires_by_insee)
             if not norm:
                 continue
             dedupe_key = (
