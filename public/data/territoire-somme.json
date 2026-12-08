@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T10:34:34.392Z",
+  "updatedAt": "2026-12-08T10:37:57.168Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -28,7 +28,7 @@
     },
     {
       "name": "laposte",
-      "statut": "ok",
+      "statut": "repli-volume",
       "count": 1933
     }
   ],
