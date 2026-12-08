@@ -1,16 +1,21 @@
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const BAN_URL = "https://data.geopf.fr/geocodage/search";
 
+// Recherche par code INSEE / nom d'aire OSM d'Amiens sans dépendre d'un seul tag admin_level
 const query = `
 [out:json][timeout:30];
-area["boundary"="administrative"]["name"="Amiens"]["admin_level"="8"]->.commune;
+(
+  area["ref:INSEE"="80021"];
+  area["boundary"="administrative"]["name"="Amiens"];
+)->.commune;
 (
   nwr["amenity"="clinic"](area.commune);
   nwr["healthcare"="clinic"](area.commune);
   nwr["amenity"="doctors"](area.commune);
   nwr["healthcare"="centre"](area.commune);
   nwr["healthcare"="doctor"](area.commune);
-  nwr["name"~"maison de santé|maison médicale|pôle santé|centre médical",i](area.commune);
+  nwr["healthcare"="health_centre"](area.commune);
+  nwr["name"~"maison de santé|maison médicale|pôle santé|centre médical|msp",i](area.commune);
 );
 out center tags;
 `;
@@ -72,6 +77,8 @@ async function main() {
     console.log({
       osm: `${el.type}/${el.id}`,
       nom: tags.name || null,
+      healthcare: tags.healthcare || null,
+      amenity: tags.amenity || null,
       opening_hours: tags.opening_hours || null,
       telephone: tags.phone || tags["contact:phone"] || null,
       email: tags.email || tags["contact:email"] || null,
