@@ -72,6 +72,10 @@ export async function collectLaPoste(deptCode, communesBase) {
     const spId = cleanText(raw.service_public_id || raw.laposte_id || "");
     const fromServicePublic = !siret && Boolean(spId);
     const horaires = Array.isArray(raw.horaires) ? raw.horaires : [];
+    const horairesMeta =
+      raw.horairesMeta && typeof raw.horairesMeta === "object"
+        ? raw.horairesMeta
+        : null;
 
     normalizedPoints.push({
       siret,
@@ -88,6 +92,7 @@ export async function collectLaPoste(deptCode, communesBase) {
       latitude: lat ?? communeSite.lat,
       longitude: lon ?? communeSite.lon,
       horaires,
+      horairesMeta,
     });
   }
 
@@ -137,6 +142,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         email: null,
         siteWeb: "https://www.laposte.fr/",
         horaires: pt.horaires,
+        ...(pt.horairesMeta ? { horairesMeta: pt.horairesMeta } : {}),
         latitude: pt.latitude,
         longitude: pt.longitude,
         siret: pt.siret || null,
@@ -154,7 +160,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         ],
         dateCollecte: COLLECT_DATE,
         preuves: [
-          "Source : Base officielle La Poste (laposte-poincont2)",
+          "Source : Base officielle La Poste (laposte-poincont2 & laposte-ouvertur)",
           `Commune d'implantation : ${pt.communeSite.nom} (${pt.communeSite.code})`,
         ],
       };
