@@ -12,7 +12,7 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/1.1 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/1.2 (+https://github.com/sommeetm)"
 DATASET_LINES_URL = "https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont2/lines"
 
 
@@ -76,27 +76,59 @@ def is_dept_80(row: dict) -> bool:
 
 def map_point_type(raw_type: str, nom: str) -> str:
     blob = normalize_str(f"{raw_type} {nom}")
-    if "agence postale" in blob or "apc" in blob.split():
+    if "agence postale" in blob or "agence communale" in blob or "apc" in blob.split():
         return "agence_postale_communale"
     if "relais" in blob:
         return "relais_poste"
     return "bureau_de_poste"
 
 
+def format_adresse(voie: str, cp: str, commune: str) -> str:
+    voie_clean = " ".join(str(voie or "").split()).strip(" ,")
+    cp_clean = " ".join(str(cp or "").split()).strip()
+    commune_clean = " ".join(str(commune or "").split()).strip()
+
+    cp_commune = " ".join(part for part in (cp_clean, commune_clean) if part).strip()
+    if not voie_clean:
+        return cp_commune
+    if not cp_commune:
+        return voie_clean
+
+    norm_voie = normalize_str(voie_clean)
+    has_cp = cp_clean and cp_clean in voie_clean
+    has_commune = commune_clean and normalize_str(commune_clean) in norm_voie
+
+    if has_cp and has_commune:
+        return voie_clean
+    if has_commune and not has_cp and cp_clean:
+        return voie_clean.replace(commune_clean, cp_commune, 1)
+    return f"{voie_clean}, {cp_commune}"
+
+
 def normalize_row(row: dict) -> dict | None:
-    nom = pick_first(row, ["libelle_du_site"])
+    nom_brut = pick_first(row, ["libelle_du_site"])
     raw_type = pick_first(row, ["caracteristique_du_site"])
     insee = pick_first(row, ["code_insee", "_reverse_geoloc-commune.insee_com"])
     cp = pick_first(row, ["code_postal"])
     commune = pick_first(row, ["localite", "_reverse_geoloc-commune.nom_com"])
-    adresse_rue = pick_first(row, ["adresse"])
+    voie = pick_first(row, ["adresse"])
 
-    adresse = adresse_rue
-    if commune or cp:
-        cp_commune = f"{cp} {commune}".strip()
-        if cp_commune and cp_commune.lower() not in adresse.lower():
-            adresse = f"{adresse}, {cp_commune}".strip(", ").strip()
+    if insee == "80415":
+        log(f"[DEBUG 80415 RAW] {json.dumps(row, ensure_ascii=False)}")
 
+    identifiant = pick_first(row, ["identifiant_a", "_id"])
+    if not nom_brut and not identifiant:
+        return None
+
+    point_type = map_point_type(raw_type, nom_brut)
+    if nom_brut:
+        nom_affiche = nom_brut
+    elif point_type == "agence_postale_communale":
+        nom_affiche = f"La Poste Agence Communale - {commune or insee}"
+    else:
+        nom_affiche = f"La Poste - {commune or insee}"
+
+    adresse = format_adresse(voie, cp, commune)
     lat = parse_float(row.get("latitude"))
     lon = parse_float(row.get("longitude"))
     if (lat is None or lon is None) and isinstance(row.get("_geopoint"), dict):
@@ -104,13 +136,6 @@ def normalize_row(row: dict) -> dict | None:
         lon = lon if lon is not None else parse_float(row["_geopoint"].get("lon"))
 
     tel = pick_first(row, ["numero_de_telephone"]) or None
-    identifiant = pick_first(row, ["identifiant_a", "_id"])
-
-    if not nom and not identifiant:
-        return None
-
-    point_type = map_point_type(raw_type, nom)
-    nom_affiche = nom or f"La Poste - {commune or insee}"
 
     return {
         "siret": "",
@@ -133,9 +158,7 @@ def collect_laposte_somme() -> list[dict]:
     size = 100
     items: list[dict] = []
     seen_keys: set[str] = set()
-
-    # Filtrage direct sur le département 80 via Data Fair (qs)
-    qs_query = 'code_insee:80* OR code_postal:80*'
+    qs_query = "code_insee:80* OR code_postal:80*"
 
     while True:
         params = urllib.parse.urlencode({
