@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Pré-extraction des points de contact La Poste via laposte-poincont2 + horaires Service-Public (Dept 80)."""
+"""Pré-extraction des points de contact La Poste via laposte-poincont2 + horaires laposte-ouvertur (Dept 80)."""
 
+from datetime import date, datetime
 import json
 import os
 import re
@@ -13,12 +14,19 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/1.4 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/1.5 (+https://github.com/sommeetm)"
 DATASET_LINES_URL = "https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont2/lines"
-SERVICE_PUBLIC_URL = (
-    "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
-    "api-lannuaire-administration/records"
-)
+OUVERTUR_LINES_URL = "https://data.laposte.fr/data-fair/api/v1/datasets/laposte-ouvertur/lines"
+
+JOURS_FR = [
+    "Lundi",
+    "Mardi",
+    "Mercredi",
+    "Jeudi",
+    "Vendredi",
+    "Samedi",
+    "Dimanche",
+]
 
 
 def log(msg: str) -> None:
@@ -145,87 +153,158 @@ def format_adresse(voie: str, cp: str, commune_clean: str) -> str:
     return f"{voie_clean}, {cp_commune}"
 
 
-def parse_service_public_horaires(raw_plages) -> list:
-    if not raw_plages:
-        return []
-    if isinstance(raw_plages, str):
-        try:
-            raw_plages = json.loads(raw_plages)
-        except Exception:
-            txt = raw_plages.strip()
-            return [txt] if txt else []
-    if not isinstance(raw_plages, list):
-        return []
+def format_plage_fr(raw_plage: str) -> str | None:
+    txt = str(raw_plage or "").strip()
+    if not txt or "ferme" in normalize_str(txt):
+        return None
+    m = re.match(r"^(\d{1,2})[:hH](\d{2})\s*[-–]\s*(\d{1,2})[:hH](\d{2})$", txt)
+    if not m:
+        return None
+    h1, m1, h2, m2 = m.groups()
+    return f"{int(h1):02d}h{m1} - {int(h2):02d}h{m2}"
 
-    parsed = []
-    for plage in raw_plages:
-        if not isinstance(plage, dict):
+
+def extract_plages_ligne(row: dict) -> list[str]:
+    plages = []
+    for key in ("plage_horaire_1", "plage_horaire_2", "plage_horaire_3"):
+        val = format_plage_fr(row.get(key))
+        if val and val not in plages:
+            plages.append(val)
+    return plages
+
+
+def fetch_horaires_by_identifiant(identifiants: list[str]) -> dict[str, dict]:
+    """Interroge laposte-ouvertur par lots sur les identifiants du département 80."""
+    unique_ids = sorted({i.strip() for i in identifiants if i and i.strip()})
+    if not unique_ids:
+        return {}
+
+    records_by_id: dict[str, list[dict]] = {i: [] for i in unique_ids}
+    batch_size = 25
+
+    for start in range(0, len(unique_ids), batch_size):
+        batch = unique_ids[start : start + batch_size]
+        qs = " OR ".join(f'identifiant:"{pid}"' for pid in batch)
+        next_url = f"{OUVERTUR_LINES_URL}?" + urllib.parse.urlencode({
+            "size": 1000,
+            "qs": qs,
+        })
+
+        while next_url:
+            try:
+                data = fetch_json(next_url, timeout=30)
+            except urllib.error.HTTPError as exc:
+                if exc.code == 400:
+                    break
+                raise
+            except Exception as exc:
+                log(f"[La Poste Horaires] Avertissement lot {start // batch_size + 1} : {exc}")
+                break
+
+            results = data.get("results") if isinstance(data, dict) else None
+            if not isinstance(results, list) or not results:
+                break
+
+            for row in results:
+                if not isinstance(row, dict):
+                    continue
+                pid = str(row.get("identifiant") or "").strip()
+                if pid in records_by_id:
+                    records_by_id[pid].append(row)
+
+            next_url = data.get("next") if isinstance(data, dict) else None
+            if next_url:
+                time.sleep(0.1)
+
+    today_iso = date.today().isoformat()
+    formatted_by_id: dict[str, dict] = {}
+
+    for pid, rows in records_by_id.items():
+        if not rows:
             continue
-        jour_debut = str(plage.get("nom_jour_debut") or plage.get("jour_debut") or "").strip()
-        jour_fin = str(plage.get("nom_jour_fin") or plage.get("jour_fin") or "").strip()
-        if jour_debut and jour_fin and jour_debut != jour_fin:
-            jours = f"{jour_debut} - {jour_fin}"
-        else:
-            jours = jour_debut or jour_fin
 
-        creneaux = []
-        for idx in ("1", "2"):
-            h_deb = str(plage.get(f"valeur_heure_debut_{idx}") or "").strip()
-            h_fin = str(plage.get(f"valeur_heure_fin_{idx}") or "").strip()
-            if h_deb and h_fin:
-                creneaux.append(f"{h_deb[:5]} - {h_fin[:5]}")
+        by_date: dict[str, list[str]] = {}
+        for row in rows:
+            d_str = str(row.get("date_calendrier") or "").strip()[:10]
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", d_str):
+                continue
+            by_date[d_str] = extract_plages_ligne(row)
 
-        if jours and creneaux:
-            parsed.append({"jours": jours, "plages": creneaux})
-        elif creneaux:
-            parsed.append({"jours": "Ouverture", "plages": creneaux})
-    return parsed
+        if not by_date:
+            continue
 
+        all_dates = sorted(by_date.keys())
+        future_dates = [d for d in all_dates if d >= today_iso] or all_dates
 
-def fetch_horaires_by_insee_service_public() -> dict[str, list]:
-    by_insee: dict[str, list] = {}
-    where = urllib.parse.quote(
-        'startswith(code_insee_commune, "80") and '
-        '(search(*, "postale") or search(*, "agence") or search(*, "APC"))'
+        # Semaine de référence : les 7 premières dates disponibles à partir d'aujourd'hui
+        ref_dates = future_dates[:7]
+        ref_by_weekday: dict[int, str] = {}
+        for d_str in ref_dates:
+            dt = datetime.strptime(d_str, "%Y-%m-%d").date()
+            wd = dt.weekday()
+            if wd not in ref_by_weekday:
+                plages = by_date[d_str]
+                ref_by_weekday[wd] = " / ".join(plages) if plages else ""
+
+        # Régime habituel par jour de semaine sur l'ensemble des dates futures disponibles
+        freq_by_weekday: dict[int, dict[str, int]] = {i: {} for i in range(7)}
+        for d_str in future_dates:
+            dt = datetime.strptime(d_str, "%Y-%m-%d").date()
+            wd = dt.weekday()
+            sig = " / ".join(by_date[d_str])
+            freq_by_weekday[wd][sig] = freq_by_weekday[wd].get(sig, 0) + 1
+
+        usual_by_weekday: dict[int, str] = {}
+        for wd in range(7):
+            if freq_by_weekday[wd]:
+                usual_by_weekday[wd] = max(
+                    freq_by_weekday[wd].items(), key=lambda kv: kv[1]
+                )[0]
+
+        # Fermetures exceptionnelles futures par rapport au régime habituel
+        exceptions_ferme: list[str] = []
+        for d_str in future_dates:
+            dt = datetime.strptime(d_str, "%Y-%m-%d").date()
+            wd = dt.weekday()
+            sig = " / ".join(by_date[d_str])
+            usual_sig = usual_by_weekday.get(wd, "")
+            if usual_sig and not sig:
+                exceptions_ferme.append(
+                    f"{JOURS_FR[wd].lower()} {dt.strftime('%d/%m/%Y')}"
+                )
+
+        lignes_horaires: list[str] = []
+        for wd in range(7):
+            plage_str = ref_by_weekday.get(wd)
+            if plage_str is None:
+                plage_str = usual_by_weekday.get(wd, "")
+            if plage_str:
+                lignes_horaires.append(f"{JOURS_FR[wd]} : {plage_str}")
+
+        if exceptions_ferme:
+            apercu_exc = ", ".join(exceptions_ferme[:3])
+            if len(exceptions_ferme) > 3:
+                apercu_exc += f" (+{len(exceptions_ferme) - 3})"
+            lignes_horaires.append(f"Fermeture exceptionnelle : {apercu_exc}")
+
+        formatted_by_id[pid] = {
+            "horaires": lignes_horaires,
+            "horairesMeta": {
+                "source": "laposte-ouvertur",
+                "dateMiseAJour": today_iso,
+                "periodeDebut": all_dates[0],
+                "periodeFin": all_dates[-1],
+                "fermeturesExceptionnelles": exceptions_ferme,
+            },
+        }
+
+    log(
+        f"[La Poste Horaires] Calendriers récupérés pour {len(formatted_by_id)}/{len(unique_ids)} points."
     )
-    offset = 0
-    limit = 100
-
-    while True:
-        url = f"{SERVICE_PUBLIC_URL}?where={where}&limit={limit}&offset={offset}"
-        try:
-            data = fetch_json(url, timeout=25)
-        except Exception as exc:
-            log(f"[La Poste DataFair] Service-Public horaires warning : {exc}")
-            break
-
-        results = data.get("results") if isinstance(data, dict) else None
-        if not isinstance(results, list) or not results:
-            break
-
-        for rec in results:
-            insee = str(rec.get("code_insee_commune") or "").strip()
-            if not insee.startswith("80"):
-                continue
-            blob = normalize_str(
-                f"{rec.get('nom') or ''} {rec.get('mission') or ''} {rec.get('information_complementaire') or ''}"
-            )
-            if "agence postale" not in blob and "postale" not in blob and "apc" not in blob.split():
-                continue
-
-            horaires = parse_service_public_horaires(rec.get("plage_ouverture"))
-            if horaires and insee not in by_insee:
-                by_insee[insee] = horaires
-
-        if len(results) < limit:
-            break
-        offset += limit
-        time.sleep(0.25)
-
-    return by_insee
+    return formatted_by_id
 
 
-def normalize_row(row: dict, horaires_by_insee: dict[str, list]) -> dict | None:
+def normalize_row(row: dict) -> dict | None:
     nom_brut = pick_first(row, ["libelle_du_site"])
     raw_type = pick_first(row, ["caracteristique_du_site"])
     insee = pick_first(row, ["code_insee", "_reverse_geoloc-commune.insee_com"])
@@ -250,7 +329,6 @@ def normalize_row(row: dict, horaires_by_insee: dict[str, list]) -> dict | None:
         lon = lon if lon is not None else parse_float(row["_geopoint"].get("lon"))
 
     tel = pick_first(row, ["numero_de_telephone"]) or None
-    horaires = horaires_by_insee.get(insee, [])
 
     return {
         "siret": "",
@@ -264,13 +342,12 @@ def normalize_row(row: dict, horaires_by_insee: dict[str, list]) -> dict | None:
         "latitude": lat,
         "longitude": lon,
         "telephone": tel,
-        "horaires": horaires,
+        "horaires": [],
+        "horairesMeta": None,
     }
 
 
 def collect_laposte_somme() -> list[dict]:
-    horaires_by_insee = fetch_horaires_by_insee_service_public()
-
     page = 1
     size = 100
     items: list[dict] = []
@@ -299,7 +376,7 @@ def collect_laposte_somme() -> list[dict]:
         for row in results:
             if not isinstance(row, dict) or not is_dept_80(row):
                 continue
-            norm = normalize_row(row, horaires_by_insee)
+            norm = normalize_row(row)
             if not norm:
                 continue
             dedupe_key = (
@@ -316,6 +393,13 @@ def collect_laposte_somme() -> list[dict]:
             break
         page += 1
         time.sleep(0.15)
+
+    horaires_map = fetch_horaires_by_identifiant([x["laposte_id"] for x in items])
+    for item in items:
+        h_info = horaires_map.get(item["laposte_id"])
+        if h_info:
+            item["horaires"] = h_info["horaires"]
+            item["horairesMeta"] = h_info["horairesMeta"]
 
     items.sort(key=lambda x: (x["code_insee"], x["nom"]))
     counts = {
