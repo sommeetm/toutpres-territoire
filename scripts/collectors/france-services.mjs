@@ -12,6 +12,7 @@ import { fetchWithRetry } from "../lib/io.mjs";
 import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
+const MAX_PROXIMITE_KM = 35;
 
 const FRANCE_SERVICES_NAME_RE = /\bfrance\s+services?\b/i;
 const ITINERANT_RE =
@@ -19,14 +20,34 @@ const ITINERANT_RE =
 const EXCLUDED_MAIRIE_ONLY_RE =
   /\b(mairie\s+de\s+secteur|mairie\s+annexe|mairie\s+deleguee|mairie\s+de\s+quartier|hotel\s+de\s+ville)\b/;
 
+function haversineKm(lat1, lon1, lat2, lon2) {
+  if (
+    typeof lat1 !== "number" ||
+    typeof lon1 !== "number" ||
+    typeof lat2 !== "number" ||
+    typeof lon2 !== "number"
+  ) {
+    return Infinity;
+  }
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 function isFranceServicesRecord(record) {
   const nom = cleanText(record?.nom || "");
   const nomNorm = normalizeKeyPart(nom);
   if (!nomNorm || !FRANCE_SERVICES_NAME_RE.test(nomNorm)) {
     return false;
   }
-  // Évite de reclasser une simple mairie de secteur/quartier sans mention France Services
-  if (EXCLUDED_MAIRIE_ONLY_RE.test(nomNorm) && !/france\s+services?/.test(nomNorm)) {
+  if (
+    EXCLUDED_MAIRIE_ONLY_RE.test(nomNorm) &&
+    !/france\s+services?/.test(nomNorm)
+  ) {
     return false;
   }
   return true;
@@ -61,8 +82,7 @@ function extractPrimaryPhone(rawPhone) {
       return null;
     }
     if (typeof parsed === "object" && parsed !== null) {
-      const val =
-        parsed.valeur ?? parsed.telephone ?? parsed.numero ?? "";
+      const val = parsed.valeur ?? parsed.telephone ?? parsed.numero ?? "";
       return formatPhoneFr(val) || null;
     }
     return formatPhoneFr(parsed) || null;
@@ -82,7 +102,9 @@ function parseCommuneCodes(rawInsee, deptCode) {
     }
   }
   return Array.from(
-    new Set(candidates.filter((code) => /^\d{5}$/.test(code) && code.startsWith(deptCode)))
+    new Set(
+      candidates.filter((code) => /^\d{5}$/.test(code) && code.startsWith(deptCode))
+    )
   );
 }
 
@@ -129,6 +151,7 @@ export async function collectFranceServices(deptCode, communesBase) {
   const cleanDept = cleanText(deptCode);
   const communesByCode = new Map(communesBase.map((c) => [c.code, c]));
   const byInsee = new Map();
+  const fixedCenters = [];
 
   const rawRecords = await fetchFranceServicesRecords(cleanDept);
 
@@ -181,8 +204,7 @@ export async function collectFranceServices(deptCode, communesBase) {
     }
 
     const gestionnaire =
-      cleanText(r.affectataire || "") ||
-      `Commune de ${primaryCommune.nom}`;
+      cleanText(r.affectataire || "") || `Commune de ${primaryCommune.nom}`;
 
     const targetCommunes = isItinerant
       ? codesInsee.map((code) => communesByCode.get(code)).filter(Boolean)
@@ -255,15 +277,91 @@ export async function collectFranceServices(deptCode, communesBase) {
           "Source : Annuaire Service-Public",
           `Code INSEE : ${targetCommune.code}`,
           ...(isItinerant
-            ? [`Commune d'implantation : ${primaryCommune.nom} (${primaryCommune.code})`]
+            ? [
+                `Commune d'implantation : ${primaryCommune.nom} (${primaryCommune.code})`,
+              ]
             : []),
-          ...(horaires.length > 0 ? [`Horaires : ${horaires.length} plage(s)`] : []),
+          ...(horaires.length > 0
+            ? [`Horaires : ${horaires.length} plage(s)`]
+            : []),
         ],
       };
 
       const list = byInsee.get(targetCommune.code) || [];
       list.push(item);
       byInsee.set(targetCommune.code, list);
+
+      if (communeStrict) {
+        fixedCenters.push(item);
+      }
+    }
+  }
+
+  // Rattachement de proximité : pour les communes sans espace France Services direct,
+  // proposer le ou les espaces fixes situés dans la commune voisine la plus proche.
+  let proximityAttachedCommunes = 0;
+
+  if (fixedCenters.length > 0) {
+    for (const commune of communesBase) {
+      const existing = byInsee.get(commune.code);
+      if (existing && existing.length > 0) continue;
+
+      let bestDist = Infinity;
+      let nearestCenter = null;
+
+      for (const center of fixedCenters) {
+        const dist = haversineKm(
+          commune.lat,
+          commune.lon,
+          center.latitude,
+          center.longitude
+        );
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearestCenter = center;
+        }
+      }
+
+      if (!nearestCenter || bestDist > MAX_PROXIMITE_KM) continue;
+
+      // Récupérer tous les guichets fixes de la même commune d'implantation la plus proche
+      const nearestImplantationInsee = nearestCenter.implantationCommuneInsee;
+      const centersInNearestCommune = fixedCenters.filter(
+        (c) => c.implantationCommuneInsee === nearestImplantationInsee
+      );
+
+      const attachedItems = centersInNearestCommune.map((center) => {
+        const dist = haversineKm(
+          commune.lat,
+          commune.lon,
+          center.latitude,
+          center.longitude
+        );
+        const distanceKm = Math.round(dist * 10) / 10;
+        const proxId = `france-services-prox-${commune.code}-${slugify(
+          `${center.nom}-${center.implantationCommuneInsee}`
+        )}`;
+
+        return {
+          ...center,
+          id: proxId,
+          idService: proxId,
+          commune: commune.nom,
+          codeInsee: commune.code,
+          communeStrict: false,
+          distanceKm,
+          rattachement: "proximite",
+          motifRattachement: `Espace France Services le plus proche situé à ${center.implantationCommuneNom} (${distanceKm} km)`,
+          preuves: [
+            ...(center.preuves || []),
+            `Rattachement de proximité : ${center.implantationCommuneNom} (${distanceKm} km)`,
+          ],
+        };
+      });
+
+      attachedItems.sort((a, b) => a.distanceKm - b.distanceKm);
+      byInsee.set(commune.code, attachedItems);
+      proximityAttachedCommunes += 1;
     }
   }
 
@@ -273,13 +371,20 @@ export async function collectFranceServices(deptCode, communesBase) {
       if (a.communeStrict !== b.communeStrict) {
         return a.communeStrict ? -1 : 1;
       }
+      if (
+        typeof a.distanceKm === "number" &&
+        typeof b.distanceKm === "number" &&
+        a.distanceKm !== b.distanceKm
+      ) {
+        return a.distanceKm - b.distanceKm;
+      }
       return a.nom.localeCompare(b.nom, "fr");
     });
     totalPublished += list.length;
   }
 
   console.log(
-    `[France Services] ${totalPublished} fiches publiées sur ${byInsee.size} communes (département ${cleanDept}).`
+    `[France Services] ${totalPublished} fiches publiées sur ${byInsee.size} communes (${fixedCenters.length} espaces fixes, ${proximityAttachedCommunes} communes rattachées par proximité — département ${cleanDept}).`
   );
 
   return byInsee;
