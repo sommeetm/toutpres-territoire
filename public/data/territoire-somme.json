@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T12:29:58.216Z",
+  "updatedAt": "2026-12-08T12:31:52.710Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -89805,7 +89805,27 @@
           "telephone": "3631",
           "email": null,
           "siteWeb": "https://www.laposte.fr/",
-          "horaires": [],
+          "horaires": [
+            {
+              "jours": "Lundi - Mercredi",
+              "plages": [
+                "09:00 - 12:00"
+              ]
+            },
+            {
+              "jours": "Jeudi",
+              "plages": [
+                "09:00 - 12:00",
+                "15:00 - 18:00"
+              ]
+            },
+            {
+              "jours": "Vendredi",
+              "plages": [
+                "09:00 - 12:00"
+              ]
+            }
+          ],
           "latitude": 49.709896542,
           "longitude": 2.5974508895,
           "siret": null,
