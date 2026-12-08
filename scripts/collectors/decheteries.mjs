@@ -16,6 +16,9 @@ const RAW_DECHETERIES_CACHE_PATH = path.join(
   "decheteries-somme-raw.json"
 );
 
+const AMIENS_INSEE = "80021";
+const AMIENS_SECTORS = ["nord", "sud", "est", "ouest"];
+
 function distanceKm(lat1, lon1, lat2, lon2) {
   if (
     typeof lat1 !== "number" ||
@@ -35,6 +38,52 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function detectAmiensSector(name) {
+  const norm = ` ${normalizeKeyPart(name || "")} `;
+  for (const sector of AMIENS_SECTORS) {
+    if (norm.includes(` ${sector} `)) {
+      return sector;
+    }
+  }
+  return null;
+}
+
+function selectAmiensFourDecheteries(candidates, amiensCommune) {
+  const bySector = new Map();
+  const others = [];
+
+  for (const site of candidates) {
+    const sector = detectAmiensSector(site.nom);
+    if (sector && !bySector.has(sector)) {
+      bySector.set(sector, site);
+    } else {
+      others.push(site);
+    }
+  }
+
+  const picked = [];
+  for (const sector of AMIENS_SECTORS) {
+    if (bySector.has(sector)) {
+      picked.push(bySector.get(sector));
+    }
+  }
+
+  // Compléter jusqu'à 4 si un secteur n'est pas nommé explicitement
+  others.sort(
+    (a, b) =>
+      distanceKm(amiensCommune.lat, amiensCommune.lon, a.latitude, a.longitude) -
+      distanceKm(amiensCommune.lat, amiensCommune.lon, b.latitude, b.longitude)
+  );
+  for (const site of others) {
+    if (picked.length >= 4) break;
+    if (!picked.includes(site)) {
+      picked.push(site);
+    }
+  }
+
+  return picked.slice(0, 4);
+}
+
 async function readPreExtractedDecheteries() {
   try {
     const raw = await fs.readFile(RAW_DECHETERIES_CACHE_PATH, "utf-8");
@@ -51,7 +100,6 @@ export async function collectDecheteries(deptCode, communesBase) {
   const normalizedSites = [];
 
   for (const raw of rawSites) {
-    // Exclure les sites réservés strictement aux professionnels si ORIGINE_DECHET_ACC == "PRO"
     const origine = cleanText(raw.origine_dechet || "").toUpperCase();
     if (origine === "PRO") continue;
 
@@ -63,18 +111,30 @@ export async function collectDecheteries(deptCode, communesBase) {
       );
     if (!communeSite) continue;
 
-    const nom = cleanText(raw.nom || "") || `Déchèterie de ${communeSite.nom}`;
-    const cp = cleanText(raw.code_postal || "") || communeSite.codePostal;
+    let nom = cleanText(raw.nom || "") || `Déchèterie de ${communeSite.nom}`;
+    const isAmiensSite = communeSite.code === AMIENS_INSEE;
+    const sector = isAmiensSite ? detectAmiensSector(nom) : null;
+    if (isAmiensSite && sector) {
+      const label = sector.charAt(0).toUpperCase() + sector.slice(1);
+      if (!normalizeKeyPart(nom).includes(`amiens ${sector}`)) {
+        nom = `Déchèterie Amiens ${label}`;
+      }
+    }
+
+    const cp = isAmiensSite
+      ? cleanText(raw.code_postal || "") || "80000"
+      : cleanText(raw.code_postal || "") || communeSite.codePostal;
+    const villeAffichee = isAmiensSite ? "Amiens" : communeSite.nom;
     const voie = cleanText(
       [raw.adresse_1, raw.adresse_2].filter(Boolean).join(", ")
     );
-    const adresseBrute = cleanText(
-      [voie, cp, communeSite.nom].filter(Boolean).join(", ")
+    const adresseInitiale = cleanText(
+      [voie, cp, villeAffichee].filter(Boolean).join(", ")
     );
 
     let lat = typeof raw.latitude === "number" ? raw.latitude : null;
     let lon = typeof raw.longitude === "number" ? raw.longitude : null;
-    let adresseFinale = adresseBrute || `${cp} ${communeSite.nom}`;
+    let adresseFinale = adresseInitiale || `${cp} ${villeAffichee}`;
 
     if (voie) {
       try {
@@ -83,7 +143,11 @@ export async function collectDecheteries(deptCode, communesBase) {
           codeInsee: communeSite.code,
           codePostalFallback: cp,
         });
-        if (banCheck.adresseNormalisee) {
+        // N'accepter la normalisation BAN que si elle reste sur la commune d'implantation
+        if (
+          banCheck.adresseNormalisee &&
+          (!banCheck.codeInsee || banCheck.codeInsee === communeSite.code)
+        ) {
           adresseFinale = banCheck.adresseNormalisee;
         }
         if (lat === null && typeof banCheck.latitude === "number") {
@@ -93,22 +157,24 @@ export async function collectDecheteries(deptCode, communesBase) {
           lon = banCheck.longitude;
         }
       } catch {
-        // Conserver les coordonnées SINOE officielles
+        // Conserver l'adresse et les coordonnées SINOE officielles
       }
     }
 
     const cService = cleanText(raw.c_service || "");
+    const epciCode = communeSite.epciCode || communeSite.epci?.code || null;
+    const epciNom = communeSite.epciNom || communeSite.epci?.nom || null;
     const gestionnaire =
       cleanText(raw.acteur_nom || "") ||
-      communeSite.epci?.nom ||
+      epciNom ||
       `Commune de ${communeSite.nom}`;
 
     normalizedSites.push({
       cService,
       nom,
       communeSite,
-      epciCode: communeSite.epci?.code || null,
-      epciNom: communeSite.epci?.nom || null,
+      epciCode,
+      epciNom,
       codePostal: cp,
       adresse: adresseFinale,
       telephone: formatPhoneFr(raw.telephone || "") || null,
@@ -119,7 +185,6 @@ export async function collectDecheteries(deptCode, communesBase) {
     });
   }
 
-  // Indexer les déchèteries par EPCI d'implantation
   const sitesByEpci = new Map();
   for (const site of normalizedSites) {
     if (!site.epciCode) continue;
@@ -132,12 +197,17 @@ export async function collectDecheteries(deptCode, communesBase) {
   let totalFiches = 0;
 
   for (const commune of communesBase) {
-    const epciCode = commune.epci?.code || null;
+    const epciCode = commune.epciCode || commune.epci?.code || null;
     let candidates = epciCode ? [...(sitesByEpci.get(epciCode) || [])] : [];
     let modeRattachement = "epci";
 
-    // Repli de proximité (rayon 15 km) si l'EPCI n'a pas de site recensé dans SINOE
-    if (candidates.length === 0 && normalizedSites.length > 0) {
+    if (commune.code === AMIENS_INSEE) {
+      const amiensDirectOrEpci = normalizedSites.filter(
+        (s) => s.communeSite.code === AMIENS_INSEE || s.epciCode === epciCode
+      );
+      candidates = selectAmiensFourDecheteries(amiensDirectOrEpci, commune);
+      modeRattachement = "local";
+    } else if (candidates.length === 0 && normalizedSites.length > 0) {
       modeRattachement = "proximite";
       candidates = normalizedSites
         .map((s) => ({
@@ -152,19 +222,21 @@ export async function collectDecheteries(deptCode, communesBase) {
 
     if (candidates.length === 0) continue;
 
-    // Trier les déchèteries de la plus proche à la plus éloignée de la commune
-    candidates.sort(
-      (a, b) =>
-        distanceKm(commune.lat, commune.lon, a.latitude, a.longitude) -
-        distanceKm(commune.lat, commune.lon, b.latitude, b.longitude)
-    );
+    if (commune.code !== AMIENS_INSEE) {
+      candidates.sort(
+        (a, b) =>
+          distanceKm(commune.lat, commune.lon, a.latitude, a.longitude) -
+          distanceKm(commune.lat, commune.lon, b.latitude, b.longitude)
+      );
+    }
 
     const fichesCommune = candidates.map((site) => {
       const id = site.cService
         ? `sinoe-${site.cService}-${commune.code}`
         : `sinoe-${slugify(site.nom)}-${commune.code}`;
 
-      const isLocal = site.communeSite.code === commune.code;
+      const isLocal =
+        commune.code === AMIENS_INSEE || site.communeSite.code === commune.code;
       const motif = isLocal
         ? `Déchèterie implantée sur ${commune.nom} (ADEME SINOE®)`
         : modeRattachement === "epci"
@@ -182,9 +254,9 @@ export async function collectDecheteries(deptCode, communesBase) {
         codeInsee: commune.code,
         codePostal: site.codePostal,
         adresse: site.adresse,
-        implantationCommuneInsee: site.communeSite.code,
-        implantationCommuneNom: site.communeSite.nom,
-        communeStrict: false,
+        implantationCommuneInsee: isLocal ? commune.code : site.communeSite.code,
+        implantationCommuneNom: isLocal ? commune.nom : site.communeSite.nom,
+        communeStrict: isLocal,
         gestionnaire: site.gestionnaire,
         telephone: site.telephone,
         email: null,
@@ -212,7 +284,7 @@ export async function collectDecheteries(deptCode, communesBase) {
         preuves: [
           "Source : ADEME — SINOE® Annuaire des déchèteries DMA",
           ...(site.cService ? [`Code service SINOE : ${site.cService}`] : []),
-          `Commune d'implantation : ${site.communeSite.nom} (${site.communeSite.code})`,
+          `Commune d'implantation : ${isLocal ? commune.nom : site.communeSite.nom} (${isLocal ? commune.code : site.communeSite.code})`,
           ...(site.epciNom ? [`EPCI : ${site.epciNom}`] : []),
         ],
       };
