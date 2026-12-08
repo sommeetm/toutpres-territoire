@@ -71,6 +71,7 @@ export async function collectLaPoste(deptCode, communesBase) {
     const siret = cleanText(raw.siret || "");
     const spId = cleanText(raw.service_public_id || raw.laposte_id || "");
     const fromServicePublic = !siret && Boolean(spId);
+    const horaires = Array.isArray(raw.horaires) ? raw.horaires : [];
 
     normalizedPoints.push({
       siret,
@@ -86,6 +87,7 @@ export async function collectLaPoste(deptCode, communesBase) {
       gestionnaire: isApc ? `Commune de ${communeSite.nom}` : "La Poste",
       latitude: lat ?? communeSite.lat,
       longitude: lon ?? communeSite.lon,
+      horaires,
     });
   }
 
@@ -93,7 +95,6 @@ export async function collectLaPoste(deptCode, communesBase) {
   let totalFiches = 0;
 
   for (const commune of communesBase) {
-    // Uniquement les points postaux situés dans la commune sélectionnée
     const onCommune = normalizedPoints.filter(
       (p) => p.communeSite.code === commune.code
     );
@@ -135,7 +136,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         telephone: pt.telephone,
         email: null,
         siteWeb: "https://www.laposte.fr/",
-        horaires: [],
+        horaires: pt.horaires,
         latitude: pt.latitude,
         longitude: pt.longitude,
         siret: pt.siret || null,
