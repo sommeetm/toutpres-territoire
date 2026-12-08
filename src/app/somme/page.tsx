@@ -107,7 +107,10 @@ const QUICK_CATEGORIES = [
   { id: "ALL", label: "Tous les services" },
   { id: "Mairie & démarches", label: "Mairie & quartiers" },
   { id: "Déchèterie", label: "Déchèterie" },
-  { id: "Service public & France Services", label: "Service public & France Services" },
+  {
+    id: "Service public & France Services",
+    label: "Service public & France Services",
+  },
   { id: "Police & Gendarmerie", label: "Police & Gendarmerie" },
   { id: "La Poste", label: "La Poste" },
   { id: "Santé & urgences", label: "Santé" },
@@ -116,14 +119,56 @@ const QUICK_CATEGORIES = [
 ];
 
 const SYNONYM_GROUPS: string[][] = [
-  ["decheterie", "dechetter", "dechets", "dechet", "environnement", "ordures", "recyclage"],
-  ["gendarmerie", "commissariat", "police", "police municipale", "securite", "brigade"],
-  ["mairie", "quartier", "annexe", "antenne", "demarches", "etat civil", "hotel de ville"],
+  [
+    "decheterie",
+    "dechetter",
+    "dechets",
+    "dechet",
+    "environnement",
+    "ordures",
+    "recyclage",
+  ],
+  [
+    "gendarmerie",
+    "commissariat",
+    "police",
+    "police municipale",
+    "securite",
+    "brigade",
+  ],
+  [
+    "mairie",
+    "quartier",
+    "annexe",
+    "antenne",
+    "demarches",
+    "etat civil",
+    "hotel de ville",
+  ],
   ["bibliotheque", "mediatheque", "culture", "livres"],
   ["poste", "courrier", "postal", "colis", "agence postale", "relais poste"],
   ["tourisme", "syndicat d'initiative", "accueil"],
-  ["service public", "france services", "msap", "aide aux demarches", "administration", "prefecture", "impots", "caf", "cpam", "france travail"],
-  ["sante", "urgences", "hopital", "clinique", "maison de sante", "medecin", "pharmacie"],
+  [
+    "service public",
+    "france services",
+    "msap",
+    "aide aux demarches",
+    "administration",
+    "prefecture",
+    "impots",
+    "caf",
+    "cpam",
+    "france travail",
+  ],
+  [
+    "sante",
+    "urgences",
+    "hopital",
+    "clinique",
+    "maison de sante",
+    "medecin",
+    "pharmacie",
+  ],
 ];
 
 function distanceKm(
@@ -193,7 +238,10 @@ function normalizeCategoryKey(cat: string): string {
   return norm.replace(/s\b/g, "");
 }
 
-function serviceMatchesCategory(serviceCategorie: string, filterCategory: string): boolean {
+function serviceMatchesCategory(
+  serviceCategorie: string,
+  filterCategory: string
+): boolean {
   if (!filterCategory || filterCategory === "ALL") return true;
   const srvKey = normalizeCategoryKey(serviceCategorie);
   const filterKey = normalizeCategoryKey(filterCategory);
@@ -202,18 +250,22 @@ function serviceMatchesCategory(serviceCategorie: string, filterCategory: string
   return srvKey.startsWith(filterKey) || filterKey.startsWith(srvKey);
 }
 
-function getServiceCanonicalKey(srv: ServiceItem, fallbackIndex = 0): string {
-  if (srv.idService && srv.idService.trim()) {
-    return srv.idService.trim();
-  }
-  const catKey = normalizeCategoryKey(srv.categorie) || "service-public-france-services";
+function getServiceCanonicalKey(
+  srv: ServiceItem,
+  fallbackIndex = 0
+): string {
   const nomKey = normalizeSearch(srv.nom) || "service";
   const addrKey = normalizeSearch(srv.adresse);
   const inseeKey = (srv.implantationCommuneInsee || "").trim() || "sans-insee";
   if (addrKey) {
-    return `${catKey}|${nomKey}|${addrKey}|${inseeKey}`;
+    return `${nomKey}|${addrKey}|${inseeKey}`;
   }
-  return `${catKey}|${nomKey}|${inseeKey}|${normalizeSearch(srv.telephone || "")}|${normalizeSearch(srv.siteWeb || "")}|${fallbackIndex}`;
+  if (srv.idService && srv.idService.trim()) {
+    return `${nomKey}|${inseeKey}|${srv.idService.trim()}`;
+  }
+  return `${nomKey}|${inseeKey}|${normalizeSearch(
+    srv.telephone || ""
+  )}|${normalizeSearch(srv.siteWeb || "")}|${fallbackIndex}`;
 }
 
 function expandTokenWithSynonyms(token: string): string[] {
@@ -259,7 +311,9 @@ function matchesQueryTokens(haystack: string, rawQuery: string): boolean {
   });
 }
 
-function dedupeDisplayServices(items: DisplayServiceItem[]): DisplayServiceItem[] {
+function dedupeDisplayServices(
+  items: DisplayServiceItem[]
+): DisplayServiceItem[] {
   const seen = new Set<string>();
   const out: DisplayServiceItem[] = [];
 
@@ -283,7 +337,10 @@ function normalizeExternalUrl(raw?: string | null): string | null {
   try {
     const parsed = JSON.parse(trimmed);
     const val = Array.isArray(parsed) ? parsed[0]?.valeur : parsed?.valeur;
-    if (typeof val === "string" && (val.startsWith("http://") || val.startsWith("https://"))) {
+    if (
+      typeof val === "string" &&
+      (val.startsWith("http://") || val.startsWith("https://"))
+    ) {
       return val;
     }
   } catch {
@@ -292,11 +349,18 @@ function normalizeExternalUrl(raw?: string | null): string | null {
   return null;
 }
 
-function buildDirectionsUrl(serviceName: string, address?: string): string | null {
+function buildDirectionsUrl(
+  serviceName: string,
+  address?: string
+): string | null {
   const cleanAddress = (address || "").trim();
-  const query = cleanAddress ? `${serviceName}, ${cleanAddress}` : (serviceName || "").trim();
+  const query = cleanAddress
+    ? `${serviceName}, ${cleanAddress}`
+    : (serviceName || "").trim();
   if (!query) return null;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    query
+  )}`;
 }
 
 function renderHoraireLigne(ligne: string) {
@@ -390,7 +454,9 @@ function DetailsAccordion({
               <span className="text-slate-400">Implantation :</span>{" "}
               <strong className="text-slate-100">
                 {communeImplantation}
-                {implantationCommuneInsee ? ` (${implantationCommuneInsee})` : ""}
+                {implantationCommuneInsee
+                  ? ` (${implantationCommuneInsee})`
+                  : ""}
               </strong>
             </p>
           )}
@@ -452,7 +518,9 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
       </div>
 
       <p className="text-sm font-black text-white leading-snug">{srv.nom}</p>
-      {srv.adresse && <p className="text-xs text-slate-200/90">{srv.adresse}</p>}
+      {srv.adresse && (
+        <p className="text-xs text-slate-200/90">{srv.adresse}</p>
+      )}
 
       <HorairesAccordion horaires={srv.horaires} />
 
@@ -506,14 +574,20 @@ export default function TerritoireSommePage() {
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
-  const [userCoords, setUserCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [userCoords, setUserCoords] = useState<{
+    lat: number;
+    lon: number;
+  } | null>(null);
   const [geoLoading, setGeoLoading] = useState<boolean>(false);
   const [geoInfo, setGeoInfo] = useState<string | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+    const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(
+      /\/$/,
+      ""
+    );
     fetch(`${basePath}/data/territoire-somme.json`, { cache: "no-store" })
       .then((res) => {
         if (!res.ok) throw new Error("Données territoriales indisponibles");
@@ -548,7 +622,12 @@ export default function TerritoireSommePage() {
     const norm = normalizeSearch(communeQuery);
     if (norm.length < 2) return [];
     return data.communes
-      .filter((c) => includesTermAsWord(normalizeSearch(`${c.nom} ${c.codePostal} ${c.insee}`), norm))
+      .filter((c) =>
+        includesTermAsWord(
+          normalizeSearch(`${c.nom} ${c.codePostal} ${c.insee}`),
+          norm
+        )
+      )
       .slice(0, 8);
   }, [data, communeQuery]);
 
@@ -558,9 +637,11 @@ export default function TerritoireSommePage() {
     }
     if (serviceQuery.trim().length > 0) {
       const haystack = normalizeSearch(
-        `${srv.categorie} ${srv.nom} ${srv.adresse} ${srv.implantationCommuneNom || ""} ${
-          srv.perimetreDesserte || ""
-        } ${srv.collectiviteCompetente || ""} ${srv.gestionnaire || ""}`
+        `${srv.categorie} ${srv.nom} ${srv.adresse} ${
+          srv.implantationCommuneNom || ""
+        } ${srv.perimetreDesserte || ""} ${srv.collectiviteCompetente || ""} ${
+          srv.gestionnaire || ""
+        }`
       );
       return matchesQueryTokens(haystack, serviceQuery);
     }
@@ -584,6 +665,8 @@ export default function TerritoireSommePage() {
     const directItems: DisplayServiceItem[] = [];
     for (let i = 0; i < (commune.services || []).length; i++) {
       const srv = commune.services[i];
+      // Ignorer les anciennes fiches brutes "France Services" désormais unifiées dans "Service public & France Services"
+      if (normalizeSearch(srv.categorie) === "france services") continue;
       if (!matchesServiceFilters(srv)) continue;
 
       const implInsee = srv.implantationCommuneInsee || commune.insee;
@@ -606,12 +689,15 @@ export default function TerritoireSommePage() {
       directItems.push({
         ...srv,
         implantationCommuneInsee: implInsee,
-        implantationCommuneNom: srv.implantationCommuneNom || implCommune?.nom || commune.nom,
+        implantationCommuneNom:
+          srv.implantationCommuneNom || implCommune?.nom || commune.nom,
         communeOrigineNom: commune.nom,
         communeOrigineCp: commune.codePostal,
         communeOrigineInsee: commune.insee,
         niveauAffichage: 1,
-        isIntercommunalManaged: intercoKeys.has(getServiceCanonicalKey(srv, i)),
+        isIntercommunalManaged: intercoKeys.has(
+          getServiceCanonicalKey(srv, i)
+        ),
         distanceDepuisSelectionKm: distKm,
       });
     }
@@ -628,7 +714,15 @@ export default function TerritoireSommePage() {
     });
 
     return deduped;
-  }, [data, commune, communeByInsee, activeEpci, userCoords, selectedCategory, serviceQuery]);
+  }, [
+    data,
+    commune,
+    communeByInsee,
+    activeEpci,
+    userCoords,
+    selectedCategory,
+    serviceQuery,
+  ]);
 
   function handleSelectCommune(id: string) {
     setSelectedId(id);
@@ -666,7 +760,9 @@ export default function TerritoireSommePage() {
       setSelectedId(nearest.id);
       setCommuneQuery("");
       setServiceQuery("");
-      setGeoInfo(`Commune sélectionnée par position : ${nearest.nom} (${nearest.codePostal})`);
+      setGeoInfo(
+        `Commune sélectionnée par position : ${nearest.nom} (${nearest.codePostal})`
+      );
     }
   }
 
@@ -675,7 +771,11 @@ export default function TerritoireSommePage() {
       const res = await fetch("https://ipwho.is/");
       if (!res.ok) throw new Error("IP geoloc indisponible");
       const json = await res.json();
-      if (json?.success && typeof json.latitude === "number" && typeof json.longitude === "number") {
+      if (
+        json?.success &&
+        typeof json.latitude === "number" &&
+        typeof json.longitude === "number"
+      ) {
         selectCommuneByCoords(json.latitude, json.longitude);
         return true;
       }
@@ -695,7 +795,9 @@ export default function TerritoireSommePage() {
       fallbackIpGeolocation().then((ok) => {
         setGeoLoading(false);
         if (!ok) {
-          setGeoError("La géolocalisation n'est pas prise en charge par ce navigateur.");
+          setGeoError(
+            "La géolocalisation n'est pas prise en charge par ce navigateur."
+          );
         }
       });
       return;
@@ -727,7 +829,8 @@ export default function TerritoireSommePage() {
     );
   }
 
-  const hasActiveServiceFilter = selectedCategory !== "ALL" || serviceQuery.trim().length > 0;
+  const hasActiveServiceFilter =
+    selectedCategory !== "ALL" || serviceQuery.trim().length > 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#07111F] via-[#091424] to-[#0B1728] text-slate-100">
@@ -738,7 +841,8 @@ export default function TerritoireSommePage() {
               href="https://toutpres.org/"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1E4A5F]/65 hover:bg-[#1E4A5F] border border-[#31C6FF]/35 text-xs font-bold text-white transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#31C6FF]" /> Portail Tout près !
+              <ArrowLeft className="w-3.5 h-3.5 text-[#31C6FF]" /> Portail Tout
+              près !
             </a>
 
             <a
@@ -751,13 +855,17 @@ export default function TerritoireSommePage() {
 
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#167D67]/35 border border-emerald-300/40 text-emerald-100 text-[11px] font-extrabold tracking-wide mb-3">
-              <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique • Somme (80)
+              <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire
+              &amp; Vie pratique • Somme (80)
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
               Services rattachés à votre commune
             </h1>
             <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
-              Sélectionnez une commune parmi les {data?.departement.totalCommunes ?? 771} communes de la Somme pour consulter directement les services disponibles, triés du plus proche au plus éloigné.
+              Sélectionnez une commune parmi les{" "}
+              {data?.departement.totalCommunes ?? 771} communes de la Somme pour
+              consulter directement les services disponibles, triés du plus
+              proche au plus éloigné.
             </p>
           </div>
         </div>
@@ -788,7 +896,8 @@ export default function TerritoireSommePage() {
                     {commune ? (
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] font-bold text-[#E8CE91]">
-                          {commune.nom} ({commune.codePostal} • INSEE {commune.insee})
+                          {commune.nom} ({commune.codePostal} • INSEE{" "}
+                          {commune.insee})
                         </span>
                         <button
                           type="button"
@@ -807,7 +916,8 @@ export default function TerritoireSommePage() {
 
                   {commune?.epciNom && (
                     <p className="text-[11px] text-slate-300">
-                      Communauté de communes / EPCI : <strong className="text-white">{commune.epciNom}</strong>
+                      Communauté de communes / EPCI :{" "}
+                      <strong className="text-white">{commune.epciNom}</strong>
                     </p>
                   )}
 
@@ -815,7 +925,10 @@ export default function TerritoireSommePage() {
                     <p className="text-[11px] text-slate-300">
                       Groupements / syndicats référencés :{" "}
                       <strong className="text-white">
-                        {commune.groupements.map((g) => g.nom).filter(Boolean).join(" • ")}
+                        {commune.groupements
+                          .map((g) => g.nom)
+                          .filter(Boolean)
+                          .join(" • ")}
                       </strong>
                     </p>
                   )}
@@ -950,7 +1063,8 @@ export default function TerritoireSommePage() {
                   Sélectionnez une commune pour afficher les services disponibles
                 </p>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-                  Vous verrez directement les services rattachés à la commune choisie, classés du plus proche au plus éloigné.
+                  Vous verrez directement les services rattachés à la commune
+                  choisie, classés du plus proche au plus éloigné.
                 </p>
               </section>
             )}
@@ -965,22 +1079,28 @@ export default function TerritoireSommePage() {
                       </div>
                       <div>
                         <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                          Commune {commune.insee} • {commune.epciNom || "EPCI non précisé"}
+                          Commune {commune.insee} •{" "}
+                          {commune.epciNom || "EPCI non précisé"}
                         </p>
                         <h2 className="text-xl font-black text-white">
-                          Services rattachés à la commune de {commune.nom} ({commune.codePostal})
+                          Services rattachés à la commune de {commune.nom} (
+                          {commune.codePostal})
                         </h2>
                       </div>
                     </div>
                     <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
-                      {communeServices.length} {communeServices.length > 1 ? "résultats" : "résultat"}
+                      {communeServices.length}{" "}
+                      {communeServices.length > 1 ? "résultats" : "résultat"}
                     </span>
                   </div>
 
                   {communeServices.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       {communeServices.map((srv, idx) => (
-                        <ServiceCard key={`commune-${commune.insee}-${idx}`} srv={srv} />
+                        <ServiceCard
+                          key={`commune-${commune.insee}-${idx}`}
+                          srv={srv}
+                        />
                       ))}
                     </div>
                   ) : (
