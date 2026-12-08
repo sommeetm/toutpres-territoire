@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T15:51:50.036Z",
+  "updatedAt": "2026-12-08T15:54:10.266Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -35,6 +35,11 @@
       "name": "france-services",
       "statut": "ok",
       "count": 1181
+    },
+    {
+      "name": "service-public",
+      "statut": "ok",
+      "count": 93
     }
   ],
   "communes": [
@@ -1726,6 +1731,617 @@
             "EPCI : CA de la Baie de Somme"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80001-chambre-de-commerce-et-d-industrie-cci-80-littoral-hauts-de-france-agence-d-abbeville-vallee-de-la-bresle",
+          "idService": "service-public-80001-chambre-de-commerce-et-d-industrie-cci-80-littoral-hauts-de-france-agence-d-abbeville-vallee-de-la-bresle",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Chambre de commerce et d'industrie (CCI) 80 - Littoral Hauts-de-France - Agence d'Abbeville-Vallée de la Bresle",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "Route des 2 Vallees 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 21 46 00 00",
+          "email": "contact@littoralhautsdefrance.cci.fr",
+          "siteWeb": "https://littoral-hautsdefrance.cci.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ],
+          "latitude": 50.110406,
+          "longitude": 1.866552,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-agence-france-travail-abbeville",
+          "idService": "service-public-80001-agence-france-travail-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail ABBEVILLE",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "11 Rue Paul Vimereu 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 50.100378,
+          "longitude": 1.866594,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-abbeville",
+          "idService": "service-public-80001-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "82 Rue Saint Gilles 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 20 14 14",
+          "email": "mlpm@mlpm.org",
+          "siteWeb": "https://www.mlpm.org/",
+          "horaires": [
+            "Lundi : 08h30 - 12h30 / 13h30 - 16h45",
+            "Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 50.10019,
+          "longitude": 1.840012,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-service-des-impots-des-entreprises-sie-antenne-abbeville",
+          "idService": "service-public-80001-service-des-impots-des-entreprises-sie-antenne-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Service des impôts des entreprises (SIE) - Antenne Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "44 Rue du Soleil Levant 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "08 06 80 78 07",
+          "email": "sie-somme@dgfip.finances.gouv.fr",
+          "siteWeb": "https://www.impots.gouv.fr/accueil",
+          "horaires": [],
+          "latitude": 50.108346,
+          "longitude": 1.848026,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-service-des-impots-des-particuliers-sip-abbeville",
+          "idService": "service-public-80001-service-des-impots-des-particuliers-sip-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Service des impôts des particuliers (SIP) - Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "44 Rue du Soleil Levant 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "08 09 40 14 01",
+          "email": null,
+          "siteWeb": "https://www.impots.gouv.fr/accueil",
+          "horaires": [
+            "Lundi au Vendredi : 08h45 - 12h30"
+          ],
+          "latitude": 50.108346,
+          "longitude": 1.848026,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-conseil-de-prud-hommes-d-abbeville",
+          "idService": "service-public-80001-conseil-de-prud-hommes-d-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Conseil de prud'hommes d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 25 37 31",
+          "email": null,
+          "siteWeb": "https://www.justice.fr/fiche/saisir-conseil-prud-hommes-cph",
+          "horaires": [
+            "Lundi : 09h00 - 11h45 / 14h00 - 16h45",
+            "Mardi : 09h00 - 11h45 / 14h00 - 16h45",
+            "Vendredi : 09h00 - 11h45 / 14h00 - 16h45",
+            "Jeudi : 09h00 - 17h00"
+          ],
+          "latitude": 50.105799,
+          "longitude": 1.828902,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-point-justice-du-tribunal-de-proximite-d-abbeville",
+          "idService": "service-public-80001-point-justice-du-tribunal-de-proximite-d-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice du Tribunal de Proximité d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 50.105799,
+          "longitude": 1.828902,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-point-justice-maison-des-adolescents-d-abbeville",
+          "idService": "service-public-80001-point-justice-maison-des-adolescents-d-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice Maison des Adolescents d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 50.105799,
+          "longitude": 1.828902,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-tribunal-de-proximite-d-abbeville",
+          "idService": "service-public-80001-tribunal-de-proximite-d-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Tribunal de proximité d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 25 37 30",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 50.105799,
+          "longitude": 1.828902,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-point-d-accueil-numerique-abbeville-sous-prefecture",
+          "idService": "service-public-80001-point-d-accueil-numerique-abbeville-sous-prefecture",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Point d'accueil numérique - Abbeville (Sous-préfecture)",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "19 Rue des Minimes 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 81 61",
+          "email": "sp-abbeville@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi : 08h30 - 11h45 / 13h30 - 16h30",
+            "Mardi : 08h30 - 11h45 / 13h30 - 16h15",
+            "Mercredi : 08h30 - 11h45 / 13h30 - 16h30",
+            "Jeudi : 13h30 - 16h30",
+            "Vendredi : 08h30 - 11h45"
+          ],
+          "latitude": 50.106797,
+          "longitude": 1.836654,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 5 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-sous-prefecture-abbeville",
+          "idService": "service-public-80001-sous-prefecture-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Sous-préfecture - Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "19 Rue des Minimes 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 80",
+          "email": "sp-abbeville@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi : 08h30 - 11h45 / 13h30 - 16h30",
+            "Mardi : 08h30 - 11h45 / 13h30 - 16h15",
+            "Mercredi : 08h30 - 11h45 / 13h30 - 16h30",
+            "Jeudi : 13h30 - 16h30"
+          ],
+          "latitude": 50.106797,
+          "longitude": 1.836654,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 4 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-caisse-d-allocations-familiales-caf-de-la-somme-accueil-d-abbeville",
+          "idService": "service-public-80001-caisse-d-allocations-familiales-caf-de-la-somme-accueil-d-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse d'allocations familiales (Caf) de la Somme - accueil d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "5 Rue Jean de Ponthieu 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "32 30",
+          "email": null,
+          "siteWeb": "https://www.caf.fr",
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 12h30 / 13h30 - 16h30",
+            "Jeudi au Vendredi : 08h30 - 12h30 / 13h30 - 16h30"
+          ],
+          "latitude": 50.106488,
+          "longitude": 1.832903,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80001-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-abbeville",
+          "idService": "service-public-80001-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-abbeville",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil d'Abbeville",
+          "commune": "Abbeville",
+          "codeInsee": "80001",
+          "codePostal": "80100",
+          "adresse": "5 Rue Jean de Ponthieu 80100 Abbeville",
+          "implantationCommuneInsee": "80001",
+          "implantationCommuneNom": "Abbeville",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 50.106488,
+          "longitude": 1.832903,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80001",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-80c11eca-845f-4a51-a394-79bc036ea4da-80001",
@@ -9552,6 +10168,148 @@
             "EPCI : CC du Pays du Coquelicot"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80016-relai-france-travail-albert",
+          "idService": "service-public-80016-relai-france-travail-albert",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Relai France Travail ALBERT",
+          "commune": "Albert",
+          "codeInsee": "80016",
+          "codePostal": "80300",
+          "adresse": "Avenue du Général Faidherbe 80300 Albert",
+          "implantationCommuneInsee": "80016",
+          "implantationCommuneNom": "Albert",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 50.006269,
+          "longitude": 2.661754,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80016",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80016-caisse-d-allocations-familiales-caf-de-la-somme-accueil-d-albert",
+          "idService": "service-public-80016-caisse-d-allocations-familiales-caf-de-la-somme-accueil-d-albert",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse d'allocations familiales (Caf) de la Somme - accueil d'Albert",
+          "commune": "Albert",
+          "codeInsee": "80016",
+          "codePostal": "80300",
+          "adresse": "Avenue Robert Solente 80300 Albert",
+          "implantationCommuneInsee": "80016",
+          "implantationCommuneNom": "Albert",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "32 30",
+          "email": null,
+          "siteWeb": "https://www.caf.fr",
+          "horaires": [
+            "Mardi : 09h00 - 12h00",
+            "Jeudi : 13h30 - 16h00"
+          ],
+          "latitude": 49.999054,
+          "longitude": 2.657158,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80016",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80016-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-albert",
+          "idService": "service-public-80016-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-d-albert",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil d'Albert",
+          "commune": "Albert",
+          "codeInsee": "80016",
+          "codePostal": "80300",
+          "adresse": "107 Avenue Robert Solente 80300 Albert",
+          "implantationCommuneInsee": "80016",
+          "implantationCommuneNom": "Albert",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.999251,
+          "longitude": 2.656642,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80016",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-34f950ef-ae40-4db5-b919-e6ae342c26b2-80016",
@@ -20056,6 +20814,2073 @@
             "EPCI : CA Amiens Métropole"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80021-chambre-d-agriculture-somme",
+          "idService": "service-public-80021-chambre-d-agriculture-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Chambre d'agriculture - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "19bis Rue Alexandre Dumas 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 33 69 00",
+          "email": "accueil@somme.chambagri.fr",
+          "siteWeb": "https://www.hautsdefrance.chambres-agriculture.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h15 - 12h15 / 13h30 - 17h30"
+          ],
+          "latitude": 49.870947,
+          "longitude": 2.303744,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-chambre-de-commerce-et-d-industrie-cci-80-amiens-picardie-siege-d-amiens",
+          "idService": "service-public-80021-chambre-de-commerce-et-d-industrie-cci-80-amiens-picardie-siege-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Chambre de commerce et d'industrie (CCI) 80 - Amiens-Picardie - Siège d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "6 Boulevard de Belfort 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 22 22",
+          "email": "contact@amiens-picardie.cci.fr",
+          "siteWeb": "https://hautsdefrance.cci.fr/amiens-picardie/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 17h30"
+          ],
+          "latitude": 49.890052,
+          "longitude": 2.305554,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-direction-departementale-de-l-emploi-du-travail-et-des-solidarites-ddets-somme",
+          "idService": "service-public-80021-direction-departementale-de-l-emploi-du-travail-et-des-solidarites-ddets-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Direction départementale de l'emploi, du travail et des solidarités (DDETS) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "40 Rue de la Vallée 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 64 26 88 00",
+          "email": "ddets@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 08h45 - 11h45"
+          ],
+          "latitude": 49.891748,
+          "longitude": 2.309712,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-direction-departementale-de-la-protection-des-populations-ddpp-somme",
+          "idService": "service-public-80021-direction-departementale-de-la-protection-des-populations-ddpp-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Direction départementale de la protection des populations (DDPP) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "53 Rue de la Vallée 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 64 26 87 00",
+          "email": "ddpp@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi : 14h00 - 16h00"
+          ],
+          "latitude": 49.891485,
+          "longitude": 2.311291,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-direction-departementale-des-territoires-et-de-la-mer-ddtm-somme",
+          "idService": "service-public-80021-direction-departementale-des-territoires-et-de-la-mer-ddtm-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Direction départementale des territoires et de la mer (DDTM) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "35 Rue de la Vallée 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 64 57 24 00",
+          "email": "ddtm-80@equipement-agriculture.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/Services-de-l-Etat/Agriculture-environnement-amenagement-et-logement/Direction-departementale-des-territoires-et-de-la-mer-de-la-Somme-DDTM-80",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15 / 13h30 - 16h45"
+          ],
+          "latitude": 49.891722,
+          "longitude": 2.310367,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-direction-des-services-departementaux-de-l-education-nationale-dsden-somme",
+          "idService": "service-public-80021-direction-des-services-departementaux-de-l-education-nationale-dsden-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Direction des services départementaux de l'Éducation nationale (DSDEN) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Rue Dejean 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 38 23",
+          "email": "ce.dsden80@ac-amiens.fr",
+          "siteWeb": "https://www.ac-amiens.fr/article/services-departementaux-de-la-somme-121600",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 13h30 - 17h30"
+          ],
+          "latitude": 49.890993,
+          "longitude": 2.317655,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-maison-departementale-des-personnes-handicapees-mdph-somme",
+          "idService": "service-public-80021-maison-departementale-des-personnes-handicapees-mdph-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Maison départementale des personnes handicapées (MDPH) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Esplanade Simone Veil 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 24 10",
+          "email": "mdph@somme.fr",
+          "siteWeb": "https://mdph.somme.fr",
+          "horaires": [
+            "Lundi : 12h30 - 16h30",
+            "Mardi au Vendredi : 08h45 - 12h15 / 13h30 - 16h30"
+          ],
+          "latitude": 49.893265,
+          "longitude": 2.285829,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-office-national-des-combattants-et-victimes-de-guerre-onacvg-service-departemental-somme",
+          "idService": "service-public-80021-office-national-des-combattants-et-victimes-de-guerre-onacvg-service-departemental-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Office national des combattants et victimes de guerre (ONaCVG) - Service départemental - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "53 Rue de la Vallée 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 71 67 00",
+          "email": null,
+          "siteWeb": "https://www.onac-vg.fr/",
+          "horaires": [
+            "Lundi au Jeudi : 09h00 - 12h00"
+          ],
+          "latitude": 49.891485,
+          "longitude": 2.311291,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-agence-france-travail-amiens-gare",
+          "idService": "service-public-80021-agence-france-travail-amiens-gare",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail AMIENS GARE",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Rue Paul Tellier 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 49.890897,
+          "longitude": 2.309278,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-agence-france-travail-amiens-sud",
+          "idService": "service-public-80021-agence-france-travail-amiens-sud",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail AMIENS SUD",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "1 PLACE DES MAGNOLIAS VILLAGE OASIS 80044 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 49.8987,
+          "longitude": 2.2847,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens",
+          "idService": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "10 Rue Gresset 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 50 04 50",
+          "email": "mlife.grandamienois@mlifega.fr",
+          "siteWeb": "http://www.mlifega.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h30",
+            "Mardi au Jeudi : 08h45 - 12h30 / 13h30 - 17h30",
+            "Vendredi : 08h45 - 12h30 / 13h30 - 16h30"
+          ],
+          "latitude": 49.893979,
+          "longitude": 2.294407,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens-nord",
+          "idService": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens-nord",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Nord",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "39 Rue De Lannoy 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 60 12 35 60",
+          "email": null,
+          "siteWeb": "http://www.mlifega.fr/",
+          "horaires": [],
+          "latitude": 49.891339,
+          "longitude": 2.284495,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens-ouest",
+          "idService": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens-ouest",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Ouest",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "30 Avenue de Picardie 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 69 26 00",
+          "email": null,
+          "siteWeb": "http://www.mlifega.fr/",
+          "horaires": [],
+          "latitude": 49.914315,
+          "longitude": 2.250302,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens-sud-et-est",
+          "idService": "service-public-80021-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-amiens-sud-et-est",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Amiens Sud et Est",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "Rue Blaise Pascal 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 46 23 64",
+          "email": null,
+          "siteWeb": "http://www.mlifega.fr/",
+          "horaires": [],
+          "latitude": 49.877927,
+          "longitude": 2.32047,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-direction-departementale-des-finances-publiques-ddfip-somme",
+          "idService": "service-public-80021-direction-departementale-des-finances-publiques-ddfip-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Direction départementale des finances publiques (DDFIP) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "22 Rue de l'Amiral Courbet 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 71 42 42",
+          "email": "ddfip80@dgfip.finances.gouv.fr",
+          "siteWeb": null,
+          "horaires": [
+            "Jeudi : 14h00 - 17h00"
+          ],
+          "latitude": 49.892136,
+          "longitude": 2.303269,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-service-des-impots-des-entreprises-sie-somme",
+          "idService": "service-public-80021-service-des-impots-des-entreprises-sie-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Service des impôts des entreprises (SIE) - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "3 Rue Pierre Rollin 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "08 06 80 78 07",
+          "email": null,
+          "siteWeb": "https://www.impots.gouv.fr/accueil",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15"
+          ],
+          "latitude": 49.874941,
+          "longitude": 2.316461,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-service-des-impots-des-particuliers-sip-amiens",
+          "idService": "service-public-80021-service-des-impots-des-particuliers-sip-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Service des impôts des particuliers (SIP) - Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "3 Rue Pierre Rollin 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "08 09 40 14 01",
+          "email": null,
+          "siteWeb": "https://www.impots.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15"
+          ],
+          "latitude": 49.874941,
+          "longitude": 2.316461,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-tresorerie-departementale-des-hopitaux-d-amiens",
+          "idService": "service-public-80021-tresorerie-departementale-des-hopitaux-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Trésorerie départementale des Hôpitaux d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "3 Rue Pierre Rollin 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 46 83 83",
+          "email": "t080008@dgfip.finances.gouv.fr",
+          "siteWeb": "https://www.impots.gouv.fr/accueil",
+          "horaires": [
+            "Lundi au Vendredi : 08h45 - 12h15"
+          ],
+          "latitude": 49.874941,
+          "longitude": 2.316461,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-tresorerie-grand-amiens-et-amendes",
+          "idService": "service-public-80021-tresorerie-grand-amiens-et-amendes",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Trésorerie Grand Amiens et Amendes",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "3 Rue Pierre Rollin 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 46 83 83",
+          "email": "t080007@dgfip.finances.gouv.fr",
+          "siteWeb": "https://www.amendes.gouv.fr/tai",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15"
+          ],
+          "latitude": 49.874941,
+          "longitude": 2.316461,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-bureau-d-aide-aux-victimes-du-tribunal-judiciaire-d-amiens",
+          "idService": "service-public-80021-bureau-d-aide-aux-victimes-du-tribunal-judiciaire-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Bureau d'aide aux victimes du tribunal judiciaire d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 35 00",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [
+            "Lundi : 09h00 - 17h30",
+            "Mardi : 09h00 - 18h30",
+            "Mercredi : 09h00 - 17h30",
+            "Jeudi : 09h00 - 17h30",
+            "Vendredi : 09h00 - 18h30"
+          ],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 5 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-conseil-de-prud-hommes-d-amiens",
+          "idService": "service-public-80021-conseil-de-prud-hommes-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Conseil de prud'hommes d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 46 50",
+          "email": null,
+          "siteWeb": "https://www.justice.fr/fiche/saisir-conseil-prud-hommes-cph",
+          "horaires": [
+            "Lundi au Jeudi : 08h30 - 12h15 / 12h45 - 17h15",
+            "Vendredi : 08h15 - 17h15 / 09h00 - 12h15"
+          ],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-cour-d-appel-d-amiens",
+          "idService": "service-public-80021-cour-d-appel-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Cour d'appel d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 35 00",
+          "email": null,
+          "siteWeb": "http://www.ca-amiens.justice.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 13h30 - 16h30"
+          ],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-maison-de-justice-et-du-droit-d-amiens",
+          "idService": "service-public-80021-maison-de-justice-et-du-droit-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Maison de justice et du droit d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 22 29 90",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-de-la-maison-d-arret-d-amiens",
+          "idService": "service-public-80021-point-justice-de-la-maison-d-arret-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice de la Maison d'arrêt d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-maison-de-la-justice-et-du-droit-d-amiens",
+          "idService": "service-public-80021-point-justice-maison-de-la-justice-et-du-droit-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice Maison de la justice et du droit d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 22 29 90",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-maison-des-avocats-d-amiens",
+          "idService": "service-public-80021-point-justice-maison-des-avocats-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice Maison des Avocats d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-spip-amiens",
+          "idService": "service-public-80021-point-justice-spip-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice SPIP Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-telephonique-d-amiens",
+          "idService": "service-public-80021-point-justice-telephonique-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice téléphonique d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-universite",
+          "idService": "service-public-80021-point-justice-universite",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice Université",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-du-tribunal-judiciaire-d-amiens",
+          "idService": "service-public-80021-point-justice-du-tribunal-judiciaire-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice du Tribunal judiciaire d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-espace-dewailly-d-amiens",
+          "idService": "service-public-80021-point-justice-espace-dewailly-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice Espace Dewailly d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 42 70",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-justice-maison-des-adolescents-d-amiens",
+          "idService": "service-public-80021-point-justice-maison-des-adolescents-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice Maison des Adolescents d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-pole-specialise-en-matiere-de-violence-intrafamiliales-de-la-cour-d-appel-d-amiens",
+          "idService": "service-public-80021-pole-specialise-en-matiere-de-violence-intrafamiliales-de-la-cour-d-appel-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Pôle spécialisé en matière de violence intrafamiliales de la Cour d'appel d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-pole-specialise-en-matiere-de-violence-intrafamiliales-du-tribunal-judiciaire-d-amiens",
+          "idService": "service-public-80021-pole-specialise-en-matiere-de-violence-intrafamiliales-du-tribunal-judiciaire-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Pôle spécialisé en matière de violence intrafamiliales du Tribunal judiciaire d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-tribunal-administratif-amiens",
+          "idService": "service-public-80021-tribunal-administratif-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Tribunal administratif - Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "14 Rue Lemerchier 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 33 61 70",
+          "email": "greffe.ta-amiens@juradm.fr",
+          "siteWeb": "https://amiens.tribunal-administratif.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h00 / 13h30 - 16h30"
+          ],
+          "latitude": 49.886815,
+          "longitude": 2.299577,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-tribunal-de-commerce-d-amiens",
+          "idService": "service-public-80021-tribunal-de-commerce-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Tribunal de commerce d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 91 43 23",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-tribunal-judiciaire-d-amiens",
+          "idService": "service-public-80021-tribunal-judiciaire-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Tribunal judiciaire d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 35 00",
+          "email": null,
+          "siteWeb": "http://www.justice.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h30"
+          ],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-tribunal-pour-enfants-d-amiens",
+          "idService": "service-public-80021-tribunal-pour-enfants-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Tribunal pour enfants d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 82 35 00",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.903041,
+          "longitude": 2.292605,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-point-d-accueil-numerique-amiens-prefecture",
+          "idService": "service-public-80021-point-d-accueil-numerique-amiens-prefecture",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Point d'accueil numérique - Amiens (Préfecture)",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "51 Rue de la République 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 80",
+          "email": "pref-courrier@somme.gouv.fr",
+          "siteWeb": "http://www.somme.gouv.fr",
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 11h30",
+            "Mercredi : 08h30 - 11h30 / 13h00 - 15h30",
+            "Jeudi au Vendredi : 08h30 - 11h30"
+          ],
+          "latitude": 49.890438,
+          "longitude": 2.296118,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-prefecture-somme",
+          "idService": "service-public-80021-prefecture-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Préfecture - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "51 Rue de la République 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 80",
+          "email": "pref-courrier@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi au Mardi : 08h45 - 12h00",
+            "Mercredi : 08h45 - 12h00 / 13h45 - 16h00",
+            "Jeudi au Vendredi : 08h45 - 12h00"
+          ],
+          "latitude": 49.890438,
+          "longitude": 2.296118,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-secretariat-general-de-la-prefecture-somme",
+          "idService": "service-public-80021-secretariat-general-de-la-prefecture-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Secrétariat général de la préfecture - Somme",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "51 Rue de la République 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 80",
+          "email": "pref-courrier@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [],
+          "latitude": 49.890438,
+          "longitude": 2.296118,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-caisse-d-allocations-familiales-caf-de-la-somme-siege-d-amiens",
+          "idService": "service-public-80021-caisse-d-allocations-familiales-caf-de-la-somme-siege-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse d'allocations familiales (Caf) de la Somme - siège d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "9 Boulevard Maignan Larivière 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "32 30",
+          "email": null,
+          "siteWeb": "https://www.caf.fr",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 16h30"
+          ],
+          "latitude": 49.889667,
+          "longitude": 2.293374,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-siege-d-amiens",
+          "idService": "service-public-80021-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-siege-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - siège d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "8 Place Louis Sellier 80000 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h30"
+          ],
+          "latitude": 49.898754,
+          "longitude": 2.288871,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-mutualite-sociale-agricole-msa-picardie-accueil-de-boves",
+          "idService": "service-public-80021-mutualite-sociale-agricole-msa-picardie-accueil-de-boves",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Mutualité sociale agricole (MSA) Picardie - accueil de Boves",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80000",
+          "adresse": "6 rue de l'Île-Mystérieuse 80440 Boves",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 80 60 02",
+          "email": null,
+          "siteWeb": "https://picardie.msa.fr/lfp",
+          "horaires": [],
+          "latitude": 49.8987,
+          "longitude": 2.2847,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80021-urssaf-picardie-siege-d-amiens",
+          "idService": "service-public-80021-urssaf-picardie-siege-d-amiens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Urssaf Picardie - siège d'Amiens",
+          "commune": "Amiens",
+          "codeInsee": "80021",
+          "codePostal": "80090",
+          "adresse": "1 Avenue du Danemark 80090 Amiens",
+          "implantationCommuneInsee": "80021",
+          "implantationCommuneNom": "Amiens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "39 57",
+          "email": null,
+          "siteWeb": "https://www.urssaf.fr",
+          "horaires": [],
+          "latitude": 49.869817,
+          "longitude": 2.284089,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80021"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-813df9f8-4e1c-442d-8a20-160f51bc4e3b-80021",
@@ -64506,6 +67331,54 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80131-chambre-de-metiers-et-de-l-artisanat-cma-somme",
+          "idService": "service-public-80131-chambre-de-metiers-et-de-l-artisanat-cma-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Chambre de métiers et de l'artisanat (CMA) - Somme",
+          "commune": "Boves",
+          "codeInsee": "80131",
+          "codePostal": "80440",
+          "adresse": "7 Rue de l'Île Mystérieuse 80440 Boves",
+          "implantationCommuneInsee": "80131",
+          "implantationCommuneNom": "Boves",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "09 72 72 72 07",
+          "email": "contact@cma-hautsdefrance.fr",
+          "siteWeb": "https://www.cma-hautsdefrance.fr",
+          "horaires": [
+            "Lundi au Jeudi : 08h30 - 12h00 / 13h00 - 17h00",
+            "Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 49.866412,
+          "longitude": 2.364803,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80131",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-813df9f8-4e1c-442d-8a20-160f51bc4e3b-80131",
           "idService": "sp:813df9f8-4e1c-442d-8a20-160f51bc4e3b",
           "categorie": "Police & Gendarmerie",
@@ -79711,6 +82584,50 @@
             "EPCI : CA Amiens Métropole"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80164-point-justice-du-ccas-de-camon",
+          "idService": "service-public-80164-point-justice-du-ccas-de-camon",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice du CCAS de Camon",
+          "commune": "Camon",
+          "codeInsee": "80164",
+          "codePostal": "80450",
+          "adresse": "Camon",
+          "implantationCommuneInsee": "80164",
+          "implantationCommuneNom": "Camon",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.900914,
+          "longitude": 2.356551,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80164"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-67bd5629-46fe-401d-b8ab-fa43061de6d5-80164",
@@ -98285,6 +101202,50 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80212-point-justice-du-ccas-de-corbie",
+          "idService": "service-public-80212-point-justice-du-ccas-de-corbie",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice du CCAS de Corbie",
+          "commune": "Corbie",
+          "codeInsee": "80212",
+          "codePostal": "80800",
+          "adresse": "Corbie",
+          "implantationCommuneInsee": "80212",
+          "implantationCommuneNom": "Corbie",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.912251,
+          "longitude": 2.50516,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80212"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-686bb08a-1098-4e41-bb7f-70bfa995f125-80212",
           "idService": "sp:686bb08a-1098-4e41-bb7f-70bfa995f125",
           "categorie": "Police & Gendarmerie",
@@ -115674,6 +118635,97 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80253-agence-france-travail-doullens",
+          "idService": "service-public-80253-agence-france-travail-doullens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail DOULLENS",
+          "commune": "Doullens",
+          "codeInsee": "80253",
+          "codePostal": "80600",
+          "adresse": "4b Rue des 9 Moulins 80600 Doullens",
+          "implantationCommuneInsee": "80253",
+          "implantationCommuneNom": "Doullens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 50.159246,
+          "longitude": 2.339451,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80253",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80253-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-doullens",
+          "idService": "service-public-80253-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-doullens",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Doullens",
+          "commune": "Doullens",
+          "codeInsee": "80253",
+          "codePostal": "80600",
+          "adresse": "11 Boulevard Ernest Déhée 80600 Doullens",
+          "implantationCommuneInsee": "80253",
+          "implantationCommuneNom": "Doullens",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 50 04 50",
+          "email": "mlife.grandamienois@mlifega.fr",
+          "siteWeb": "http://www.mlifega.fr",
+          "horaires": [],
+          "latitude": 50.155517,
+          "longitude": 2.345914,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80253"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-49989704-4693-4f46-a179-5c1e2c5b266d-80253",
           "idService": "sp:49989704-4693-4f46-a179-5c1e2c5b266d",
           "categorie": "Police & Gendarmerie",
@@ -118524,6 +121576,99 @@
             "EPCI : CA Amiens Métropole"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80261-cap-emploi-somme",
+          "idService": "service-public-80261-cap-emploi-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Cap emploi - Somme",
+          "commune": "Dury",
+          "codeInsee": "80261",
+          "codePostal": "80480",
+          "adresse": "Allée de la Pépinière - Oasis 80480 Dury",
+          "implantationCommuneInsee": "80261",
+          "implantationCommuneNom": "Dury",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 89 00 99",
+          "email": "accueil@capemploi80.com",
+          "siteWeb": "https://www.capemploi-80.com/",
+          "horaires": [
+            "Lundi : 14h00 - 17h00",
+            "Mardi au Jeudi : 09h00 - 12h00 / 14h00 - 17h00",
+            "Vendredi : 09h00 - 12h00"
+          ],
+          "latitude": 49.860693,
+          "longitude": 2.279808,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80261",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80261-point-justice-epsm-somme",
+          "idService": "service-public-80261-point-justice-epsm-somme",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice EPSM Somme",
+          "commune": "Dury",
+          "codeInsee": "80261",
+          "codePostal": "80480",
+          "adresse": "Dury",
+          "implantationCommuneInsee": "80261",
+          "implantationCommuneNom": "Dury",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.858514,
+          "longitude": 2.274577,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80261"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-813df9f8-4e1c-442d-8a20-160f51bc4e3b-80261",
@@ -140080,6 +143225,54 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80318-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-flixecourt",
+          "idService": "service-public-80318-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-flixecourt",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Flixecourt",
+          "commune": "Flixecourt",
+          "codeInsee": "80318",
+          "codePostal": "80420",
+          "adresse": "5 Rue de la Catiche 80420 Flixecourt",
+          "implantationCommuneInsee": "80318",
+          "implantationCommuneNom": "Flixecourt",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 12h30 / 13h30 - 17h00",
+            "Jeudi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 50.01514,
+          "longitude": 2.082733,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80318",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-cf5307c5-4966-473e-95c2-ab18f626ffb1-80318",
           "idService": "sp:cf5307c5-4966-473e-95c2-ab18f626ffb1",
           "categorie": "Police & Gendarmerie",
@@ -157988,6 +161181,149 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80368-agence-france-travail-friville-escarbotin",
+          "idService": "service-public-80368-agence-france-travail-friville-escarbotin",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail FRIVILLE ESCARBOTIN",
+          "commune": "Friville-Escarbotin",
+          "codeInsee": "80368",
+          "codePostal": "80130",
+          "adresse": "191bis Rue Henri Barbusse 80130 Friville-Escarbotin",
+          "implantationCommuneInsee": "80368",
+          "implantationCommuneNom": "Friville-Escarbotin",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 50.081726,
+          "longitude": 1.54391,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80368",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80368-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-friville-escarbotin",
+          "idService": "service-public-80368-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-friville-escarbotin",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Friville-Escarbotin",
+          "commune": "Friville-Escarbotin",
+          "codeInsee": "80368",
+          "codePostal": "80130",
+          "adresse": "10 Rue Henri Barbusse 80130 Friville-Escarbotin",
+          "implantationCommuneInsee": "80368",
+          "implantationCommuneNom": "Friville-Escarbotin",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 20 14 14",
+          "email": "mlpm@mlpm.org",
+          "siteWeb": "https://www.mlpm.org/",
+          "horaires": [
+            "Lundi : 08h30 - 12h30 / 13h30 - 16h45",
+            "Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 50.090246,
+          "longitude": 1.548482,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80368",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80368-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-friville-escarbotin",
+          "idService": "service-public-80368-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-friville-escarbotin",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Friville-Escarbotin",
+          "commune": "Friville-Escarbotin",
+          "codeInsee": "80368",
+          "codePostal": "80130",
+          "adresse": "71 Rue Voltaire 80130 Friville-Escarbotin",
+          "implantationCommuneInsee": "80368",
+          "implantationCommuneNom": "Friville-Escarbotin",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Mercredi : 08h30 - 12h30 / 13h30 - 17h30",
+            "Vendredi : 08h30 - 12h30 / 13h30 - 17h30"
+          ],
+          "latitude": 50.078932,
+          "longitude": 1.547266,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80368",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-f6ad612b-2fea-410e-8d95-20fb58e6fdd8-80368",
           "idService": "sp:f6ad612b-2fea-410e-8d95-20fb58e6fdd8",
           "categorie": "Police & Gendarmerie",
@@ -173803,6 +177139,141 @@
             "EPCI : CC de l'Est de la Somme"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80410-agence-france-travail-ham",
+          "idService": "service-public-80410-agence-france-travail-ham",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail HAM",
+          "commune": "Ham",
+          "codeInsee": "80410",
+          "codePostal": "80400",
+          "adresse": "Rue Baudelaire 80400 Ham",
+          "implantationCommuneInsee": "80410",
+          "implantationCommuneNom": "Ham",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 49.759029,
+          "longitude": 3.075317,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80410",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80410-point-justice-maison-de-quartier-ham",
+          "idService": "service-public-80410-point-justice-maison-de-quartier-ham",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice Maison de quartier Ham",
+          "commune": "Ham",
+          "codeInsee": "80410",
+          "codePostal": "80400",
+          "adresse": "Ham",
+          "implantationCommuneInsee": "80410",
+          "implantationCommuneNom": "Ham",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": null,
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.746377,
+          "longitude": 3.08118,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80410"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80410-caisse-d-allocations-familiales-caf-de-la-somme-accueil-de-ham",
+          "idService": "service-public-80410-caisse-d-allocations-familiales-caf-de-la-somme-accueil-de-ham",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse d'allocations familiales (Caf) de la Somme - accueil de Ham",
+          "commune": "Ham",
+          "codeInsee": "80410",
+          "codePostal": "80400",
+          "adresse": "12 Rue Louis Braille 80400 Ham",
+          "implantationCommuneInsee": "80410",
+          "implantationCommuneNom": "Ham",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "32 30",
+          "email": null,
+          "siteWeb": "https://www.caf.fr",
+          "horaires": [],
+          "latitude": 49.742688,
+          "longitude": 3.076041,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80410"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-4b4b5c59-97b6-4598-845a-40f03ec75398-80410",
@@ -235841,6 +239312,191 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80561-agence-france-travail-montdidier",
+          "idService": "service-public-80561-agence-france-travail-montdidier",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail MONTDIDIER",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "8 Rue de Marthe 80500 Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 49.646448,
+          "longitude": 2.58862,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80561-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-montdidier",
+          "idService": "service-public-80561-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-montdidier",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Montdidier",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "4b Rue Thory 80500 Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 37 00 14",
+          "email": "mlcp@mlcp.org",
+          "siteWeb": "https://www.mlcp.org/",
+          "horaires": [],
+          "latitude": 49.647009,
+          "longitude": 2.569932,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80561-point-d-accueil-numerique-montdidier-sous-prefecture",
+          "idService": "service-public-80561-point-d-accueil-numerique-montdidier-sous-prefecture",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Point d'accueil numérique - Montdidier (Sous-préfecture)",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "41 Rue Jean Jaures 80500 Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 22",
+          "email": "sp-montdidier@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/Demarches/Point-d-Accueil-Numerique",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h30"
+          ],
+          "latitude": 49.642003,
+          "longitude": 2.56443,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80561-sous-prefecture-montdidier",
+          "idService": "service-public-80561-sous-prefecture-montdidier",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Sous-préfecture - Montdidier",
+          "commune": "Montdidier",
+          "codeInsee": "80561",
+          "codePostal": "80500",
+          "adresse": "41 Rue Jean Jaures 80500 Montdidier",
+          "implantationCommuneInsee": "80561",
+          "implantationCommuneNom": "Montdidier",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 22",
+          "email": "sp-montdidier@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ],
+          "latitude": 49.642003,
+          "longitude": 2.56443,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80561",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-bcd456e2-e3c8-4ddc-a491-ef31adfb75fd-80561",
           "idService": "sp:bcd456e2-e3c8-4ddc-a491-ef31adfb75fd",
           "categorie": "Police & Gendarmerie",
@@ -254854,6 +258510,53 @@
           "collecteur": "decheteries"
         },
         {
+          "id": "service-public-80613-chambre-de-commerce-et-d-industrie-cci-80-amiens-picardie-agence-de-oust-marest",
+          "idService": "service-public-80613-chambre-de-commerce-et-d-industrie-cci-80-amiens-picardie-agence-de-oust-marest",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Chambre de commerce et d'industrie (CCI) 80 - Amiens-Picardie - Agence de Oust Marest",
+          "commune": "Oust-Marest",
+          "codeInsee": "80613",
+          "codePostal": "80460",
+          "adresse": "1 Rue des Energies Nouvelles 80460 Oust-Marest",
+          "implantationCommuneInsee": "80613",
+          "implantationCommuneNom": "Oust-Marest",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 21 46 00 00",
+          "email": "contact@amiens-picardie.cci.fr",
+          "siteWeb": "https://hautsdefrance.cci.fr/amiens-picardie/",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ],
+          "latitude": 50.062716,
+          "longitude": 1.464889,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80613",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
           "id": "sp-securite-f6ad612b-2fea-410e-8d95-20fb58e6fdd8-80613",
           "idService": "sp:f6ad612b-2fea-410e-8d95-20fb58e6fdd8",
           "categorie": "Police & Gendarmerie",
@@ -258141,6 +261844,517 @@
             "EPCI : CC de la Haute Somme (Combles - Péronne - Roisel)"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80620-chambre-de-commerce-et-d-industrie-cci-80-amiens-picardie-agence-de-peronne",
+          "idService": "service-public-80620-chambre-de-commerce-et-d-industrie-cci-80-amiens-picardie-agence-de-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "administration_publique",
+          "nom": "Chambre de commerce et d'industrie (CCI) 80 - Amiens-Picardie - Agence de Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "7 Rue des Chanoines 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 73 36 36",
+          "email": null,
+          "siteWeb": "https://hautsdefrance.cci.fr/amiens-picardie/",
+          "horaires": [
+            "Lundi au Jeudi : 08h30 - 12h00 / 13h30 - 17h00",
+            "Vendredi : 08h30 - 12h00 / 13h30 - 16h30"
+          ],
+          "latitude": 49.92711,
+          "longitude": 2.933055,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-agence-france-travail-peronne-albert",
+          "idService": "service-public-80620-agence-france-travail-peronne-albert",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Agence France Travail PERONNE-ALBERT",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "4bis Avenue Danicourt 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "3949",
+          "email": null,
+          "siteWeb": "https://www.francetravail.fr/accueil/",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30"
+          ],
+          "latitude": 49.932491,
+          "longitude": 2.940673,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-peronne",
+          "idService": "service-public-80620-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "8 Rue de la Madeleine 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 84 73 65",
+          "email": "contact@meef-shs.fr",
+          "siteWeb": "http://www.meef-shs.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.930596,
+          "longitude": 2.934718,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-service-des-impots-des-particuliers-sip-peronne",
+          "idService": "service-public-80620-service-des-impots-des-particuliers-sip-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "finances_publiques",
+          "nom": "Service des impôts des particuliers (SIP) - Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "2 Avenue Charles de Gaulle 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "08 09 40 14 01",
+          "email": null,
+          "siteWeb": "https://www.impots.gouv.fr/accueil",
+          "horaires": [
+            "Lundi au Vendredi : 09h00 - 12h30"
+          ],
+          "latitude": 49.935629,
+          "longitude": 2.938863,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-conseil-de-prud-hommes-de-peronne",
+          "idService": "service-public-80620-conseil-de-prud-hommes-de-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Conseil de prud'hommes de Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 84 72 80",
+          "email": null,
+          "siteWeb": "https://www.justice.fr/fiche/saisir-conseil-prud-hommes-cph",
+          "horaires": [
+            "Lundi : 09h00 - 17h00 / 09h00 - 12h00",
+            "Mardi au Vendredi : 09h00 - 12h00 / 14h00 - 16h00"
+          ],
+          "latitude": 49.927386,
+          "longitude": 2.925254,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-point-justice-en-maison-des-adolescents-est-somme-peronne",
+          "idService": "service-public-80620-point-justice-en-maison-des-adolescents-est-somme-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point justice en Maison des adolescents Est Somme - Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 60 03 90 90",
+          "email": "mda-est@somme.fr",
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.927386,
+          "longitude": 2.925254,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-point-justice-du-tribunal-proximite-de-peronne",
+          "idService": "service-public-80620-point-justice-du-tribunal-proximite-de-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Point-justice du Tribunal Proximité de Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 45 03 51",
+          "email": null,
+          "siteWeb": "https://www.cdad-somme.fr",
+          "horaires": [],
+          "latitude": 49.927386,
+          "longitude": 2.925254,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-tribunal-de-proximite-de-peronne",
+          "idService": "service-public-80620-tribunal-de-proximite-de-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "justice",
+          "nom": "Tribunal de proximité de Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 84 72 80",
+          "email": null,
+          "siteWeb": null,
+          "horaires": [],
+          "latitude": 49.927386,
+          "longitude": 2.925254,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-point-d-accueil-numerique-peronne-sous-prefecture",
+          "idService": "service-public-80620-point-d-accueil-numerique-peronne-sous-prefecture",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Point d'accueil numérique - Péronne (Sous-préfecture)",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "25 Avenue Charles Boulanger 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 05",
+          "email": "sp-peronne@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr",
+          "horaires": [
+            "Lundi au Vendredi : 08h30 - 12h15 / 13h45 - 16h30"
+          ],
+          "latitude": 49.933406,
+          "longitude": 2.933358,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-sous-prefecture-peronne",
+          "idService": "service-public-80620-sous-prefecture-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "prefecture",
+          "nom": "Sous-préfecture - Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "25 Avenue Charles Boulanger 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 97 80 05",
+          "email": "sp-peronne@somme.gouv.fr",
+          "siteWeb": "https://www.somme.gouv.fr/",
+          "horaires": [
+            "Lundi au Vendredi : 08h45 - 12h30"
+          ],
+          "latitude": 49.933406,
+          "longitude": 2.933358,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 1 plage(s)"
+          ],
+          "collecteur": "service-public"
+        },
+        {
+          "id": "service-public-80620-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-peronne",
+          "idService": "service-public-80620-caisse-primaire-d-assurance-maladie-cpam-de-la-somme-accueil-de-peronne",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "protection_sociale",
+          "nom": "Caisse primaire d'assurance maladie (CPAM) de la Somme - accueil de Péronne",
+          "commune": "Péronne",
+          "codeInsee": "80620",
+          "codePostal": "80200",
+          "adresse": "Rue Jules Ferry 80200 Péronne",
+          "implantationCommuneInsee": "80620",
+          "implantationCommuneNom": "Péronne",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "36 46",
+          "email": null,
+          "siteWeb": "https://www.ameli.fr",
+          "horaires": [
+            "Lundi au Mardi : 08h30 - 12h30 / 13h30 - 17h00",
+            "Jeudi au Vendredi : 08h30 - 12h30 / 13h30 - 17h00"
+          ],
+          "latitude": 49.93773,
+          "longitude": 2.939779,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80620",
+            "Horaires : 2 plage(s)"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-15dabe09-9c85-4d91-8b82-515ff61fce4e-80620",
@@ -261743,6 +265957,55 @@
             "EPCI : CC Somme Sud-Ouest"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80630-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-poix-de-picardie",
+          "idService": "service-public-80630-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-poix-de-picardie",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Poix-de-Picardie",
+          "commune": "Poix-de-Picardie",
+          "codeInsee": "80630",
+          "codePostal": "80290",
+          "adresse": "14 Rue Saint Denis 80290 Poix-de-Picardie",
+          "implantationCommuneInsee": "80630",
+          "implantationCommuneNom": "Poix-de-Picardie",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 50 04 50",
+          "email": "mlife.grandamienois@mlifega.fr",
+          "siteWeb": "http://www.mlifega.fr",
+          "horaires": [
+            "Lundi : 13h30 - 17h30",
+            "Mardi au Jeudi : 08h45 - 12h30 / 13h30 - 17h30",
+            "Vendredi : 08h45 - 12h30 / 13h30 - 16h30"
+          ],
+          "latitude": 49.774659,
+          "longitude": 1.982871,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80630",
+            "Horaires : 3 plage(s)"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-e225bc6e-a843-428a-bf44-9b9121b84ae2-80630",
@@ -284180,6 +288443,50 @@
             "EPCI : CC du Grand Roye"
           ],
           "collecteur": "decheteries"
+        },
+        {
+          "id": "service-public-80685-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-roye",
+          "idService": "service-public-80685-mission-locale-pour-l-insertion-professionnelle-et-sociale-des-jeunes-16-25-ans-roye",
+          "categorie": "Service public",
+          "categorieAffichage": "Service public",
+          "type": "emploi",
+          "nom": "Mission locale pour l'insertion professionnelle et sociale des jeunes (16-25 ans) - Roye",
+          "commune": "Roye",
+          "codeInsee": "80685",
+          "codePostal": "80700",
+          "adresse": "12 Boulevard des Glycines 80700 Roye",
+          "implantationCommuneInsee": "80685",
+          "implantationCommuneNom": "Roye",
+          "communeStrict": true,
+          "gestionnaire": "Administration publique",
+          "telephone": "03 22 87 23 82",
+          "email": "mlcp@mlcp.org",
+          "siteWeb": "https://www.mlcp.org/",
+          "horaires": [],
+          "latitude": 49.707323,
+          "longitude": 2.777712,
+          "siret": null,
+          "osmId": null,
+          "statutVerification": "confirme",
+          "rattachement": "confirme",
+          "motifRattachement": "Administration ou organisme public référencé dans l'Annuaire Service-Public",
+          "source": {
+            "type": "service_public",
+            "url": "https://api-lannuaire.service-public.fr/"
+          },
+          "sources": [
+            {
+              "type": "service_public",
+              "url": "https://api-lannuaire.service-public.fr/",
+              "dateCollecte": "2026-12-08"
+            }
+          ],
+          "dateCollecte": "2026-12-08",
+          "preuves": [
+            "Source : Annuaire Service-Public",
+            "Code INSEE : 80685"
+          ],
+          "collecteur": "service-public"
         },
         {
           "id": "sp-securite-13b1e5fd-ff87-4a49-94da-77428c676fb8-80685",
