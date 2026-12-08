@@ -98,12 +98,24 @@ export async function collectGendarmerie(deptCode, communesBase) {
       );
     if (!communeSite) continue;
 
-    const nom = cleanText(raw.nom || "") || `Brigade de gendarmerie - ${communeSite.nom}`;
+    const nom =
+      cleanText(raw.nom || "") || `Brigade de gendarmerie - ${communeSite.nom}`;
     const normNom = normalizeKeyPart(nom);
+    const unitType =
+      cleanText(raw.type_unite || "") ||
+      (normNom.includes("police municipale")
+        ? "police_municipale"
+        : normNom.includes("commissariat") || normNom.includes("police")
+          ? "police_nationale"
+          : "gendarmerie");
+
+    const isPoliceMunicipale = unitType === "police_municipale";
     const isAdminOnly =
-      normNom.includes("groupement de gendarmerie") ||
-      normNom.includes("compagnie de gendarmerie") ||
-      normNom.includes("escadron");
+      !isPoliceMunicipale &&
+      (normNom.includes("groupement de gendarmerie") ||
+        normNom.includes("compagnie de gendarmerie") ||
+        normNom.includes("escadron") ||
+        normNom.includes("direction departementale"));
 
     const cp = cleanText(raw.code_postal || "") || communeSite.codePostal;
     const voie = cleanText(raw.voie || "");
@@ -143,9 +155,17 @@ export async function collectGendarmerie(deptCode, communesBase) {
     const epciCode = communeSite.epciCode || communeSite.epci?.code || null;
     const epciNom = communeSite.epciNom || communeSite.epci?.nom || null;
 
+    const gestionnaire = isPoliceMunicipale
+      ? `Commune de ${communeSite.nom}`
+      : unitType === "police_nationale"
+        ? "Police nationale"
+        : "Gendarmerie nationale";
+
     normalizedUnits.push({
       spId: cleanText(raw.id || ""),
+      unitType,
       nom,
+      isPoliceMunicipale,
       isAdminOnly,
       communeSite,
       epciCode,
@@ -155,28 +175,37 @@ export async function collectGendarmerie(deptCode, communesBase) {
       telephone: formatPhoneFr(raw.telephone || "") || null,
       siteWeb: cleanText(raw.url_service_public || raw.site_web || "") || null,
       horaires,
+      gestionnaire,
       latitude: lat ?? communeSite.lat,
       longitude: lon ?? communeSite.lon,
     });
   }
 
-  const brigades = normalizedUnits.filter((u) => !u.isAdminOnly);
+  // Unités territoriales pouvant desservir les communes voisines (hors police municipale et états-majors)
+  const territorialUnits = normalizedUnits.filter(
+    (u) => !u.isAdminOnly && !u.isPoliceMunicipale
+  );
+
   const byInsee = new Map();
   let totalFiches = 0;
 
   for (const commune of communesBase) {
     const epciCode = commune.epciCode || commune.epci?.code || null;
 
-    // 1. Unités implantées directement sur la commune
+    // 1. Toutes les unités implantées directement sur la commune (gendarmerie, police nationale, police municipale)
     const onCommune = normalizedUnits.filter(
       (u) => u.communeSite.code === commune.code
     );
 
-    let selected = [...onCommune];
+    const selected = [...onCommune];
 
-    // 2. Si pas de brigade locale, rattacher les brigades les plus proches (EPCI ou < 20 km)
-    if (selected.filter((u) => !u.isAdminOnly).length === 0 && brigades.length > 0) {
-      const ranked = brigades
+    // 2. Si ni brigade ni commissariat sur place, rattacher les unités les plus proches (EPCI ou <= 20 km)
+    const hasLocalTerritorialUnit = onCommune.some(
+      (u) => !u.isAdminOnly && !u.isPoliceMunicipale
+    );
+
+    if (!hasLocalTerritorialUnit && territorialUnits.length > 0) {
+      const ranked = territorialUnits
         .map((u) => ({
           unit: u,
           sameEpci: Boolean(epciCode && u.epciCode === epciCode),
@@ -205,16 +234,16 @@ export async function collectGendarmerie(deptCode, communesBase) {
 
     const fichesCommune = selected.map((unit) => {
       const id = unit.spId
-        ? `sp-gendarmerie-${unit.spId}-${commune.code}`
-        : `sp-gendarmerie-${slugify(unit.nom)}-${commune.code}`;
+        ? `sp-securite-${unit.spId}-${commune.code}`
+        : `sp-securite-${slugify(unit.nom)}-${commune.code}`;
       const isLocal = unit.communeSite.code === commune.code;
 
       return {
         id,
         idService: unit.spId ? `sp:${unit.spId}` : id,
-        categorie: "Gendarmerie & police",
-        categorieAffichage: "Gendarmerie & police",
-        type: "gendarmerie",
+        categorie: "Police & Gendarmerie",
+        categorieAffichage: "Police & Gendarmerie",
+        type: unit.unitType,
         nom: unit.nom,
         commune: commune.nom,
         codeInsee: commune.code,
@@ -222,8 +251,8 @@ export async function collectGendarmerie(deptCode, communesBase) {
         adresse: unit.adresse,
         implantationCommuneInsee: unit.communeSite.code,
         implantationCommuneNom: unit.communeSite.nom,
-        communeStrict: isLocal,
-        gestionnaire: "Gendarmerie nationale",
+        communeStrict: isLocal || unit.isPoliceMunicipale,
+        gestionnaire: unit.gestionnaire,
         telephone: unit.telephone,
         email: null,
         siteWeb: unit.siteWeb,
@@ -235,20 +264,16 @@ export async function collectGendarmerie(deptCode, communesBase) {
         statutVerification: "confirme",
         rattachement: isLocal ? "confirme" : "epci",
         motifRattachement: isLocal
-          ? `Brigade implantée sur ${commune.nom} (Annuaire Service Public)`
-          : `Brigade de proximité implantée à ${unit.communeSite.nom}`,
+          ? `Unité implantée sur ${commune.nom} (Annuaire Service Public)`
+          : `Unité de proximité implantée à ${unit.communeSite.nom}`,
         source: {
           type: "service_public",
-          url:
-            unit.siteWeb ||
-            "https://lannuaire.service-public.fr/",
+          url: unit.siteWeb || "https://lannuaire.service-public.fr/",
         },
         sources: [
           {
             type: "service_public",
-            url:
-              unit.siteWeb ||
-              "https://lannuaire.service-public.fr/",
+            url: unit.siteWeb || "https://lannuaire.service-public.fr/",
             ...(unit.spId ? { id: unit.spId } : {}),
             dateCollecte: COLLECT_DATE,
           },
@@ -266,7 +291,7 @@ export async function collectGendarmerie(deptCode, communesBase) {
   }
 
   console.log(
-    `[Gendarmerie] ${normalizedUnits.length} unités dans le ${deptCode}, ${totalFiches} rattachements publiés sur ${byInsee.size} communes.`
+    `[Police & Gendarmerie] ${normalizedUnits.length} unités dans le ${deptCode}, ${totalFiches} rattachements publiés sur ${byInsee.size} communes.`
   );
 
   return byInsee;
