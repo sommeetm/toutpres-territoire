@@ -13,11 +13,11 @@ import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
 const CATEGORY_LABEL = "Bibliothèque & culture";
-const MAX_PROXIMITE_KM = 30;
-const MAX_PROXIMITY_RESULTS = 5;
+const MAX_PROXIMITE_KM = 35;
+const MAX_PROXIMITY_RESULTS = 6;
 
 const CULTURE_RE =
-  /\b(bibliotheque|mediatheque|bibliobus|point\s+lecture|relais\s+lecture|ludotheque|musee|cinema|theatre|conservatoire|ecole\s+de\s+musique|centre\s+culturel|espace\s+culturel|salle\s+de\s+spectacle|archives\s+departementales|archives\s+municipales)\b/;
+  /\b(bibliotheque|mediatheque|bibliobus|lecture\s+publique|point\s+lecture|relais\s+lecture|ludotheque|musee|cinema|theatre|conservatoire|ecole\s+de\s+musique|centre\s+culturel|espace\s+culturel|salle\s+de\s+spectacle|archives\s+departementales|archives\s+municipales|patrimoine)\b/;
 
 const EXCLUDED_RE =
   /\b(mairie|hotel\s+de\s+ville|office\s+de\s+tourisme|syndicat\s+d\s*initiative|gendarmerie|commissariat|police|la\s+poste|decheterie|hopital|clinique)\b/;
@@ -47,7 +47,9 @@ function roundDistanceKm(dist) {
 function classifyCultureType(name) {
   const norm = normalizeKeyPart(name || "");
   if (
-    /\b(bibliobus|itinerant|itineraire|mobile|relais\s+lecture)\b/.test(norm)
+    /\b(bibliobus|itinerant|itineraire|mobile|relais\s+lecture|departementale\s+de\s+pret|lecture\s+publique)\b/.test(
+      norm
+    )
   ) {
     return "bibliotheque_itinerante";
   }
@@ -125,7 +127,7 @@ async function fetchServicePublicCulture(deptCode) {
   let total = Infinity;
   let pages = 0;
 
-  while (offset < total && pages < 120) {
+  while (offset < total && pages < 150) {
     pages += 1;
     const where = encodeURIComponent(
       `startswith(code_insee_commune, "${deptCode}")`
@@ -136,7 +138,7 @@ async function fetchServicePublicCulture(deptCode) {
       retries: 2,
       timeoutMs: 12000,
       label: `Service-Public Culture (${deptCode}, offset=${offset})`,
-      cacheNamespace: "service-public-culture-v3",
+      cacheNamespace: "service-public-culture-v4",
       cacheMaxAgeMs: 24 * 3600 * 1000,
     });
 
@@ -168,16 +170,20 @@ async function fetchServicePublicCulture(deptCode) {
   return records;
 }
 
-async function fetchCultureGouvLibraries(deptCode) {
-  const url =
-    "https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/adresses-des-bibliotheques-publiques/exports/json?lang=fr&timezone=Europe%2FParis";
+async function fetchCultureGouvDatasetExport(
+  datasetId,
+  deptCode,
+  label,
+  cacheNamespace
+) {
+  const url = `https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/${datasetId}/exports/json?lang=fr&timezone=Europe%2FParis`;
 
   try {
     const res = await fetchWithRetry(url, {
       retries: 2,
-      timeoutMs: 25000,
-      label: `Culture.gouv Bibliothèques (${deptCode})`,
-      cacheNamespace: "culture-gouv-bib-export-v1",
+      timeoutMs: 30000,
+      label: `${label} (${deptCode})`,
+      cacheNamespace,
       cacheMaxAgeMs: 24 * 3600 * 1000,
     });
 
@@ -198,9 +204,7 @@ async function fetchCultureGouvLibraries(deptCode) {
       );
     });
   } catch (err) {
-    console.warn(
-      `[${CATEGORY_LABEL}] Export bibliothèques data.culture.gouv.fr indisponible : ${err.message}`
-    );
+    console.warn(`[${CATEGORY_LABEL}] ${label} indisponible : ${err.message}`);
     return [];
   }
 }
@@ -215,9 +219,36 @@ export async function collectCulture(deptCode, communesBase) {
   const seenKeys = new Set();
   const allDirectItems = [];
 
-  // 1. Bibliothèques et médiathèques publiques (Ministère de la Culture — export JSON filtré)
-  const bibRows = await fetchCultureGouvLibraries(cleanDept);
-  for (const row of bibRows) {
+  // 1. Bibliothèques publiques (Ministère de la Culture — export JSON filtré)
+  const bibRows = await fetchCultureGouvDatasetExport(
+    "adresses-des-bibliotheques-publiques",
+    cleanDept,
+    "Culture.gouv Bibliothèques",
+    "culture-gouv-bib-export-v2"
+  );
+
+  // 2. Base Basilic des lieux et équipements culturels (Ministère de la Culture — export JSON filtré)
+  const basilicRows = await fetchCultureGouvDatasetExport(
+    "base-des-lieux-et-des-equipements-culturels",
+    cleanDept,
+    "Culture.gouv Basilic",
+    "culture-gouv-basilic-export-v2"
+  );
+
+  const cultureGouvCombined = [
+    ...bibRows.map((row) => ({
+      row,
+      dataset: "adresses-des-bibliotheques-publiques",
+      forceBib: true,
+    })),
+    ...basilicRows.map((row) => ({
+      row,
+      dataset: "base-des-lieux-et-des-equipements-culturels",
+      forceBib: false,
+    })),
+  ];
+
+  for (const { row, dataset, forceBib } of cultureGouvCombined) {
     const rawInsee = cleanText(
       row.code_insee || row.code_insee_commune || row.insee || ""
     );
@@ -230,22 +261,32 @@ export async function collectCulture(deptCode, communesBase) {
       null;
     if (!commune) continue;
 
+    const rawType = cleanText(
+      row.type_equipement_ou_lieu ||
+        row.type_bibliotheque ||
+        row.domaine ||
+        row.type ||
+        ""
+    );
     const nom = cleanText(
       row.nom ||
         row.nom_de_l_etablissement ||
         row.libelle_bibliotheque ||
         row.nom_bibliotheque ||
-        `Bibliothèque de ${commune.nom}`
+        row.nom_du_lieu ||
+        (forceBib ? `Bibliothèque de ${commune.nom}` : "")
     );
     if (!nom) continue;
+
+    const combinedNorm = normalizeKeyPart(`${rawType} ${nom}`);
+    if (EXCLUDED_RE.test(combinedNorm)) continue;
+    if (!forceBib && !CULTURE_RE.test(combinedNorm)) continue;
 
     const dedupeKey = `${commune.code}|${normalizeKeyPart(nom)}`;
     if (seenKeys.has(dedupeKey)) continue;
     seenKeys.add(dedupeKey);
 
-    const subType = classifyCultureType(
-      `${nom} ${row.type_bibliotheque || ""} ${row.type || ""}`
-    );
+    const subType = classifyCultureType(`${rawType} ${nom}`);
 
     const rawAddr = cleanText(
       [
@@ -301,7 +342,7 @@ export async function collectCulture(deptCode, communesBase) {
       }
     }
 
-    const id = `culture-bib-${commune.code}-${slugify(nom)}`;
+    const id = `culture-gouv-${commune.code}-${slugify(nom)}`;
 
     const item = {
       id,
@@ -316,6 +357,7 @@ export async function collectCulture(deptCode, communesBase) {
       adresse,
       implantationCommuneInsee: commune.code,
       implantationCommuneNom: commune.nom,
+      epciCode: commune.epciCode || null,
       communeStrict: true,
       distanceKm: 0,
       gestionnaire:
@@ -334,21 +376,21 @@ export async function collectCulture(deptCode, communesBase) {
       statutVerification: "confirme",
       rattachement: "confirme",
       motifRattachement:
-        "Bibliothèque ou médiathèque référencée par le Ministère de la Culture",
+        "Équipement culturel ou bibliothèque référencé par le Ministère de la Culture",
       source: {
         type: "ministere_culture",
-        url: "https://data.culture.gouv.fr/explore/dataset/adresses-des-bibliotheques-publiques/",
+        url: `https://data.culture.gouv.fr/explore/dataset/${dataset}/`,
       },
       sources: [
         {
           type: "ministere_culture",
-          url: "https://data.culture.gouv.fr/explore/dataset/adresses-des-bibliotheques-publiques/",
+          url: `https://data.culture.gouv.fr/explore/dataset/${dataset}/`,
           dateCollecte: COLLECT_DATE,
         },
       ],
       dateCollecte: COLLECT_DATE,
       preuves: [
-        "Source : Ministère de la Culture (Bibliothèques publiques)",
+        `Source : Ministère de la Culture (${dataset})`,
         `Code INSEE : ${commune.code}`,
       ],
     };
@@ -359,7 +401,7 @@ export async function collectCulture(deptCode, communesBase) {
     allDirectItems.push(item);
   }
 
-  // 2. Annuaire Service-Public (Archives départementales, musées, conservatoires, théâtres, médiathèques...)
+  // 3. Annuaire Service-Public (médiathèques, bibliobus, réseau de lecture, archives, musées, conservatoires...)
   const spRecords = await fetchServicePublicCulture(cleanDept);
 
   for (const r of spRecords) {
@@ -458,6 +500,7 @@ export async function collectCulture(deptCode, communesBase) {
               adresse,
         implantationCommuneInsee: primaryCommune.code,
         implantationCommuneNom: primaryCommune.nom,
+        epciCode: primaryCommune.epciCode || null,
         communeStrict,
         distanceKm: distKm,
         gestionnaire:
@@ -522,7 +565,7 @@ export async function collectCulture(deptCode, communesBase) {
     }
   }
 
-  // 3. Rattachement de proximité : médiathèques, bibliothèques & itinérants au plus près (rayon 30 km, max 5 fiches)
+  // 4. Rattachement élargi : équipements du même EPCI + médiathèques/bibliothèques/bibliobus au plus près (35 km, max 6)
   let proximityAttachedCommunes = 0;
 
   for (const commune of communesBase) {
@@ -537,16 +580,25 @@ export async function collectCulture(deptCode, communesBase) {
         srv.latitude,
         srv.longitude
       );
-      if (dist <= MAX_PROXIMITE_KM) {
-        candidates.push({ srv, dist });
+      const sameEpci =
+        Boolean(commune.epciCode) &&
+        Boolean(srv.epciCode) &&
+        commune.epciCode === srv.epciCode;
+
+      if (dist <= MAX_PROXIMITE_KM || (sameEpci && dist <= 45)) {
+        candidates.push({ srv, dist, sameEpci });
       }
     }
 
     if (candidates.length === 0) continue;
 
+    // Prioriser la distance réelle, puis l'appartenance au même EPCI, puis les médiathèques / bibliothèques / bibliobus
     candidates.sort((a, b) => {
       if (Math.abs(a.dist - b.dist) > 0.2) {
         return a.dist - b.dist;
+      }
+      if (a.sameEpci !== b.sameEpci) {
+        return a.sameEpci ? -1 : 1;
       }
       const aRead = isReadingOrItinerant(a.srv.type) ? 0 : 1;
       const bRead = isReadingOrItinerant(b.srv.type) ? 0 : 1;
@@ -556,6 +608,7 @@ export async function collectCulture(deptCode, communesBase) {
     const selected = [];
     const seenKeysProx = new Set();
 
+    // Garantir au moins la médiathèque / bibliothèque / bibliobus le plus proche
     const nearestReading = candidates.find(({ srv }) =>
       isReadingOrItinerant(srv.type)
     );
@@ -579,7 +632,7 @@ export async function collectCulture(deptCode, communesBase) {
 
     selected.sort((a, b) => a.dist - b.dist);
 
-    const attached = selected.map(({ srv, dist }) => {
+    const attached = selected.map(({ srv, dist, sameEpci }) => {
       const distanceKm = roundDistanceKm(dist);
       const proxId = `culture-prox-${commune.code}-${slugify(
         `${srv.nom}-${srv.implantationCommuneInsee}`
@@ -593,15 +646,21 @@ export async function collectCulture(deptCode, communesBase) {
         codeInsee: commune.code,
         communeStrict: false,
         distanceKm,
-        rattachement: "proximite",
-        motifRattachement: `Médiathèque / bibliothèque / équipement culturel de proximité situé à ${
-          srv.implantationCommuneNom
-        }${typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""}`,
+        rattachement: sameEpci ? "epci" : "proximite",
+        motifRattachement: sameEpci
+          ? `Équipement culturel / médiathèque intercommunale (${
+              commune.epciNom || "même EPCI"
+            }) situé à ${srv.implantationCommuneNom}${
+              typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+            }`
+          : `Médiathèque / bibliothèque / équipement culturel de proximité situé à ${
+              srv.implantationCommuneNom
+            }${typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""}`,
         preuves: [
           ...(srv.preuves || []),
-          `Rattachement de proximité : ${srv.implantationCommuneNom}${
-            typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
-          }`,
+          `Rattachement ${sameEpci ? "intercommunal (EPCI)" : "de proximité"} : ${
+            srv.implantationCommuneNom
+          }${typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""}`,
         ],
       };
     });
@@ -612,7 +671,7 @@ export async function collectCulture(deptCode, communesBase) {
     }
   }
 
-  // 4. Tri final strict du plus proche au plus loin
+  // 5. Tri final strict du plus proche au plus loin
   let totalPublished = 0;
   for (const list of byInsee.values()) {
     list.sort((a, b) => {
@@ -636,7 +695,7 @@ export async function collectCulture(deptCode, communesBase) {
   }
 
   console.log(
-    `[${CATEGORY_LABEL}] ${totalPublished} fiches publiées sur ${byInsee.size} communes (${allDirectItems.length} équipements directs, ${proximityAttachedCommunes} communes complétées par proximité — département ${cleanDept}).`
+    `[${CATEGORY_LABEL}] ${totalPublished} fiches publiées sur ${byInsee.size} communes (${allDirectItems.length} équipements directs, ${proximityAttachedCommunes} communes complétées par EPCI/proximité — département ${cleanDept}).`
   );
 
   return byInsee;
