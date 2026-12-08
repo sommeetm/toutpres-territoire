@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pré-extraction des points de contact La Poste via laposte-poincont2 + horaires laposte-ouvertur (Dept 80)."""
+"""Pré-extraction des bureaux de poste et agences postales (laposte-poincont2 + laposte-ouvertur, Dept 80)."""
 
 from datetime import date, datetime
 import json
@@ -14,7 +14,7 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/1.5 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/1.6 (+https://github.com/sommeetm)"
 DATASET_LINES_URL = "https://data.laposte.fr/data-fair/api/v1/datasets/laposte-poincont2/lines"
 OUVERTUR_LINES_URL = "https://data.laposte.fr/data-fair/api/v1/datasets/laposte-ouvertur/lines"
 
@@ -87,7 +87,20 @@ def is_dept_80(row: dict) -> bool:
     return dep == "80"
 
 
-def map_point_type(raw_type: str, nom: str) -> str:
+def is_relais_point(raw_type: str, nom: str) -> bool:
+    blob_type = normalize_str(raw_type)
+    blob_nom = normalize_str(nom)
+    if "relais" in blob_type or "relais" in blob_nom:
+        return True
+    if re.search(r"\brp\b", blob_type) or re.search(r"\brp\b", blob_nom):
+        return True
+    return False
+
+
+def map_point_type(raw_type: str, nom: str) -> str | None:
+    if is_relais_point(raw_type, nom):
+        return None
+
     blob = normalize_str(f"{raw_type} {nom}")
     if (
         "agence postale" in blob
@@ -95,8 +108,7 @@ def map_point_type(raw_type: str, nom: str) -> str:
         or bool(re.search(r"\b(apc|ap)\b", blob))
     ):
         return "agence_postale_communale"
-    if "relais" in blob:
-        return "relais_poste"
+
     return "bureau_de_poste"
 
 
@@ -174,7 +186,7 @@ def extract_plages_ligne(row: dict) -> list[str]:
 
 
 def fetch_horaires_by_identifiant(identifiants: list[str]) -> dict[str, dict]:
-    """Interroge laposte-ouvertur par lots sur les identifiants du département 80."""
+    """Interroge laposte-ouvertur par lots sur les identifiants retenus du département 80."""
     unique_ids = sorted({i.strip() for i in identifiants if i and i.strip()})
     if not unique_ids:
         return {}
@@ -236,7 +248,6 @@ def fetch_horaires_by_identifiant(identifiants: list[str]) -> dict[str, dict]:
         all_dates = sorted(by_date.keys())
         future_dates = [d for d in all_dates if d >= today_iso] or all_dates
 
-        # Semaine de référence : les 7 premières dates disponibles à partir d'aujourd'hui
         ref_dates = future_dates[:7]
         ref_by_weekday: dict[int, str] = {}
         for d_str in ref_dates:
@@ -246,7 +257,6 @@ def fetch_horaires_by_identifiant(identifiants: list[str]) -> dict[str, dict]:
                 plages = by_date[d_str]
                 ref_by_weekday[wd] = " / ".join(plages) if plages else ""
 
-        # Régime habituel par jour de semaine sur l'ensemble des dates futures disponibles
         freq_by_weekday: dict[int, dict[str, int]] = {i: {} for i in range(7)}
         for d_str in future_dates:
             dt = datetime.strptime(d_str, "%Y-%m-%d").date()
@@ -261,7 +271,6 @@ def fetch_horaires_by_identifiant(identifiants: list[str]) -> dict[str, dict]:
                     freq_by_weekday[wd].items(), key=lambda kv: kv[1]
                 )[0]
 
-        # Fermetures exceptionnelles futures par rapport au régime habituel
         exceptions_ferme: list[str] = []
         for d_str in future_dates:
             dt = datetime.strptime(d_str, "%Y-%m-%d").date()
@@ -319,6 +328,9 @@ def normalize_row(row: dict) -> dict | None:
         return None
 
     point_type = map_point_type(raw_type, nom_brut)
+    if point_type not in ("bureau_de_poste", "agence_postale_communale"):
+        return None
+
     nom_affiche = format_nom_affiche(nom_brut, point_type, insee, commune_clean)
     adresse = format_adresse(voie, cp, commune_clean)
 
@@ -407,13 +419,11 @@ def collect_laposte_somme() -> list[dict]:
         "agence_postale_communale": sum(
             1 for x in items if x["type_point"] == "agence_postale_communale"
         ),
-        "relais_poste": sum(1 for x in items if x["type_point"] == "relais_poste"),
     }
     log(
         f"[La Poste DataFair] Somme (80) : {len(items)} points retenus "
         f"(Bureaux: {counts['bureau_de_poste']}, "
-        f"Agences postales: {counts['agence_postale_communale']}, "
-        f"Relais: {counts['relais_poste']})."
+        f"Agences postales: {counts['agence_postale_communale']})."
     )
     return items
 
