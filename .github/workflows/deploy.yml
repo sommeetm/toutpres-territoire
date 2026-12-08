@@ -57,9 +57,9 @@ jobs:
       - name: Pre-extract official waste facilities (ADEME SINOE - Dept 80)
         run: python3 scripts/fetch-decheteries-sources.py
       - name: Pre-extract official gendarmerie units (Service-Public - Dept 80)
-        run: python3 scripts/fetch-gendarmerie-sources.py
-   - name: Pre-extract official postal points (SIRENE - Dept 80)
-     run: python3 scripts/fetch-laposte-sources.py
+        run: python3 scripts/fetch-gendarmerie-sources.p
+      - name: Pre-extract official postal points (SIRENE - Dept 80)
+        run: python3 scripts/fetch-laposte-sources.py
 
       - name: Generate Somme territory data
         run: npm run update-data
