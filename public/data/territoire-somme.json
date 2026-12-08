@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T09:03:39.868Z",
+  "updatedAt": "2026-12-08T09:15:48.417Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -25,6 +25,11 @@
       "name": "gendarmerie",
       "statut": "ok",
       "count": 1542
+    },
+    {
+      "name": "laposte",
+      "statut": "ok",
+      "count": 0
     }
   ],
   "communes": [
