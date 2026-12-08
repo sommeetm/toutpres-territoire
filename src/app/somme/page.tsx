@@ -108,7 +108,7 @@ const QUICK_CATEGORIES = [
   { id: "Mairie & démarches", label: "Mairie & quartiers" },
   { id: "Déchèterie", label: "Déchèterie" },
   { id: "France Services", label: "France Services" },
-  { id: "Gendarmerie & police", label: "Gendarmerie" },
+  { id: "Gendarmerie & police", label: "Gendarmerie & Police" },
   { id: "La Poste", label: "La Poste" },
   { id: "Santé & urgences", label: "Santé" },
   { id: "Tourisme & accueil", label: "Tourisme" },
