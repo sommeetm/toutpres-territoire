@@ -15,6 +15,12 @@ const CATEGORY_LABEL = "Bibliothèque & culture";
 const MAX_PROXIMITE_KM = 15;
 const MAX_PROXIMITY_RESULTS = 4;
 
+const CULTURE_RE =
+  /\b(bibliotheque|mediatheque|point\s+lecture|ludotheque|musee|cinema|theatre|conservatoire|ecole\s+de\s+musique|centre\s+culturel|espace\s+culturel|salle\s+de\s+spectacle|archives\s+departementales|archives\s+municipales)\b/;
+
+const EXCLUDED_RE =
+  /\b(mairie|hotel\s+de\s+ville|office\s+de\s+tourisme|syndicat\s+d\s*initiative|gendarmerie|commissariat|police|la\s+poste|decheterie|hopital|clinique)\b/;
+
 function haversineKm(lat1, lon1, lat2, lon2) {
   if (
     typeof lat1 !== "number" ||
@@ -37,170 +43,153 @@ function roundDistanceKm(dist) {
   return Number.isFinite(dist) ? Math.round(dist * 10) / 10 : null;
 }
 
-function classifyCultureType(rawType, rawName) {
-  const combined = normalizeKeyPart(`${rawType || ""} ${rawName || ""}`);
-  if (/\bmediatheque\b/.test(combined)) return "mediatheque";
-  if (/\b(bibliotheque|point\s+lecture|ludotheque)\b/.test(combined)) {
+function classifyCultureType(name) {
+  const norm = normalizeKeyPart(name || "");
+  if (/\bmediatheque\b/.test(norm)) return "mediatheque";
+  if (/\b(bibliotheque|point\s+lecture|ludotheque)\b/.test(norm)) {
     return "bibliotheque";
   }
-  if (/\bmusee\b/.test(combined)) return "musee";
-  if (/\bcinema\b/.test(combined)) return "cinema";
+  if (/\bmusee\b/.test(norm)) return "musee";
+  if (/\bcinema\b/.test(norm)) return "cinema";
   if (
-    /\b(theatre|scene|spectacle|auditorium|conservatoire|ecole\s+de\s+musique|zenith|cirque)\b/.test(
-      combined
-    )
+    /\b(theatre|conservatoire|ecole\s+de\s+musique|spectacle)\b/.test(norm)
   ) {
     return "spectacle_musique";
   }
   return "lieu_culturel";
 }
 
-function isAllowedCulturalEquipment(rawType, rawName) {
-  const combined = normalizeKeyPart(`${rawType || ""} ${rawName || ""}`);
-  if (!combined) return false;
-  if (
-    /\b(mairie|office\s+de\s+tourisme|syndicat\s+d\s*initiative|monument\s+historique|eglise|chapelle|cimetiere)\b/.test(
-      combined
-    )
-  ) {
-    return false;
+function extractPrimaryPhone(rawPhone) {
+  if (!rawPhone) return null;
+  try {
+    const parsed =
+      typeof rawPhone === "string" ? JSON.parse(rawPhone) : rawPhone;
+    if (Array.isArray(parsed)) {
+      for (const entry of parsed) {
+        const val =
+          typeof entry === "string"
+            ? entry
+            : entry?.valeur ?? entry?.telephone ?? entry?.numero ?? "";
+        const formatted = formatPhoneFr(val);
+        if (formatted) return formatted;
+      }
+      return null;
+    }
+    if (typeof parsed === "object" && parsed !== null) {
+      const val = parsed.valeur ?? parsed.telephone ?? parsed.numero ?? "";
+      return formatPhoneFr(val) || null;
+    }
+    return formatPhoneFr(parsed) || null;
+  } catch {
+    return formatPhoneFr(rawPhone) || null;
   }
-  return /\b(bibliotheque|mediatheque|point\s+lecture|ludotheque|musee|cinema|theatre|centre\s+culturel|espace\s+culturel|salle\s+de\s+spectacle|conservatoire|zenith|cirque|archives)\b/.test(
-    combined
+}
+
+function parsePrimaryInsee(rawInsee, deptCode) {
+  const candidates = [];
+  if (Array.isArray(rawInsee)) {
+    for (const v of rawInsee) candidates.push(cleanText(v));
+  } else if (typeof rawInsee === "string") {
+    for (const part of rawInsee.split(/[,;|]+/)) {
+      const c = cleanText(part);
+      if (c) candidates.push(c);
+    }
+  }
+  return (
+    candidates.find(
+      (code) => /^\d{5}$/.test(code) && code.startsWith(deptCode)
+    ) || null
   );
 }
 
-async function fetchCultureGouvDataset(datasetId, deptCode, label, cacheNamespace) {
+async function fetchServicePublicCulture(deptCode) {
   const records = [];
   const limit = 100;
   let offset = 0;
   let total = Infinity;
   let pages = 0;
 
-  // Sur data.culture.gouv.fr, le champ INSEE standard est `code_insee` (et `code_postal` en secours)
-  const whereClause = `startswith(code_insee, "${deptCode}") OR startswith(code_postal, "${deptCode}")`;
-
-  while (offset < total && pages < 100) {
+  while (offset < total && pages < 120) {
     pages += 1;
-    const where = encodeURIComponent(whereClause);
-    const url = `https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets/${datasetId}/records?where=${where}&limit=${limit}&offset=${offset}`;
+    const where = encodeURIComponent(
+      `startswith(code_insee_commune, "${deptCode}")`
+    );
+    const url = `https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?where=${where}&limit=${limit}&offset=${offset}`;
 
-    try {
-      const res = await fetchWithRetry(url, {
-        retries: 2,
-        timeoutMs: 12000,
-        label: `${label} (offset=${offset})`,
-        cacheNamespace,
-        cacheMaxAgeMs: 24 * 3600 * 1000,
-      });
+    const res = await fetchWithRetry(url, {
+      retries: 2,
+      timeoutMs: 12000,
+      label: `Service-Public Culture (${deptCode}, offset=${offset})`,
+      cacheNamespace: "service-public-culture-v1",
+      cacheMaxAgeMs: 24 * 3600 * 1000,
+    });
 
-      const json = await res.json();
-      total = json.total_count ?? 0;
-      const pageRecords = Array.isArray(json.results) ? json.results : [];
-      if (pageRecords.length === 0) break;
+    const json = await res.json();
+    total = json.total_count ?? 0;
+    const pageRecords = Array.isArray(json.results) ? json.results : [];
+    if (pageRecords.length === 0) break;
 
-      records.push(...pageRecords);
-      offset += limit;
-    } catch (err) {
-      console.warn(`[${CATEGORY_LABEL}] Échec sur ${label} : ${err.message}`);
-      break;
+    for (const r of pageRecords) {
+      const nom = cleanText(r?.nom || "");
+      const nomNorm = normalizeKeyPart(nom);
+      if (!nomNorm) continue;
+      if (EXCLUDED_RE.test(nomNorm)) continue;
+      if (CULTURE_RE.test(nomNorm)) {
+        records.push(r);
+      }
     }
+
+    offset += limit;
   }
 
   return records;
 }
 
-function extractRecordInsee(r, deptCode, communesByNameNorm) {
-  const candidates = [
-    r.code_insee,
-    r.code_insee_commune,
-    r.insee,
-    r.com_code,
-  ];
-  for (const raw of candidates) {
-    const code = cleanText(Array.isArray(raw) ? raw[0] : raw);
-    if (/^\d{5}$/.test(code) && code.startsWith(deptCode)) {
-      return code;
+async function fetchDataGouvLibraries(deptCode) {
+  const resourceId = "5c3538da9ce2e7459c6d765a";
+  const rows = [];
+  let page = 1;
+  const pageSize = 200;
+
+  while (page <= 20) {
+    const url = `https://tabular-api.data.gouv.fr/api/resources/${resourceId}/data/?page=${page}&page_size=${pageSize}`;
+    try {
+      const res = await fetchWithRetry(url, {
+        retries: 2,
+        timeoutMs: 12000,
+        label: `DataGouv Bibliothèques (${deptCode}, page=${page})`,
+        cacheNamespace: "datagouv-bib-v1",
+        cacheMaxAgeMs: 24 * 3600 * 1000,
+      });
+
+      const json = await res.json();
+      const dataRows = Array.isArray(json.data) ? json.data : [];
+      if (dataRows.length === 0) break;
+
+      for (const row of dataRows) {
+        const insee = cleanText(
+          row.code_insee || row.insee || row.code_insee_commune || ""
+        );
+        const cp = cleanText(row.code_postal || row.cp || "");
+        if (
+          (insee && insee.startsWith(deptCode)) ||
+          (cp && cp.startsWith(deptCode))
+        ) {
+          rows.push(row);
+        }
+      }
+
+      if (!json.links?.next) break;
+      page += 1;
+    } catch (err) {
+      console.warn(
+        `[${CATEGORY_LABEL}] Source complémentaire data.gouv.fr ignorée : ${err.message}`
+      );
+      break;
     }
   }
-  const cityNorm = normalizeKeyPart(
-    r.commune || r.ville || r.libelle_commune || r.nom_commune || ""
-  );
-  if (cityNorm && communesByNameNorm.has(cityNorm)) {
-    return communesByNameNorm.get(cityNorm).code;
-  }
-  return null;
-}
 
-function extractRecordCoords(r) {
-  const geo =
-    r.coordonnees_ban ||
-    r.coordonnees_gps ||
-    r.geo_point_2d ||
-    r.coordonnees ||
-    null;
-  if (geo && typeof geo === "object") {
-    const lat = Number(geo.lat ?? geo.latitude);
-    const lon = Number(geo.lon ?? geo.lng ?? geo.longitude);
-    if (Number.isFinite(lat) && Number.isFinite(lon)) {
-      return { lat, lon };
-    }
-  }
-  const lat = Number(r.latitude ?? r.lat);
-  const lon = Number(r.longitude ?? r.lon ?? r.lng);
-  if (Number.isFinite(lat) && Number.isFinite(lon)) {
-    return { lat, lon };
-  }
-  return { lat: null, lon: null };
-}
-
-async function fetchOverpassCultureFallback(deptCode) {
-  const query = `
-[out:json][timeout:25];
-area["ISO3166-2"="FR-${deptCode}"][admin_level=6]->.dept;
-(
-  nwr["amenity"="library"](area.dept);
-  nwr["tourism"="museum"](area.dept);
-  nwr["amenity"="theatre"](area.dept);
-  nwr["amenity"="cinema"](area.dept);
-  nwr["amenity"="arts_centre"](area.dept);
-);
-out center tags;
-`.trim();
-
-  try {
-    const res = await fetchWithRetry("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-      },
-      body: `data=${encodeURIComponent(query)}`,
-      retries: 2,
-      timeoutMs: 25000,
-      label: `Overpass Culture (${deptCode})`,
-      cacheNamespace: "overpass-culture-v1",
-      cacheMaxAgeMs: 24 * 3600 * 1000,
-    });
-    const json = await res.json();
-    return Array.isArray(json.elements) ? json.elements : [];
-  } catch (err) {
-    console.warn(`[${CATEGORY_LABEL}] Overpass indisponible : ${err.message}`);
-    return [];
-  }
-}
-
-function findNearestCommune(lat, lon, communesBase) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-  let best = null;
-  let bestDist = Infinity;
-  for (const c of communesBase) {
-    const d = haversineKm(lat, lon, c.lat, c.lon);
-    if (d < bestDist) {
-      bestDist = d;
-      best = c;
-    }
-  }
-  return bestDist <= 12 ? best : null;
+  return rows;
 }
 
 export async function collectCulture(deptCode, communesBase) {
@@ -213,94 +202,49 @@ export async function collectCulture(deptCode, communesBase) {
   const seenKeys = new Set();
   const allDirectItems = [];
 
-  // 1. Bibliothèques publiques (Ministère de la Culture)
-  const bibRecords = await fetchCultureGouvDataset(
-    "adresses-des-bibliotheques-publiques",
-    cleanDept,
-    `Culture Bibliothèques (${cleanDept})`,
-    "culture-bib-v2"
-  );
+  // 1. Annuaire Service-Public (bibliothèques, médiathèques, musées, conservatoires, théâtres, archives...)
+  const spRecords = await fetchServicePublicCulture(cleanDept);
 
-  // 2. Basilic — Lieux et équipements culturels
-  const basilicRecords = await fetchCultureGouvDataset(
-    "base-des-lieux-et-des-equipements-culturels",
-    cleanDept,
-    `Culture Basilic (${cleanDept})`,
-    "culture-basilic-v2"
-  );
+  for (const r of spRecords) {
+    const nom = cleanText(r.nom || "");
+    if (!nom) continue;
 
-  const combinedRaw = [
-    ...bibRecords.map((r) => ({
-      r,
-      sourceDataset: "adresses-des-bibliotheques-publiques",
-      forceBib: true,
-    })),
-    ...basilicRecords.map((r) => ({
-      r,
-      sourceDataset: "base-des-lieux-et-des-equipements-culturels",
-      forceBib: false,
-    })),
-  ];
-
-  for (const { r, sourceDataset, forceBib } of combinedRaw) {
-    const insee = extractRecordInsee(r, cleanDept, communesByNameNorm);
+    const insee = parsePrimaryInsee(r.code_insee_commune, cleanDept);
     if (!insee) continue;
 
     const commune = communesByCode.get(insee);
     if (!commune) continue;
 
-    const rawType = cleanText(
-      r.type_equipement_ou_lieu ||
-        r.type_bibliotheque ||
-        r.type ||
-        r.domaine ||
-        ""
-    );
-    const nom = cleanText(
-      r.nom ||
-        r.nom_de_l_etablissement ||
-        r.libelle_bibliotheque ||
-        r.nom_du_lieu ||
-        (forceBib ? `Bibliothèque de ${commune.nom}` : "")
-    );
-    if (!nom) continue;
-
-    if (!forceBib && !isAllowedCulturalEquipment(rawType, nom)) {
-      continue;
-    }
-
     const dedupeKey = `${insee}|${normalizeKeyPart(nom)}`;
     if (seenKeys.has(dedupeKey)) continue;
     seenKeys.add(dedupeKey);
 
-    const subType = classifyCultureType(rawType, nom);
-    const telephone = formatPhoneFr(r.telephone || r.tel || "") || null;
-    const email = extractEmail(r.email || r.courriel || r.mail) || null;
-    const siteWeb =
-      extractSiteWeb(r.site_internet || r.url || r.site_web) || null;
-    const horaires = extractHoraires(
-      r.horaires || r.plage_ouverture || r.ouverture
-    );
+    const telephone = extractPrimaryPhone(r.telephone);
+    const email =
+      extractEmail(r.adresse_courriel ?? r.courriel ?? r.email ?? r.mail) ||
+      null;
+    const siteWeb = extractSiteWeb(r.site_internet) || null;
+    const horaires = extractHoraires(r.plage_ouverture ?? r.ouverture);
 
-    const rawAddress = cleanText(
-      [
-        r.adresse || r.numero_voie || r.voie || "",
-        r.code_postal || commune.codePostal || "",
-        r.commune || r.ville || commune.nom || "",
-      ]
-        .filter(Boolean)
-        .join(" ")
+    const rawAddr = cleanText(
+      typeof r.adresse === "string"
+        ? r.adresse
+        : Array.isArray(r.adresse)
+          ? r.adresse
+              .map((a) =>
+                [a?.numero_voie, a?.type_voie, a?.nom_voie, a?.code_postal, a?.nom_commune]
+                  .filter(Boolean)
+                  .join(" ")
+              )
+              .join(" ")
+          : ""
     );
 
     let adresse =
-      rawAddress || `${commune.codePostal || ""} ${commune.nom}`.trim() || null;
-    let codePostal =
-      cleanText(r.code_postal || "") || commune.codePostal || null;
-    const coords = extractRecordCoords(r);
-    let latitude =
-      coords.lat ?? (typeof commune.lat === "number" ? commune.lat : null);
-    let longitude =
-      coords.lon ?? (typeof commune.lon === "number" ? commune.lon : null);
+      rawAddr || `${commune.codePostal || ""} ${commune.nom}`.trim() || null;
+    let codePostal = commune.codePostal || null;
+    let latitude = typeof commune.lat === "number" ? commune.lat : null;
+    let longitude = typeof commune.lon === "number" ? commune.lon : null;
 
     if (adresse) {
       try {
@@ -325,7 +269,7 @@ export async function collectCulture(deptCode, communesBase) {
       idService: id,
       categorie: CATEGORY_LABEL,
       categorieAffichage: CATEGORY_LABEL,
-      type: subType,
+      type: classifyCultureType(nom),
       nom,
       commune: commune.nom,
       codeInsee: commune.code,
@@ -336,8 +280,7 @@ export async function collectCulture(deptCode, communesBase) {
       communeStrict: true,
       distanceKm: 0,
       gestionnaire:
-        cleanText(r.tutelle || r.gestionnaire || "") ||
-        `Commune / EPCI de ${commune.nom}`,
+        cleanText(r.affectataire || "") || `Commune / EPCI de ${commune.nom}`,
       telephone,
       email,
       siteWeb,
@@ -349,25 +292,23 @@ export async function collectCulture(deptCode, communesBase) {
       statutVerification: "confirme",
       rattachement: "confirme",
       motifRattachement:
-        "Équipement culturel ou bibliothèque référencé par le Ministère de la Culture",
+        "Équipement culturel ou bibliothèque référencé dans l'Annuaire Service-Public",
       source: {
-        type: "ministere_culture",
-        url: `https://data.culture.gouv.fr/explore/dataset/${sourceDataset}/`,
+        type: "service_public",
+        url: "https://api-lannuaire.service-public.fr/",
       },
       sources: [
         {
-          type: "ministere_culture",
-          url: `https://data.culture.gouv.fr/explore/dataset/${sourceDataset}/`,
+          type: "service_public",
+          url: "https://api-lannuaire.service-public.fr/",
           dateCollecte: COLLECT_DATE,
         },
       ],
       dateCollecte: COLLECT_DATE,
       preuves: [
-        `Source : Ministère de la Culture (${sourceDataset})`,
+        "Source : Annuaire Service-Public",
         `Code INSEE : ${commune.code}`,
-        ...(horaires.length > 0
-          ? [`Horaires : ${horaires.length} plage(s)`]
-          : []),
+        ...(horaires.length > 0 ? [`Horaires : ${horaires.length} plage(s)`] : []),
       ],
     };
 
@@ -377,106 +318,105 @@ export async function collectCulture(deptCode, communesBase) {
     allDirectItems.push(item);
   }
 
-  // 3. Complément OpenStreetMap (Overpass) pour les équipements locaux absents des bases nationales
-  const osmElements = await fetchOverpassCultureFallback(cleanDept);
-  for (const el of osmElements) {
-    const tags = el.tags || {};
-    const lat = Number(el.lat ?? el.center?.lat);
-    const lon = Number(el.lon ?? el.center?.lon);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-
-    const cityNorm = normalizeKeyPart(tags["addr:city"] || "");
+  // 2. Complément bibliothèques publiques territoriales (data.gouv.fr)
+  const libRows = await fetchDataGouvLibraries(cleanDept);
+  for (const row of libRows) {
+    const rawInsee = cleanText(
+      row.code_insee || row.insee || row.code_insee_commune || ""
+    );
+    const cityNorm = normalizeKeyPart(
+      row.commune || row.ville || row.nom_commune || ""
+    );
     const commune =
+      (rawInsee && communesByCode.get(rawInsee)) ||
       (cityNorm && communesByNameNorm.get(cityNorm)) ||
-      findNearestCommune(lat, lon, communesBase);
+      null;
     if (!commune) continue;
 
-    const rawType =
-      tags.amenity || tags.tourism || "";
-    const defaultLabel =
-      rawType === "library"
-        ? `Bibliothèque de ${commune.nom}`
-        : rawType === "museum"
-          ? `Musée de ${commune.nom}`
-          : rawType === "cinema"
-            ? `Cinéma de ${commune.nom}`
-            : rawType === "theatre"
-              ? `Théâtre de ${commune.nom}`
-              : `Espace culturel de ${commune.nom}`;
+    const nom = cleanText(
+      row.nom ||
+        row.nom_bibliotheque ||
+        row.libelle ||
+        `Bibliothèque de ${commune.nom}`
+    );
+    if (!nom) continue;
 
-    const nom = cleanText(tags.name || defaultLabel);
     const dedupeKey = `${commune.code}|${normalizeKeyPart(nom)}`;
     if (seenKeys.has(dedupeKey)) continue;
     seenKeys.add(dedupeKey);
 
-    const subType = classifyCultureType(rawType, nom);
-    const telephone =
-      formatPhoneFr(tags.phone || tags["contact:phone"] || "") || null;
-    const email =
-      extractEmail(tags.email || tags["contact:email"] || "") || null;
-    const siteWeb =
-      extractSiteWeb(tags.website || tags["contact:website"] || "") || null;
-
-    const street = cleanText(
-      [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ")
+    const rawAddr = cleanText(
+      [row.adresse, row.code_postal || commune.codePostal, commune.nom]
+        .filter(Boolean)
+        .join(" ")
     );
-    const adresse =
-      cleanText(
-        [
-          street,
-          tags["addr:postcode"] || commune.codePostal || "",
-          tags["addr:city"] || commune.nom,
-        ]
-          .filter(Boolean)
-          .join(" ")
-      ) || `${commune.codePostal || ""} ${commune.nom}`.trim();
+    let adresse =
+      rawAddr || `${commune.codePostal || ""} ${commune.nom}`.trim() || null;
+    let codePostal = cleanText(row.code_postal || "") || commune.codePostal || null;
+    let latitude = typeof commune.lat === "number" ? commune.lat : null;
+    let longitude = typeof commune.lon === "number" ? commune.lon : null;
 
-    const id = `culture-osm-${commune.code}-${slugify(nom)}`;
+    if (adresse) {
+      try {
+        const banCheck = await geocodeAndVerifyCommune({
+          adresse,
+          codeInsee: commune.code,
+          codePostalFallback: codePostal,
+        });
+        adresse = banCheck.adresseNormalisee || adresse;
+        codePostal = banCheck.codePostal || codePostal || null;
+        if (typeof banCheck.latitude === "number") latitude = banCheck.latitude;
+        if (typeof banCheck.longitude === "number") longitude = banCheck.longitude;
+      } catch {
+        // Conserver les données initiales sans inventer de valeur
+      }
+    }
+
+    const id = `culture-bib-${commune.code}-${slugify(nom)}`;
 
     const item = {
       id,
       idService: id,
       categorie: CATEGORY_LABEL,
       categorieAffichage: CATEGORY_LABEL,
-      type: subType,
+      type: classifyCultureType(nom),
       nom,
       commune: commune.nom,
       codeInsee: commune.code,
-      codePostal: cleanText(tags["addr:postcode"] || "") || commune.codePostal || null,
+      codePostal,
       adresse,
       implantationCommuneInsee: commune.code,
       implantationCommuneNom: commune.nom,
       communeStrict: true,
       distanceKm: 0,
-      gestionnaire: cleanText(tags.operator || "") || `Commune / EPCI de ${commune.nom}`,
-      telephone,
-      email,
-      siteWeb,
+      gestionnaire:
+        cleanText(row.tutelle || row.gestionnaire || "") ||
+        `Commune / EPCI de ${commune.nom}`,
+      telephone: formatPhoneFr(row.telephone || row.tel || "") || null,
+      email: extractEmail(row.email || row.courriel || "") || null,
+      siteWeb: extractSiteWeb(row.site_web || row.url || "") || null,
       horaires: [],
-      latitude: lat,
-      longitude: lon,
+      latitude,
+      longitude,
       siret: null,
-      osmId: `${el.type}/${el.id}`,
+      osmId: null,
       statutVerification: "confirme",
       rattachement: "confirme",
       motifRattachement:
-        "Équipement culturel ou bibliothèque référencé dans OpenStreetMap",
+        "Bibliothèque territoriale référencée sur data.gouv.fr",
       source: {
-        type: "openstreetmap",
-        url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+        type: "data_gouv_fr",
+        url: "https://www.data.gouv.fr/",
       },
       sources: [
         {
-          type: "openstreetmap",
-          url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+          type: "data_gouv_fr",
+          url: "https://www.data.gouv.fr/",
           dateCollecte: COLLECT_DATE,
         },
       ],
       dateCollecte: COLLECT_DATE,
-      preuves: [
-        "Source : OpenStreetMap",
-        `Code INSEE : ${commune.code}`,
-      ],
+      preuves: ["Source : data.gouv.fr (Bibliothèques)", `Code INSEE : ${commune.code}`],
     };
 
     const list = byInsee.get(commune.code) || [];
@@ -485,7 +425,7 @@ export async function collectCulture(deptCode, communesBase) {
     allDirectItems.push(item);
   }
 
-  // 4. Rattachement de proximité pour les communes sans équipement sur place (rayon 15 km, max 4 résultats)
+  // 3. Rattachement de proximité (rayon 15 km, max 4 résultats, priorité aux bibliothèques/médiathèques)
   let proximityAttachedCommunes = 0;
 
   for (const commune of communesBase) {
@@ -567,7 +507,7 @@ export async function collectCulture(deptCode, communesBase) {
     }
   }
 
-  // 5. Tri final strict du plus proche au plus loin
+  // 4. Tri final strict du plus proche au plus loin
   let totalPublished = 0;
   for (const list of byInsee.values()) {
     list.sort((a, b) => {
