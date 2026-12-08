@@ -12,28 +12,39 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Inspect laposte-poincont2 API (Dept 80)
+      - name: List datasets on data.laposte.fr & data.gouv.fr
         run: |
           python3 - << 'EOF'
           import json, ssl, urllib.parse, urllib.request
 
           ctx = ssl._create_unverified_context()
 
-          def fetch_json(url):
+          def fetch_json(url, use_unverified=False):
               req = urllib.request.Request(
                   url,
                   headers={"User-Agent": "ToutPresInspect/1.0 (+https://github.com/sommeetm)"}
               )
-              with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
+              with urllib.request.urlopen(req, timeout=30, context=(ctx if use_unverified else None)) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
-          q = urllib.parse.quote("80")
-          url = f"https://data.laposte.fr/api/explore/v2.1/catalog/datasets/laposte-poincont2/records?where=search(*%2C%20%2280%22)&limit=100"
-          data = fetch_json(url)
-          rows = data.get("results") or []
-          print(f"Total records laposte-poincont2 match '80' : {data.get('total_count')} (récupérés: {len(rows)})")
-          if rows:
-              print("Clés disponibles :", list(rows[0].keys()))
-          for r in rows[:15]:
-              print(" ", r)
+          # 1. Catalogue data.laposte.fr
+          try:
+              cat = fetch_json("https://data.laposte.fr/api/explore/v2.1/catalog/datasets?limit=20", use_unverified=True)
+              print("Datasets data.laposte.fr :", cat.get("total_count"))
+              for ds in (cat.get("results") or []):
+                  print(" ", ds.get("dataset_id"), "|", ds.get("default_metadata", {}).get("title"))
+          except Exception as e:
+              print("Erreur catalogue data.laposte.fr :", e)
+
+          # 2. Recherche sur data.gouv.fr (organisations / jeux liés à La Poste ou agences postales)
+          for query in ["agence postale communale", "reseau postal"]:
+              try:
+                  url = f"https://www.data.gouv.fr/api/1/datasets/?q={urllib.parse.quote(query)}&page_size=5"
+                  res = fetch_json(url)
+                  print(f"data.gouv.fr '{query}' -> total={res.get('total')}")
+                  for item in (res.get("data") or []):
+                      org = (item.get("organization") or {}).get("name")
+                      print(" ", item.get("id"), "|", org, "|", item.get("title"))
+              except Exception as e:
+                  print(f"Erreur data.gouv.fr '{query}' :", e)
           EOF
