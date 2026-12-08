@@ -1,11 +1,13 @@
-const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+];
 const BAN_URL = "https://data.geopf.fr/geocodage/search";
-
-// Emprise approximative d'Amiens : sud, ouest, nord, est
 const BBOX = "49.84,2.22,49.95,2.38";
 
 const query = `
-[out:json][timeout:30];
+[out:json][timeout:25];
 (
   nwr["amenity"="clinic"](${BBOX});
   nwr["healthcare"="clinic"](${BBOX});
@@ -17,6 +19,49 @@ const query = `
 );
 out center tags;
 `;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function queryOverpassWithFallback(ql) {
+  for (const endpoint of OVERPASS_ENDPOINTS) {
+    let delayMs = 2500;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "ToutPresTerritoire-Test/1.0",
+          },
+          body: `data=${encodeURIComponent(ql)}`,
+        });
+
+        const rawText = await res.text();
+        if (res.ok) {
+          return { endpoint, status: res.status, data: JSON.parse(rawText) };
+        }
+
+        console.warn(
+          `[${endpoint}] HTTP ${res.status} (essai ${attempt}/2) : ${rawText
+            .replace(/\s+/g, " ")
+            .slice(0, 140)}`
+        );
+      } catch (err) {
+        console.warn(
+          `[${endpoint}] Erreur réseau (essai ${attempt}/2) : ${err.message}`
+        );
+      }
+
+      if (attempt < 2) {
+        await sleep(delayMs);
+        delayMs *= 2;
+      }
+    }
+  }
+  throw new Error("Tous les endpoints Overpass testés ont échoué.");
+}
 
 async function geocodeBan(adresse) {
   if (!adresse) return null;
@@ -43,31 +88,8 @@ async function geocodeBan(adresse) {
 }
 
 async function main() {
-  const res = await fetch(OVERPASS_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "ToutPresTerritoire-Test/1.0",
-    },
-    body: `data=${encodeURIComponent(query)}`,
-  });
-
-  console.log("Overpass status:", res.status, res.statusText);
-  const rawText = await res.text();
-  console.log("Longueur réponse Overpass:", rawText.length);
-
-  if (!res.ok) {
-    console.error("Réponse Overpass :", rawText.slice(0, 500));
-    process.exit(1);
-  }
-
-  let data;
-  try {
-    data = JSON.parse(rawText);
-  } catch {
-    console.error("Réponse non-JSON :", rawText.slice(0, 500));
-    process.exit(1);
-  }
+  const { endpoint, status, data } = await queryOverpassWithFallback(query);
+  console.log("Endpoint utilisé :", endpoint, "| HTTP :", status);
 
   const elements = Array.isArray(data?.elements) ? data.elements : [];
   console.log(`Éléments OSM trouvés dans la zone : ${elements.length}`);
