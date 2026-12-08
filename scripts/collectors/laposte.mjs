@@ -36,7 +36,7 @@ export async function collectLaPoste(deptCode, communesBase) {
     const nom =
       cleanText(raw.nom || "") ||
       (isApc
-        ? `Agence postale communale - ${communeSite.nom}`
+        ? `La Poste Agence Communale - ${communeSite.nom}`
         : `La Poste - ${communeSite.nom}`);
 
     const cp = cleanText(raw.code_postal || "") || communeSite.codePostal;
@@ -69,7 +69,7 @@ export async function collectLaPoste(deptCode, communesBase) {
     }
 
     const siret = cleanText(raw.siret || "");
-    const spId = cleanText(raw.service_public_id || "");
+    const spId = cleanText(raw.service_public_id || raw.laposte_id || "");
     const fromServicePublic = !siret && Boolean(spId);
 
     normalizedPoints.push({
@@ -93,7 +93,7 @@ export async function collectLaPoste(deptCode, communesBase) {
   let totalFiches = 0;
 
   for (const commune of communesBase) {
-    // Uniquement les points postaux implantés directement sur la commune (pas de repli sur d'autres communes)
+    // Uniquement les points postaux situés dans la commune sélectionnée
     const onCommune = normalizedPoints.filter(
       (p) => p.communeSite.code === commune.code
     );
@@ -105,8 +105,8 @@ export async function collectLaPoste(deptCode, communesBase) {
       const id = `poste-${baseSlug}-${commune.code}`;
       const sourceObj = pt.fromServicePublic
         ? {
-            type: "service_public",
-            url: "https://lannuaire.service-public.fr/",
+            type: "laposte_datafair",
+            url: "https://data.laposte.fr/",
           }
         : {
             type: "recherche_entreprises",
@@ -118,7 +118,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         idService: pt.siret
           ? `siret:${pt.siret}`
           : pt.spId
-            ? `sp:${pt.spId}`
+            ? `poste:${pt.spId}`
             : id,
         categorie: "La Poste",
         categorieAffichage: "La Poste",
@@ -153,9 +153,7 @@ export async function collectLaPoste(deptCode, communesBase) {
         ],
         dateCollecte: COLLECT_DATE,
         preuves: [
-          pt.fromServicePublic
-            ? "Source : Annuaire officiel du Service Public"
-            : "Source : Base SIRENE officielle (API Recherche Entreprises)",
+          "Source : Base officielle La Poste (laposte-poincont2)",
           `Commune d'implantation : ${pt.communeSite.nom} (${pt.communeSite.code})`,
         ],
       };
