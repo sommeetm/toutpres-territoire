@@ -11,6 +11,7 @@ import { collectSante } from "./collectors/sante.mjs";
 import { collectDecheteries } from "./collectors/decheteries.mjs";
 import { collectGendarmerie } from "./collectors/gendarmerie.mjs";
 import { collectLaPoste } from "./collectors/laposte.mjs";
+import { collectFranceServices } from "./collectors/france-services.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
