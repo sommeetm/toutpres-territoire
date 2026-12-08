@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Pré-extraction des brigades de gendarmerie officielles (Annuaire Service Public) pour le département 80."""
+"""Pré-extraction des unités de police et gendarmerie officielles (Annuaire Service Public) pour le département 80."""
 
 import json
 import os
+import unicodedata
 import urllib.parse
 import urllib.request
 
@@ -20,6 +21,12 @@ def fetch_json(url: str, timeout: int = 30):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def normalize_str(val: str) -> str:
+    s = unicodedata.normalize("NFD", str(val or ""))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return " ".join(s.lower().split())
 
 
 def parse_json_field(val):
@@ -88,20 +95,59 @@ def extract_address_and_coords(raw_adr):
     return voie, cp, commune, lat, lon
 
 
-def collect_gendarmerie_somme() -> list[dict]:
+def detect_unit_type(nom: str, pivot: str) -> str | None:
+    text = f"{normalize_str(nom)} {normalize_str(pivot)}"
+    # Exclure les juridictions / tribunaux / préfectures
+    if any(
+        excl in text
+        for excl in [
+            "tribunal",
+            "cour d appel",
+            "conseil de prud",
+            "prefecture",
+            "sous-prefecture",
+            "douane",
+            "penitentiaire",
+        ]
+    ):
+        return None
+    if "police municipale" in text or "police_municipale" in text:
+        return "police_municipale"
+    if "gendarmerie" in text:
+        return "gendarmerie"
+    if (
+        "commissariat" in text
+        or "police nationale" in text
+        or "hotel de police" in text
+        or "direction departementale de la police" in text
+        or "circonscription de securite publique" in text
+    ):
+        return "police_nationale"
+    return None
+
+
+def collect_gendarmerie_police_somme() -> list[dict]:
     where = urllib.parse.quote(
-        'startswith(code_insee_commune, "80") and (search(nom, "gendarmerie") or search(pivot, "gendarmerie"))'
+        'startswith(code_insee_commune, "80") and '
+        '(search(nom, "gendarmerie") or search(pivot, "gendarmerie") or '
+        'search(nom, "commissariat") or search(pivot, "commissariat") or '
+        'search(nom, "police") or search(pivot, "police"))'
     )
     url = f"{BASE_URL}?where={where}&limit=100"
     data = fetch_json(url, timeout=45)
     rows = data.get("results") or []
 
-    items = []
+    by_key: dict[str, dict] = {}
     for row in rows:
         sp_id = str(row.get("id") or "").strip()
         nom = str(row.get("nom") or "").strip()
+        pivot = str(row.get("pivot") or "").strip()
         insee = str(row.get("code_insee_commune") or "").strip()
         if not nom or not insee.startswith("80"):
+            continue
+
+        unit_type = detect_unit_type(nom, pivot)
+        if not unit_type:
             continue
 
         voie, cp, commune_nom, lat, lon = extract_address_and_coords(row.get("adresse"))
@@ -110,26 +156,37 @@ def collect_gendarmerie_somme() -> list[dict]:
         url_sp = str(row.get("url_service_public") or "").strip()
         plages = parse_json_field(row.get("plage_ouverture"))
 
-        items.append(
-            {
-                "id": sp_id,
-                "nom": nom,
-                "code_insee": insee,
-                "voie": voie,
-                "code_postal": cp,
-                "commune": commune_nom,
-                "telephone": telephone,
-                "site_web": site_web,
-                "url_service_public": url_sp,
-                "plages_ouverture": plages if isinstance(plages, list) else [],
-                "latitude": lat,
-                "longitude": lon,
-            }
-        )
+        key = sp_id or f"{insee}:{normalize_str(nom)}"
+        by_key[key] = {
+            "id": sp_id,
+            "type_unite": unit_type,
+            "nom": nom,
+            "code_insee": insee,
+            "voie": voie,
+            "code_postal": cp,
+            "commune": commune_nom,
+            "telephone": telephone,
+            "site_web": site_web,
+            "url_service_public": url_sp,
+            "plages_ouverture": plages if isinstance(plages, list) else [],
+            "latitude": lat,
+            "longitude": lon,
+        }
 
-    items.sort(key=lambda x: (x["code_insee"], x["nom"]))
+    items = sorted(by_key.values(), key=lambda x: (x["code_insee"], x["nom"]))
+    counts = {
+        "gendarmerie": sum(1 for x in items if x["type_unite"] == "gendarmerie"),
+        "police_nationale": sum(
+            1 for x in items if x["type_unite"] == "police_nationale"
+        ),
+        "police_municipale": sum(
+            1 for x in items if x["type_unite"] == "police_municipale"
+        ),
+    }
     print(
-        f"[Gendarmerie Python] Service-Public (80) : {len(items)} unités extraites."
+        f"[Police & Gendarmerie Python] Service-Public (80) : {len(items)} unités extraites "
+        f"(Gendarmerie: {counts['gendarmerie']}, Police nationale: {counts['police_nationale']}, "
+        f"Police municipale: {counts['police_municipale']})."
     )
     return items
 
@@ -138,18 +195,27 @@ def main() -> None:
     os.makedirs(CACHE_DIR, exist_ok=True)
     items = []
     try:
-        items = collect_gendarmerie_somme()
+        items = collect_gendarmerie_police_somme()
     except Exception as exc:
-        print(f"[Gendarmerie Python] Erreur Service-Public : {exc}")
+        print(f"[Police & Gendarmerie Python] Erreur Service-Public : {exc}")
 
     if not items and os.path.exists(OUTPUT_PATH):
-        print("[Gendarmerie Python] Source indisponible : conservation du cache existant.")
+        print(
+            "[Police & Gendarmerie Python] Source indisponible : conservation du cache existant."
+        )
         return
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump({"dept": "80", "gendarmerie": items}, f, ensure_ascii=False, indent=2)
+        json.dump(
+            {"dept": "80", "gendarmerie": items},
+            f,
+            ensure_ascii=False,
+            indent=2,
+        )
 
-    print(f"[Gendarmerie Python] Écrit {OUTPUT_PATH} ({len(items)} unités).")
+    print(
+        f"[Police & Gendarmerie Python] Écrit {OUTPUT_PATH} ({len(items)} unités)."
+    )
 
 
 if __name__ == "__main__":
