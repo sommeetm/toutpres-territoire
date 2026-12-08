@@ -11,6 +11,20 @@ const RAW_LAPOSTE_CACHE_PATH = path.join(
   "laposte-somme-raw.json"
 );
 
+const ALLOWED_TYPES = new Set([
+  "bureau_de_poste",
+  "agence_postale_communale",
+]);
+
+function isExcludedRelais(pointType, nom) {
+  if (!ALLOWED_TYPES.has(pointType)) return true;
+  const normalized = String(nom || "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+  return /\brelais\b/.test(normalized) || /\brp\b/.test(normalized);
+}
+
 async function readPreExtractedLaPoste() {
   try {
     const raw = await fs.readFile(RAW_LAPOSTE_CACHE_PATH, "utf-8");
@@ -38,6 +52,8 @@ export async function collectLaPoste(deptCode, communesBase) {
       (isApc
         ? `La Poste Agence Communale - ${communeSite.nom}`
         : `La Poste - ${communeSite.nom}`);
+
+    if (isExcludedRelais(pointType, nom)) continue;
 
     const cp = cleanText(raw.code_postal || "") || communeSite.codePostal;
     let adresse = cleanText(raw.adresse || "") || `${cp} ${communeSite.nom}`;
