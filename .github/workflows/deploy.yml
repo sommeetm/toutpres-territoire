@@ -54,6 +54,8 @@ jobs:
         run: npm ci || npm install
       - name: Pre-extract official health datasets (Ameli & FINESS - Dept 80)
         run: python3 scripts/fetch-sante-sources.py
+      - name: Pre-extract official waste facilities (ADEME SINOE - Dept 80)
+        run: python3 scripts/fetch-decheteries-sources.py
 
       - name: Generate Somme territory data
         run: npm run update-data
