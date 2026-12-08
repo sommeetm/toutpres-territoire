@@ -10,6 +10,7 @@ import { collectMairies } from "./collectors/mairies.mjs";
 import { collectSante } from "./collectors/sante.mjs";
 import { collectDecheteries } from "./collectors/decheteries.mjs";
 import { collectGendarmerie } from "./collectors/gendarmerie.mjs";
+import { collectLaPoste } from "./collectors/laposte.mjs";
 
 const DEFAULT_DEPT_CODE =
   process.argv[2] || process.env.TERRITOIRE_DEPT || "80";
@@ -27,6 +28,12 @@ const COLLECTORS = [
   {
     name: "gendarmerie",
     run: collectGendarmerie,
+    critical: false,
+    timeoutMs: 300_000,
+  },
+  {
+    name: "laposte",
+    run: collectLaPoste,
     critical: false,
     timeoutMs: 300_000,
   },
