@@ -1,0 +1,19 @@
+name: Test Amiens Santé (OSM + BAN)
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  test-amiens:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Exécuter le test Amiens
+        run: node test-amiens-sante.mjs
