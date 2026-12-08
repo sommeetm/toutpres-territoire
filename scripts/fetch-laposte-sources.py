@@ -10,7 +10,7 @@ import urllib.request
 CACHE_DIR = os.path.join(os.getcwd(), ".cache", "territoire")
 OUTPUT_PATH = os.path.join(CACHE_DIR, "laposte-somme-raw.json")
 
-USER_AGENT = "ToutPresTerritoire/0.5 (+https://github.com/sommeetm)"
+USER_AGENT = "ToutPresTerritoire/0.6 (+https://github.com/sommeetm)"
 RECHERCHE_ENTREPRISES_URL = "https://recherche-entreprises.api.gouv.fr/search"
 SERVICE_PUBLIC_URL = (
     "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/"
@@ -71,6 +71,7 @@ def classify_postal_point(nom: str, naf: str = "", extra_text: str = "") -> str 
         "relais poste" in combined
         or "relais-poste" in combined
         or "relais de la poste" in combined
+        or "point poste" in combined
     ):
         return "relais_poste"
 
@@ -195,7 +196,7 @@ def collect_via_recherche_entreprises() -> dict[str, dict]:
 def collect_apc_via_service_public() -> dict[str, dict]:
     by_key: dict[str, dict] = {}
     where = urllib.parse.quote(
-        'startswith(code_insee_commune, "80") and search(*, "postale")'
+        'startswith(code_insee_commune, "80") and (search(*, "postale") or search(*, "agence"))'
     )
     offset = 0
     limit = 100
