@@ -1,21 +1,19 @@
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
 const BAN_URL = "https://data.geopf.fr/geocodage/search";
 
-// Recherche par code INSEE / nom d'aire OSM d'Amiens sans dépendre d'un seul tag admin_level
+// Emprise approximative d'Amiens : sud, ouest, nord, est
+const BBOX = "49.84,2.22,49.95,2.38";
+
 const query = `
 [out:json][timeout:30];
 (
-  area["ref:INSEE"="80021"];
-  area["boundary"="administrative"]["name"="Amiens"];
-)->.commune;
-(
-  nwr["amenity"="clinic"](area.commune);
-  nwr["healthcare"="clinic"](area.commune);
-  nwr["amenity"="doctors"](area.commune);
-  nwr["healthcare"="centre"](area.commune);
-  nwr["healthcare"="doctor"](area.commune);
-  nwr["healthcare"="health_centre"](area.commune);
-  nwr["name"~"maison de santé|maison médicale|pôle santé|centre médical|msp",i](area.commune);
+  nwr["amenity"="clinic"](${BBOX});
+  nwr["healthcare"="clinic"](${BBOX});
+  nwr["amenity"="doctors"](${BBOX});
+  nwr["healthcare"="centre"](${BBOX});
+  nwr["healthcare"="doctor"](${BBOX});
+  nwr["healthcare"="health_centre"](${BBOX});
+  nwr["name"~"maison de santé|maison médicale|pôle santé|centre médical|msp",i](${BBOX});
 );
 out center tags;
 `;
@@ -27,7 +25,9 @@ async function geocodeBan(adresse) {
     citycode: "80021",
     limit: "1",
   });
-  const res = await fetch(`${BAN_URL}?${params.toString()}`);
+  const res = await fetch(`${BAN_URL}?${params.toString()}`, {
+    headers: { "User-Agent": "ToutPresTerritoire-Test/1.0" },
+  });
   if (!res.ok) return null;
   const data = await res.json();
   const feat = data?.features?.[0];
@@ -45,17 +45,32 @@ async function geocodeBan(adresse) {
 async function main() {
   const res = await fetch(OVERPASS_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "ToutPresTerritoire-Test/1.0",
+    },
     body: `data=${encodeURIComponent(query)}`,
   });
 
+  console.log("Overpass status:", res.status, res.statusText);
+  const rawText = await res.text();
+  console.log("Longueur réponse Overpass:", rawText.length);
+
   if (!res.ok) {
-    throw new Error(`Overpass HTTP ${res.status}`);
+    console.error("Réponse Overpass :", rawText.slice(0, 500));
+    process.exit(1);
   }
 
-  const data = await res.json();
+  let data;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    console.error("Réponse non-JSON :", rawText.slice(0, 500));
+    process.exit(1);
+  }
+
   const elements = Array.isArray(data?.elements) ? data.elements : [];
-  console.log(`Éléments OSM trouvés sur Amiens : ${elements.length}`);
+  console.log(`Éléments OSM trouvés dans la zone : ${elements.length}`);
 
   for (const el of elements) {
     const tags = el.tags || {};
