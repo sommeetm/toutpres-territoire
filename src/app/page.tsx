@@ -1,28 +1,58 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Compass, MapPin } from "lucide-react";
 
+const focusClass =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
 export default function TerritoireHomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#07111F] via-[#091424] to-[#0B1728] text-slate-100">
-      <header className="bg-[#0B1728]/85 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-5">
-          <div>
+    <div className="min-h-screen bg-sable text-ink font-sans pb-24">
+      <header className="bg-gradient-to-b from-[#D4EEE7] to-sable border-b border-line">
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5">
+              <a
+                href="https://toutpres.org/"
+                aria-label="Portail Tout près !"
+                className={`min-h-11 min-w-11 shrink-0 flex items-center justify-center rounded-control ${focusClass}`}
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près !"
+                  className="w-11 h-11 object-contain"
+                />
+              </a>
+              <div>
+                <a
+                  href="https://toutpres.org/"
+                  className={`font-display font-extrabold text-ink text-h2 leading-tight hover:text-primary transition rounded-control ${focusClass}`}
+                >
+                  Tout près !
+                </a>
+                <p className="text-small text-ink-soft">
+                  Territoire &amp; Vie pratique
+                </p>
+              </div>
+            </div>
+
             <a
               href="https://toutpres.org/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1E4A5F]/65 hover:bg-[#1E4A5F] border border-[#31C6FF]/35 text-xs font-bold text-white transition"
+              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#31C6FF]" /> Portail Tout près !
+              <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
+              <span>Portail Tout près !</span>
             </a>
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#167D67]/35 border border-emerald-300/40 text-emerald-100 text-[11px] font-extrabold tracking-wide mb-3">
-              <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire &amp; Vie pratique
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-territoire-tint text-territoire text-small font-display font-bold mb-3">
+              <Compass className="w-4 h-4 shrink-0" aria-hidden />
+              <span>Territoire &amp; Vie pratique</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            <h1 className="font-display text-h1 tracking-tight text-ink">
               Communes &amp; services de proximité
             </h1>
-            <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-body text-ink-soft mt-1.5 max-w-2xl">
               Retrouvez les repères pratiques de votre commune : mairies, France
               Services, démarches et accueil local.
             </p>
@@ -30,50 +60,55 @@ export default function TerritoireHomePage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-7 sm:py-9">
+      <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Link
             href="/somme/"
-            className="group rounded-3xl bg-gradient-to-br from-[#1C987D] to-[#167D67] border border-emerald-200/40 ring-1 ring-white/15 p-7 shadow-xl hover:border-emerald-200 transition flex flex-col justify-between"
+            className={`group rounded-card bg-surface border border-line hover:border-territoire p-6 sm:p-7 shadow-card transition flex flex-col justify-between ${focusClass}`}
           >
             <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#092B23]/55 border border-emerald-200/35 text-emerald-100 text-xs font-extrabold">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-territoire-tint text-territoire text-small font-display font-bold">
                   Actif • 771 communes
                 </span>
-                <span className="text-xs font-bold text-[#E8CE91]">Département 80</span>
+                <span className="text-small font-display font-bold text-primary">
+                  Département 80
+                </span>
               </div>
 
-              <h2 className="text-2xl font-black text-white mt-4 flex items-center gap-2">
-                <MapPin className="w-6 h-6 text-emerald-200" />
-                Somme (80)
+              <h2 className="font-display text-h2 font-bold text-ink mt-4 flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-territoire shrink-0" aria-hidden />
+                <span>Somme (80)</span>
               </h2>
-              <p className="text-sm text-emerald-50/90 mt-2 leading-relaxed">
+              <p className="text-body text-ink-soft mt-2">
                 Recherche par commune ou géolocalisation autour de vous : mairies,
                 services publics et démarches de proximité du département.
               </p>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-sm font-extrabold text-white">
+            <div className="mt-6 pt-4 border-t border-line flex items-center justify-between text-body font-display font-bold text-primary">
               <span>Explorer les communes de la Somme</span>
-              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight
+                className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden
+              />
             </div>
           </Link>
 
-          <div className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-7 shadow-xl flex flex-col justify-between">
+          <div className="rounded-card bg-surface border border-line p-6 sm:p-7 shadow-card flex flex-col justify-between opacity-90">
             <div>
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#C8A04A]/20 border border-[#C8A04A]/45 text-[#F3DFAD] text-xs font-extrabold">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-tint text-amber-ink text-small font-display font-bold">
                 Prochainement
               </span>
-              <h2 className="text-2xl font-black text-white mt-4">
+              <h2 className="font-display text-h2 font-bold text-ink mt-4">
                 Départements voisins
               </h2>
-              <p className="text-sm text-slate-200/90 mt-2 leading-relaxed">
+              <p className="text-body text-ink-soft mt-2">
                 Extension progressive prévue vers l&apos;Oise (60), l&apos;Aisne (02), le
                 Pas-de-Calais (62) et la Seine-Maritime (76).
               </p>
             </div>
-            <p className="mt-6 pt-4 border-t border-white/10 text-xs font-semibold text-slate-300">
+            <p className="mt-6 pt-4 border-t border-line text-small font-semibold text-ink-soft">
               Architecture multi-départements prête
             </p>
           </div>
