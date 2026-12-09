@@ -1,5 +1,19 @@
 import type { Metadata } from "next";
+import { Nunito, Inter } from "next/font/google";
 import "./globals.css";
+import BottomNav from "@/components/BottomNav";
+
+const nunito = Nunito({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-nunito",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://territoire.toutpres.org"),
@@ -14,24 +28,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className="bg-[#07111F]">
-      <body className="min-h-screen flex flex-col bg-gradient-to-b from-[#07111F] via-[#091424] to-[#0B1728] text-slate-100 antialiased selection:bg-[#31C6FF]/30 selection:text-white">
+    <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
+      <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
         <main className="flex-1">{children}</main>
 
-        <footer className="bg-[#07111F] border-t border-white/10 text-slate-300 py-8 px-4">
+        <footer className="bg-surface border-t border-line text-ink-soft py-8 px-4">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <p className="font-bold text-white text-sm">
+              <p className="font-display font-bold text-ink text-body">
                 Tout près !{" "}
-                <span className="text-[#31C6FF] font-semibold">• Territoire &amp; Vie pratique</span>
+                <span className="text-primary font-semibold">• Territoire &amp; Vie pratique</span>
               </p>
-              <p className="text-xs text-slate-300/80 mt-1">
+              <p className="text-small text-ink-soft mt-1">
                 Les services utiles de votre quotidien, au même endroit.
               </p>
             </div>
-            <p className="text-xs text-slate-400">© 2026 Tout près !</p>
+            <p className="text-small text-ink-soft">© 2026 Tout près !</p>
           </div>
         </footer>
+
+        <BottomNav active="services" />
       </body>
     </html>
   );
