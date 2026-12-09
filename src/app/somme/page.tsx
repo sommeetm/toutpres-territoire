@@ -9,7 +9,6 @@ import {
   Clock,
   Compass,
   ExternalLink,
-  Filter,
   LocateFixed,
   MapPin,
   Navigation,
@@ -180,6 +179,9 @@ const SYNONYM_GROUPS: string[][] = [
     "pharmacie",
   ],
 ];
+
+const focusClass =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 function formatCleanAddress(raw?: string | null): string {
   if (!raw) return "";
@@ -426,47 +428,50 @@ function renderHoraireLigne(ligne: string) {
     const heures = ligne.slice(sepIndex + 3).trim();
     return (
       <>
-        <span className="font-bold text-[#E8CE91]">{jour}</span>
-        <span className="text-slate-400"> : </span>
-        <span className="text-slate-100">{heures}</span>
+        <span className="font-bold text-ink">{jour}</span>
+        <span className="text-ink-soft"> : </span>
+        <span className="text-ink-soft">{heures}</span>
       </>
     );
   }
-  return <span className="text-slate-100">{ligne}</span>;
+  return <span className="text-ink-soft">{ligne}</span>;
+}
+
+function CategoryBadgeIcon({ categorie }: { categorie: string }) {
+  const key = normalizeCategoryKey(categorie);
+  if (key.includes("mairie")) return <Building2 className="w-4 h-4 text-primary" aria-hidden />;
+  if (key.includes("sante")) return <Clock className="w-4 h-4 text-territoire" aria-hidden />;
+  if (key.includes("gendarmerie") || key.includes("police")) {
+    return <Compass className="w-4 h-4 text-primary" aria-hidden />;
+  }
+  return <MapPin className="w-4 h-4 text-territoire" aria-hidden />;
 }
 
 function HorairesAccordion({ horaires }: { horaires?: string[] }) {
-  const [open, setOpen] = useState(false);
-
   if (!horaires || horaires.length === 0) return null;
 
   return (
-    <div className="pt-1">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-slate-100 transition cursor-pointer"
+    <details className="pt-1 group">
+      <summary
+        className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-sable hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition cursor-pointer list-none ${focusClass}`}
       >
-        <Clock className="w-3.5 h-3.5 text-[#E8CE91]" />
-        <span>{open ? "Masquer les horaires" : "Horaires d'ouverture"}</span>
+        <span className="w-2 h-2 rounded-full bg-ok shrink-0" aria-hidden />
+        <Clock className="w-4 h-4 text-territoire shrink-0" aria-hidden />
+        <span>Horaires d&apos;ouverture</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 transition-transform duration-200 ${
-            open ? "rotate-180" : ""
-          }`}
+          className="w-4 h-4 text-ink-soft transition-transform duration-200 group-open:rotate-180"
+          aria-hidden
         />
-      </button>
+      </summary>
 
-      {open && (
-        <ul className="mt-2 rounded-xl bg-[#07111F]/80 border border-white/10 px-3 py-2 space-y-1 text-[11px] text-slate-200">
-          {horaires.map((ligne, i) => (
-            <li key={i} className="leading-snug">
-              {renderHoraireLigne(ligne)}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <ul className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 space-y-1 text-small text-ink-soft">
+        {horaires.map((ligne, i) => (
+          <li key={i} className="leading-snug">
+            {renderHoraireLigne(ligne)}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -483,65 +488,55 @@ function DetailsAccordion({
   sourceText?: string;
   sourceUrl?: string | null;
 }) {
-  const [open, setOpen] = useState(false);
-
   if (!communeImplantation && !gestionnaire && !sourceText) return null;
 
   return (
-    <div className="pt-1">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-slate-100 transition cursor-pointer"
+    <details className="group">
+      <summary
+        className={`min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-control bg-sable hover:bg-primary-tint border border-line text-small font-display font-bold text-ink-soft transition cursor-pointer list-none ${focusClass}`}
       >
-        <span>{open ? "Masquer les détails" : "Détails"}</span>
+        <span>Détails</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 transition-transform duration-200 ${
-            open ? "rotate-180" : ""
-          }`}
+          className="w-4 h-4 text-ink-soft transition-transform duration-200 group-open:rotate-180"
+          aria-hidden
         />
-      </button>
+      </summary>
 
-      {open && (
-        <div className="mt-2 rounded-xl bg-[#07111F]/75 border border-white/10 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
-          {communeImplantation && (
-            <p>
-              <span className="text-slate-400">Implantation :</span>{" "}
-              <strong className="text-slate-100">
-                {communeImplantation}
-                {implantationCommuneInsee
-                  ? ` (${implantationCommuneInsee})`
-                  : ""}
-              </strong>
-            </p>
-          )}
-          {gestionnaire && (
-            <p>
-              <span className="text-slate-400">Gestionnaire :</span>{" "}
-              <strong className="text-slate-100">{gestionnaire}</strong>
-            </p>
-          )}
-          {sourceText && (
-            <p className="text-[10px] text-slate-400">
-              Source :{" "}
-              {sourceUrl ? (
-                <a
-                  href={sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-white"
-                >
-                  {sourceText}
-                </a>
-              ) : (
-                sourceText
-              )}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+      <div className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 text-small text-ink-soft space-y-1">
+        {communeImplantation && (
+          <p>
+            <span>Implantation :</span>{" "}
+            <strong className="text-ink">
+              {communeImplantation}
+              {implantationCommuneInsee ? ` (${implantationCommuneInsee})` : ""}
+            </strong>
+          </p>
+        )}
+        {gestionnaire && (
+          <p>
+            <span>Gestionnaire :</span>{" "}
+            <strong className="text-ink">{gestionnaire}</strong>
+          </p>
+        )}
+        {sourceText && (
+          <p className="text-small text-ink-soft">
+            Source :{" "}
+            {sourceUrl ? (
+              <a
+                href={sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`underline text-primary hover:text-ink rounded ${focusClass}`}
+              >
+                {sourceText}
+              </a>
+            ) : (
+              sourceText
+            )}
+          </p>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -566,61 +561,81 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
       : normalizeExternalUrl(srv.urlSource);
 
   return (
-    <div className="rounded-2xl bg-[#091524]/60 border border-white/15 hover:border-[#31C6FF]/40 p-4 space-y-2 transition">
+    <article className="rounded-card bg-surface border border-line p-5 sm:p-6 shadow-card space-y-3">
       <div className="flex items-start justify-between gap-2 flex-wrap">
-        <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#E8CE91]">
-          {srv.categorie}
-          {distLabel ? ` • à ${distLabel}` : ""}
-        </span>
+        <div className="inline-flex items-center gap-2 text-small font-display font-bold text-territoire">
+          <span className="w-9 h-9 rounded-control bg-territoire-tint flex items-center justify-center shrink-0">
+            <CategoryBadgeIcon categorie={srv.categorie} />
+          </span>
+          <span>{srv.categorie}</span>
+        </div>
+
+        {distLabel && (
+          <span className="px-3 py-1 rounded-full bg-primary-tint text-primary text-small font-display font-bold">
+            à {distLabel}
+          </span>
+        )}
       </div>
 
-      <p className="text-sm font-black text-white leading-snug">{srv.nom}</p>
+      <h3 className="font-display text-card font-bold text-ink leading-snug">
+        {srv.nom}
+      </h3>
+
       {cleanAddress && (
-        <p className="text-xs text-slate-200/90">{cleanAddress}</p>
+        <p className="text-body text-ink-soft">{cleanAddress}</p>
       )}
 
       <HorairesAccordion horaires={srv.horaires} />
 
-      <DetailsAccordion
-        communeImplantation={communeImplantation}
-        implantationCommuneInsee={srv.implantationCommuneInsee}
-        gestionnaire={srv.gestionnaire}
-        sourceText={sourceText}
-        sourceUrl={sourceUrl}
-      />
+      {(srv.telephone || directionsUrl) && (
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          {srv.telephone && (
+            <a
+              href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
+              className={`min-h-12 inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
+            >
+              <Phone className="w-4 h-4 shrink-0" aria-hidden />
+              <span>Appeler · {srv.telephone}</span>
+            </a>
+          )}
+          {directionsUrl && (
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`min-h-12 inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-territoire-tint text-territoire border border-territoire/25 text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
+            >
+              <Navigation className="w-4 h-4 shrink-0" aria-hidden />
+              <span>Itinéraire</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden />
+            </a>
+          )}
+        </div>
+      )}
 
-      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold">
-        {srv.telephone && (
-          <a
-            href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
-            className="inline-flex items-center gap-1 text-[#9BE3FF] hover:text-white"
-          >
-            <Phone className="w-3.5 h-3.5" /> {srv.telephone}
-          </a>
-        )}
-        {cleanUrl && (
-          <a
-            href={cleanUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#31C6FF] hover:text-white"
-          >
-            Site officiel <ExternalLink className="w-3 h-3" />
-          </a>
-        )}
-        {directionsUrl && (
-          <a
-            href={directionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-emerald-200 hover:text-white"
-          >
-            <Navigation className="w-3.5 h-3.5" /> Itinéraire{" "}
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        )}
-      </div>
-    </div>
+      {(cleanUrl || communeImplantation || gestionnaire || sourceText) && (
+        <div className="pt-2 border-t border-line flex flex-wrap items-center gap-4 text-small">
+          {cleanUrl && (
+            <a
+              href={cleanUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`min-h-11 inline-flex items-center gap-1 font-semibold text-primary hover:underline rounded ${focusClass}`}
+            >
+              <span>Site officiel</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden />
+            </a>
+          )}
+          <DetailsAccordion
+            communeImplantation={communeImplantation}
+            implantationCommuneInsee={srv.implantationCommuneInsee}
+            gestionnaire={srv.gestionnaire}
+            sourceText={sourceText}
+            sourceUrl={sourceUrl}
+          />
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -890,35 +905,58 @@ export default function TerritoireSommePage() {
     selectedCategory !== "ALL" || serviceQuery.trim().length > 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#07111F] via-[#091424] to-[#0B1728] text-slate-100">
-      <header className="bg-[#0B1728]/85 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-5">
+    <div className="min-h-screen bg-sable text-ink font-sans pb-24">
+      <header className="bg-gradient-to-b from-[#D4EEE7] to-sable border-b border-line">
+        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <a
-              href="https://toutpres.org/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1E4A5F]/65 hover:bg-[#1E4A5F] border border-[#31C6FF]/35 text-xs font-bold text-white transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#31C6FF]" /> Portail Tout
-              près !
-            </a>
+            <div className="flex items-center gap-3.5">
+              <a
+                href="https://toutpres.org/"
+                className={`min-h-11 min-w-11 shrink-0 flex items-center justify-center rounded-control ${focusClass}`}
+                aria-label="Portail Tout près !"
+              >
+                <img
+                  src="/logo-toutpres.svg"
+                  alt="Tout près !"
+                  className="w-11 h-11 object-contain"
+                />
+              </a>
+              <div>
+                <a
+                  href="https://toutpres.org/"
+                  className={`font-display font-extrabold text-ink text-h2 leading-tight hover:text-primary transition rounded-control ${focusClass}`}
+                >
+                  Tout près !
+                </a>
+                <p className="text-small text-ink-soft">
+                  Territoire &amp; Vie pratique • Somme (80)
+                </p>
+              </div>
+            </div>
 
-            <a
-              href="https://meteo.toutpres.org/somme/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#15606B]/60 hover:bg-[#15606B] border border-teal-300/35 text-xs font-bold text-teal-100 transition"
-            >
-              Météo Somme <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            <div className="flex items-center gap-2 flex-wrap">
+              <a
+                href="https://toutpres.org/"
+                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
+              >
+                <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
+                <span>Portail Tout près !</span>
+              </a>
+              <a
+                href="https://meteo.toutpres.org/somme/"
+                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-meteo-tint border border-line text-small font-display font-bold text-meteo transition ${focusClass}`}
+              >
+                <span>Météo Somme</span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden />
+              </a>
+            </div>
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#167D67]/35 border border-emerald-300/40 text-emerald-100 text-[11px] font-extrabold tracking-wide mb-3">
-              <Compass className="w-3.5 h-3.5 text-emerald-300" /> Territoire
-              &amp; Vie pratique • Somme (80)
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white">
-              Services rattachés à votre commune
+            <h1 className="font-display text-h1 tracking-tight text-ink">
+              Bonjour ! Quel service cherchez-vous ?
             </h1>
-            <p className="text-sm sm:text-base text-slate-200/90 mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-body text-ink-soft mt-1.5 max-w-2xl">
               Sélectionnez une commune parmi les{" "}
               {data?.departement.totalCommunes ?? 771} communes de la Somme pour
               consulter directement les services disponibles, triés du plus
@@ -928,198 +966,227 @@ export default function TerritoireSommePage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-7 sm:py-9 space-y-6">
+      <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
         {error && (
-          <div className="rounded-3xl bg-rose-950/80 border border-rose-500/50 p-6 text-sm text-rose-100 font-semibold">
+          <div className="rounded-card bg-surface border-2 border-danger p-6 text-body text-danger font-semibold shadow-card">
             {error}
           </div>
         )}
 
         {!data && !error && (
-          <div className="rounded-3xl bg-[#1E4A5F]/70 border border-white/15 p-8 text-sm font-semibold text-white">
+          <div className="rounded-card bg-surface border border-line p-8 text-body font-semibold text-ink shadow-card">
             Chargement des communes de la Somme...
           </div>
         )}
 
         {data && (
           <>
-            <section className="rounded-3xl bg-[#13273B] border border-white/15 ring-1 ring-white/10 p-4 sm:p-6 shadow-xl space-y-5">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#31C6FF] flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5" /> 1. Commune sélectionnée
-                    </span>
-                    {commune ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-[#E8CE91]">
-                          {commune.nom} ({commune.codePostal} • INSEE{" "}
-                          {commune.insee})
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleResetAll}
-                          className="text-[11px] font-bold text-slate-300 hover:text-white underline cursor-pointer"
-                        >
-                          Réinitialiser
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="text-[11px] font-semibold text-slate-400">
-                        Aucune commune choisie
-                      </span>
-                    )}
-                  </div>
-
-                  {commune?.epciNom && (
-                    <p className="text-[11px] text-slate-300">
-                      Communauté de communes / EPCI :{" "}
-                      <strong className="text-white">{commune.epciNom}</strong>
-                    </p>
-                  )}
-
-                  {commune?.groupements && commune.groupements.length > 0 && (
-                    <p className="text-[11px] text-slate-300">
-                      Groupements / syndicats référencés :{" "}
-                      <strong className="text-white">
-                        {commune.groupements
-                          .map((g) => g.nom)
-                          .filter(Boolean)
-                          .join(" • ")}
-                      </strong>
-                    </p>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <div className="relative flex-1">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={communeQuery}
-                        onChange={(e) => setCommuneQuery(e.target.value)}
-                        placeholder="Commune, code postal ou code INSEE..."
-                        className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#13273B] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#31C6FF]"
+            <section className="space-y-5">
+              <div className="space-y-2">
+                {commune ? (
+                  <div className="min-h-14 w-full rounded-full bg-surface border border-line px-5 py-2.5 shadow-card flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <MapPin
+                        className="w-5 h-5 text-territoire shrink-0"
+                        aria-hidden
                       />
-                      {communeQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setCommuneQuery("")}
-                          aria-label="Effacer la commune"
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
+                      <div className="min-w-0">
+                        <p className="font-display text-[17px] leading-tight font-bold text-ink truncate">
+                          {commune.nom}
+                        </p>
+                        <p className="text-[13px] text-ink-soft truncate">
+                          {commune.codePostal} · Somme (80) · INSEE {commune.insee}
+                        </p>
+                      </div>
                     </div>
 
                     <button
                       type="button"
-                      onClick={handleLocateMe}
-                      disabled={geoLoading}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#167D67] hover:bg-[#1b967c] border border-emerald-300/40 text-xs font-extrabold text-white transition cursor-pointer shrink-0"
+                      onClick={handleResetAll}
+                      className={`min-h-11 px-3.5 rounded-full text-small font-display font-bold text-primary hover:bg-primary-tint transition shrink-0 cursor-pointer ${focusClass}`}
                     >
-                      <LocateFixed className="w-4 h-4 text-emerald-100" />
-                      {geoLoading ? "Recherche..." : "Me géolocaliser"}
+                      Changer
                     </button>
                   </div>
-
-                  {communeSuggestions.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {communeSuggestions.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => handleSelectCommune(c.id)}
-                          className="px-2.5 py-1 rounded-lg bg-[#1E4A5F] hover:bg-[#31C6FF] hover:text-[#07111F] text-xs font-bold text-white transition cursor-pointer"
-                        >
-                          {c.nom} ({c.codePostal})
-                        </button>
-                      ))}
+                ) : (
+                  <div className="min-h-14 w-full rounded-full bg-surface border border-line px-5 py-2.5 shadow-card flex items-center gap-3">
+                    <MapPin
+                      className="w-5 h-5 text-territoire shrink-0"
+                      aria-hidden
+                    />
+                    <div>
+                      <p className="font-display text-[17px] leading-tight font-bold text-ink">
+                        Aucune commune choisie
+                      </p>
+                      <p className="text-[13px] text-ink-soft">
+                        Saisissez un nom, code postal ou code INSEE, ou géolocalisez-vous
+                      </p>
                     </div>
+                  </div>
+                )}
+
+                {commune &&
+                  (commune.epciNom ||
+                    (commune.groupements && commune.groupements.length > 0)) && (
+                    <details className="rounded-control bg-surface border border-line px-4 py-2.5 shadow-card group">
+                      <summary
+                        className={`min-h-11 flex items-center justify-between gap-2 text-small font-display font-bold text-ink cursor-pointer list-none ${focusClass}`}
+                      >
+                        <span>Détails du territoire</span>
+                        <ChevronDown
+                          className="w-4 h-4 text-ink-soft transition-transform duration-200 group-open:rotate-180"
+                          aria-hidden
+                        />
+                      </summary>
+                      <div className="pt-2 mt-1 border-t border-line space-y-1.5 text-small text-ink-soft">
+                        {commune.epciNom && (
+                          <p>
+                            Communauté de communes / EPCI :{" "}
+                            <strong className="text-ink">{commune.epciNom}</strong>
+                          </p>
+                        )}
+                        {commune.groupements && commune.groupements.length > 0 && (
+                          <p>
+                            Groupements / syndicats référencés :{" "}
+                            <strong className="text-ink">
+                              {commune.groupements
+                                .map((g) => g.nom)
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </strong>
+                          </p>
+                        )}
+                      </div>
+                    </details>
+                  )}
+
+                {geoInfo && (
+                  <p className="text-[14px] font-semibold text-ok px-2">
+                    {geoInfo}
+                  </p>
+                )}
+
+                {geoError && (
+                  <p className="text-[14px] font-semibold text-danger px-2">
+                    {geoError}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative flex-1">
+                    <Search
+                      className="w-5 h-5 text-ink-soft absolute left-4 top-1/2 -translate-y-1/2"
+                      aria-hidden
+                    />
+                    <input
+                      type="text"
+                      value={commune ? serviceQuery : communeQuery}
+                      onChange={(e) =>
+                        commune
+                          ? setServiceQuery(e.target.value)
+                          : setCommuneQuery(e.target.value)
+                      }
+                      placeholder={
+                        commune
+                          ? "Rechercher un service (déchèterie, mairie, poste...)"
+                          : "Commune, code postal ou code INSEE..."
+                      }
+                      className={`h-14 w-full pl-12 pr-11 rounded-full bg-surface border border-line text-body text-ink placeholder:text-ink-soft shadow-card focus:outline-none focus:border-primary ${focusClass}`}
+                    />
+                    {(commune ? serviceQuery : communeQuery) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          commune ? setServiceQuery("") : setCommuneQuery("")
+                        }
+                        aria-label={
+                          commune ? "Effacer le service" : "Effacer la commune"
+                        }
+                        className={`min-h-11 min-w-11 flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-ink-soft hover:text-ink rounded-full cursor-pointer ${focusClass}`}
+                      >
+                        <X className="w-4 h-4" aria-hidden />
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleLocateMe}
+                    disabled={geoLoading}
+                    aria-label="Me géolocaliser"
+                    className={`w-14 h-14 shrink-0 rounded-full bg-primary text-surface flex items-center justify-center shadow-card hover:opacity-95 transition cursor-pointer ${focusClass}`}
+                  >
+                    <LocateFixed className="w-5 h-5" aria-hidden />
+                  </button>
+                </div>
+
+                {!commune && communeSuggestions.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {communeSuggestions.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleSelectCommune(c.id)}
+                        className={`min-h-11 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition cursor-pointer ${focusClass}`}
+                      >
+                        {c.nom} ({c.codePostal})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-h2 text-ink">Catégories</h2>
+                  {hasActiveServiceFilter && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory("ALL");
+                        setServiceQuery("");
+                      }}
+                      className={`min-h-11 px-3 text-small font-display font-bold text-primary hover:underline rounded-control cursor-pointer ${focusClass}`}
+                    >
+                      Tout afficher
+                    </button>
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-[#091524]/70 border border-white/10 p-3.5 sm:p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#E8CE91] flex items-center gap-1.5">
-                      <Filter className="w-3.5 h-3.5" /> 2. Catégorie ou service
-                    </span>
-                    {hasActiveServiceFilter && (
+                <div className="grid grid-cols-4 gap-3">
+                  {QUICK_CATEGORIES.map((cat) => {
+                    const active = selectedCategory === cat.id;
+                    return (
                       <button
+                        key={cat.id}
                         type="button"
-                        onClick={() => {
-                          setSelectedCategory("ALL");
-                          setServiceQuery("");
-                        }}
-                        className="text-[11px] font-bold text-[#9BE3FF] hover:text-white underline cursor-pointer"
+                        onClick={() => setSelectedCategory(cat.id)}
+                        aria-pressed={active}
+                        className={`flex flex-col items-center text-center gap-1.5 p-2 rounded-control transition cursor-pointer ${focusClass} ${
+                          active ? "ring-2 ring-primary bg-primary-tint/50" : ""
+                        }`}
                       >
-                        Tout afficher
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={serviceQuery}
-                      onChange={(e) => setServiceQuery(e.target.value)}
-                      placeholder="Ex : déchèterie, mairie, gendarmerie, poste..."
-                      className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#13273B] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#E8CE91]"
-                    />
-                    {serviceQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setServiceQuery("")}
-                        aria-label="Effacer le service"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {QUICK_CATEGORIES.map((cat) => {
-                      const active = selectedCategory === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => setSelectedCategory(cat.id)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
-                            active
-                              ? "bg-[#E8CE91] text-[#07111F]"
-                              : "bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10"
-                          }`}
-                        >
+                        <span className="w-14 h-14 rounded-[20px] bg-territoire-tint text-territoire border border-line flex items-center justify-center shadow-card">
+                          <CategoryBadgeIcon categorie={cat.id} />
+                        </span>
+                        <span className="text-[13px] leading-tight font-display font-bold text-ink line-clamp-2">
                           {cat.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-
-              {geoInfo && (
-                <p className="text-xs font-bold text-emerald-100 bg-[#092B23]/80 border border-emerald-300/35 rounded-2xl px-3.5 py-2.5">
-                  {geoInfo}
-                </p>
-              )}
-
-              {geoError && (
-                <p className="text-xs font-bold text-[#F3DFAD] bg-[#091524]/70 border border-[#C8A04A]/40 rounded-2xl px-3.5 py-2.5">
-                  {geoError}
-                </p>
-              )}
             </section>
 
             {!commune && (
-              <section className="rounded-3xl bg-[#13273B]/80 border border-white/15 p-6 sm:p-8 text-center space-y-2">
-                <p className="text-base font-black text-white">
-                  Sélectionnez une commune pour afficher les services disponibles
+              <section className="rounded-card bg-sable border border-line p-6 text-center space-y-2">
+                <p className="text-[16px] font-display font-bold text-ink">
+                  Sélectionnez une commune pour afficher les services disponibles.
                 </p>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
+                <p className="text-small text-ink-soft max-w-xl mx-auto">
                   Vous verrez directement les services rattachés à la commune
                   choisie, classés du plus proche au plus éloigné.
                 </p>
@@ -1127,45 +1194,43 @@ export default function TerritoireSommePage() {
             )}
 
             {commune && (
-              <section className="space-y-6">
-                <article className="rounded-3xl bg-gradient-to-br from-[#275E78] to-[#1E4A5F] border border-[#31C6FF]/40 ring-1 ring-white/15 p-5 sm:p-6 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2.5 rounded-2xl bg-[#091524]/45 border border-white/15 text-[#9BE3FF]">
-                        <Building2 className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9BE3FF]">
-                          Commune {commune.insee} •{" "}
-                          {commune.epciNom || "EPCI non précisé"}
-                        </p>
-                        <h2 className="text-xl font-black text-white">
-                          Services rattachés à la commune de {commune.nom} (
-                          {commune.codePostal})
-                        </h2>
-                      </div>
-                    </div>
-                    <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#091524]/50 border border-white/15 text-slate-200">
-                      {communeServices.length}{" "}
-                      {communeServices.length > 1 ? "résultats" : "résultat"}
-                    </span>
-                  </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <h2 className="font-display text-h2 text-ink">
+                    Services rattachés à {commune.nom} ({commune.codePostal})
+                  </h2>
+                  <span className="text-small font-display font-bold text-ink-soft">
+                    {communeServices.length}{" "}
+                    {communeServices.length > 1 ? "résultats" : "résultat"}
+                  </span>
+                </div>
 
-                  {communeServices.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {communeServices.map((srv, idx) => (
-                        <ServiceCard
-                          key={`commune-${commune.insee}-${idx}`}
-                          srv={srv}
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-2xl bg-[#091524]/45 border border-white/10 p-4 text-xs text-slate-200/90">
+                {communeServices.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {communeServices.map((srv, idx) => (
+                      <ServiceCard
+                        key={`commune-${commune.insee}-${idx}`}
+                        srv={srv}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-card bg-sable border border-line p-6 text-center space-y-3">
+                    <p className="text-[16px] font-semibold text-ink">
                       Aucun service correspondant rattaché à {commune.nom}.
-                    </div>
-                  )}
-                </article>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory("ALL");
+                        setServiceQuery("");
+                      }}
+                      className={`min-h-12 px-5 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition cursor-pointer ${focusClass}`}
+                    >
+                      Voir tous les services
+                    </button>
+                  </div>
+                )}
               </section>
             )}
           </>
