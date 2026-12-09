@@ -18,9 +18,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://territoire.toutpres.org"),
-  title: "Territoire & Vie pratique — Tout près !",
+  title: "Territoire & Vie pratique — Tout près ! dans la Somme",
   description:
-    "Communes, marchés hebdomadaires, services publics et repères de proximité.",
+    "Communes, marchés hebdomadaires, services publics et repères de proximité dans la Somme.",
 };
 
 export default function RootLayout({
@@ -37,16 +37,16 @@ export default function RootLayout({
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <p className="font-display font-bold text-ink text-body">
-                Tout près !{" "}
+                Tout près ! dans la Somme{" "}
                 <span className="text-primary font-semibold">
-                  - Territoire &amp; Vie pratique
+                  • Territoire &amp; Vie pratique
                 </span>
               </p>
               <p className="text-small text-ink-soft mt-1">
-                Les services utiles de votre quotidien, au même endroit.
+                Les services utiles de votre quotidien dans la Somme, au même endroit.
               </p>
             </div>
-            <p className="text-small text-ink-soft">© 2026 Tout près !</p>
+            <p className="text-small text-ink-soft">© 2026 Tout près ! dans la Somme</p>
           </div>
         </footer>
 
