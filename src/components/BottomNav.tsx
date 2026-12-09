@@ -1,6 +1,6 @@
-import { Home, MapPin, CalendarDays, Cloud, type LucideIcon } from "lucide-react";
+import { Home, MapPin, Compass, CalendarDays, Cloud, type LucideIcon } from "lucide-react";
 
-type Univers = "accueil" | "services" | "agenda" | "meteo";
+type Univers = "accueil" | "services" | "balades" | "agenda" | "meteo";
 
 const ITEMS: {
   key: Univers;
@@ -22,6 +22,13 @@ const ITEMS: {
     href: "https://territoire.toutpres.org/somme/",
     icon: MapPin,
     actif: "bg-territoire-tint text-territoire",
+  },
+  {
+    key: "balades",
+    label: "Balades",
+    href: "https://balades.toutpres.org",
+    icon: Compass,
+    actif: "bg-balades-tint text-balades",
   },
   {
     key: "agenda",
@@ -51,7 +58,7 @@ export default function BottomNav({
   return (
     <nav
       aria-label="Navigation Tout près"
-      className={`fixed inset-x-0 bottom-0 z-50 flex justify-around rounded-t-card border-t px-2 pt-2 shadow-card pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
+      className={`fixed inset-x-0 bottom-0 z-50 flex justify-around rounded-t-card border-t px-1.5 pt-2 shadow-card pb-[max(0.5rem,env(safe-area-inset-bottom))] ${
         nuit ? "bg-nuit-surface border-white/15" : "bg-surface border-line"
       }`}
     >
@@ -70,7 +77,7 @@ export default function BottomNav({
             key={key}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex min-h-14 min-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-2 text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            className={`flex min-h-14 min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-1.5 text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-w-[76px] sm:px-2 ${
               nuit
                 ? "focus-visible:outline-nuit-accent"
                 : "focus-visible:outline-primary"
