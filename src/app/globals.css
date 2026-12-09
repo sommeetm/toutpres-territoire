@@ -1,1 +1,86 @@
 @import "tailwindcss";
+
+@theme {
+  /* Couleurs de surface et texte */
+  --color-sable: #FFF8EE;
+  --color-surface: #FFFFFF;
+  --color-line: #E8DFD0;
+  --color-ink: #1B2A3A;
+  --color-ink-soft: #566273;
+
+  /* Couleurs principales et actions */
+  --color-primary: #0F4C5C;
+  --color-primary-tint: #E6F0F6;
+  --color-amber: #F59E0B;
+  --color-amber-tint: #FDEBD3;
+  --color-amber-ink: #8A4A00;
+
+  /* Univers */
+  --color-territoire: #0B6B5D;
+  --color-territoire-tint: #DDF1EC;
+  --color-agenda: #8A4A00;
+  --color-agenda-tint: #FDEBD3;
+  --color-meteo: #1F5F94;
+  --color-meteo-tint: #E1EEF8;
+  --color-balades: #6B4E9B;
+  --color-balades-tint: #EEE8F6;
+
+  /* Catégories de services */
+  --color-cat-mairie: #0F4C5C;
+  --color-cat-mairie-tint: #E6F0F6;
+  --color-cat-dechet: #0B6B5D;
+  --color-cat-dechet-tint: #DDF1EC;
+  --color-cat-sante: #9B2C1F;
+  --color-cat-sante-tint: #FDE8E4;
+  --color-cat-poste: #8A5300;
+  --color-cat-poste-tint: #FEF3C7;
+  --color-cat-ordre: #1F5F94;
+  --color-cat-ordre-tint: #E1EEF8;
+  --color-cat-services: #6B4E9B;
+  --color-cat-services-tint: #EEE8F6;
+  --color-cat-culture: #8A4A00;
+  --color-cat-culture-tint: #FDEBD3;
+
+  /* États */
+  --color-ok: #1E7A4F;
+  --color-warn: #B45309;
+  --color-danger: #9B2C1F;
+
+  /* Mode crépuscule (météo uniquement) */
+  --color-nuit: #0F2236;
+  --color-nuit-surface: #16324B;
+  --color-nuit-ink: #F3F6FA;
+  --color-nuit-soft: #B8C7D9;
+  --color-nuit-accent: #8CC8F0;
+
+  /* Polices */
+  --font-display: var(--font-nunito), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  /* Tailles de texte */
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+
+  --text-card: 18px;
+  --text-card--line-height: 22px;
+  --text-card--font-weight: 700;
+
+  --text-h2: 20px;
+  --text-h2--line-height: 26px;
+  --text-h2--font-weight: 700;
+
+  --text-h1: 30px;
+  --text-h1--line-height: 34px;
+  --text-h1--font-weight: 800;
+
+  /* Rayons */
+  --radius-card: 24px;
+  --radius-control: 16px;
+
+  /* Ombres */
+  --shadow-card: 0 4px 14px rgba(27, 42, 58, 0.08);
+  --shadow-nav: 0 -4px 16px rgba(27, 42, 58, 0.10);
+}
