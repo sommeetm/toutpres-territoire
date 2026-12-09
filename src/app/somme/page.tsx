@@ -613,7 +613,7 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
         </div>
       )}
 
-      {(cleanUrl || communeImplantation || gestionnaire || sourceText) && (
+      {(cleanUrl || communeImplantation || srv.gestionnaire || sourceText) && (
         <div className="pt-2 border-t border-line flex flex-wrap items-center gap-4 text-small">
           {cleanUrl && (
             <a
