@@ -974,11 +974,11 @@ export default function TerritoireSommePage() {
               <a
                 href="https://toutpres.org/"
                 className={`min-h-11 min-w-11 shrink-0 flex items-center justify-center rounded-control ${focusClass}`}
-                aria-label="Portail Tout près !"
+                aria-label="Portail Tout près ! dans la Somme"
               >
                 <img
                   src="/logo-toutpres.svg"
-                  alt="Tout près !"
+                  alt="Tout près ! dans la Somme"
                   className="w-11 h-11 object-contain"
                 />
               </a>
@@ -987,7 +987,7 @@ export default function TerritoireSommePage() {
                   href="https://toutpres.org/"
                   className={`font-display font-extrabold text-ink text-h2 leading-tight hover:text-primary transition rounded-control ${focusClass}`}
                 >
-                  Tout près !
+                  Tout près ! dans la Somme
                 </a>
                 <p className="text-small text-ink-soft">
                   Territoire &amp; Vie pratique • Somme (80)
@@ -1001,7 +1001,7 @@ export default function TerritoireSommePage() {
                 className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
               >
                 <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
-                <span>Portail Tout près !</span>
+                <span>Portail Tout près ! dans la Somme</span>
               </a>
               <a
                 href="https://meteo.toutpres.org/somme/"
