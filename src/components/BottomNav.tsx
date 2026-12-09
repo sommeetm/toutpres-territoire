@@ -2,14 +2,52 @@ import { Home, MapPin, CalendarDays, Cloud, type LucideIcon } from "lucide-react
 
 type Univers = "accueil" | "services" | "agenda" | "meteo";
 
-const ITEMS: { key: Univers; label: string; href: string; icon: LucideIcon; actif: string }[] = [
-  { key: "accueil", label: "Accueil", href: "https://toutpres.org", icon: Home, actif: "bg-primary-tint text-primary" },
-  { key: "services", label: "Services", href: "https://territoire.toutpres.org", icon: MapPin, actif: "bg-territoire-tint text-territoire" },
-  { key: "agenda", label: "Agenda", href: "https://sortirdanslasomme.toutpres.org", icon: CalendarDays, actif: "bg-agenda-tint text-agenda" },
-  { key: "meteo", label: "Météo", href: "https://meteo.toutpres.org/somme/", icon: Cloud, actif: "bg-meteo-tint text-meteo" },
+const ITEMS: {
+  key: Univers;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  actif: string;
+}[] = [
+  {
+    key: "accueil",
+    label: "Accueil",
+    href: "https://toutpres.org",
+    icon: Home,
+    actif: "bg-primary-tint text-primary",
+  },
+  {
+    key: "services",
+    label: "Services",
+    href: "https://territoire.toutpres.org/somme/",
+    icon: MapPin,
+    actif: "bg-territoire-tint text-territoire",
+  },
+  {
+    key: "agenda",
+    label: "Agenda",
+    href: "https://sortirdanslasomme.toutpres.org",
+    icon: CalendarDays,
+    actif: "bg-agenda-tint text-agenda",
+  },
+  {
+    key: "meteo",
+    label: "Météo",
+    href: "https://meteo.toutpres.org/somme/",
+    icon: Cloud,
+    actif: "bg-meteo-tint text-meteo",
+  },
 ];
 
-export default function BottomNav({ active, nuit = false }: { active: Univers; nuit?: boolean }) {
+// Barre d'onglets inter-sites : la même sur tout l'écosystème, zone du pouce.
+// Mode "nuit" pour la météo : <BottomNav active="meteo" nuit />
+export default function BottomNav({
+  active,
+  nuit = false,
+}: {
+  active: Univers;
+  nuit?: boolean;
+}) {
   return (
     <nav
       aria-label="Navigation Tout près"
@@ -26,13 +64,16 @@ export default function BottomNav({ active, nuit = false }: { active: Univers; n
           : nuit
           ? "text-nuit-soft hover:bg-white/5"
           : "text-ink-soft hover:bg-primary-tint/50";
+
         return (
           <a
             key={key}
             href={href}
             aria-current={on ? "page" : undefined}
             className={`flex min-h-14 min-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-2 text-small font-display font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              nuit ? "focus-visible:outline-nuit-accent" : "focus-visible:outline-primary"
+              nuit
+                ? "focus-visible:outline-nuit-accent"
+                : "focus-visible:outline-primary"
             } ${style}`}
           >
             <Icon size={22} aria-hidden />
