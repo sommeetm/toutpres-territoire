@@ -1,19 +1,7 @@
 import type { Metadata } from "next";
-import { Nunito, Inter } from "next/font/google";
+import type { CSSProperties, ReactNode } from "react";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-nunito",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://territoire.toutpres.org"),
@@ -22,13 +10,18 @@ export const metadata: Metadata = {
     "Communes, marchés hebdomadaires, services publics et repères de proximité.",
 };
 
+const fontVars = {
+  "--font-nunito": '"Nunito", system-ui, sans-serif',
+  "--font-inter": '"Inter", system-ui, sans-serif',
+} as CSSProperties;
+
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
+    <html lang="fr" style={fontVars}>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
         <main className="flex-1">{children}</main>
 
@@ -37,7 +30,9 @@ export default function RootLayout({
             <div>
               <p className="font-display font-bold text-ink text-body">
                 Tout près !{" "}
-                <span className="text-primary font-semibold">• Territoire &amp; Vie pratique</span>
+                <span className="text-primary font-semibold">
+                  • Territoire &amp; Vie pratique
+                </span>
               </p>
               <p className="text-small text-ink-soft mt-1">
                 Les services utiles de votre quotidien, au même endroit.
