@@ -443,14 +443,70 @@ function renderHoraireLigne(ligne: string) {
   return <span className="text-ink-soft">{ligne}</span>;
 }
 
-function CategoryBadgeIcon({ categorie }: { categorie: string }) {
+function getCategoryVisual(categorie: string) {
   const key = normalizeCategoryKey(categorie);
-  if (key.includes("mairie")) return <Building2 className="w-4 h-4 text-primary" aria-hidden />;
-  if (key.includes("sante")) return <Clock className="w-4 h-4 text-territoire" aria-hidden />;
-  if (key.includes("gendarmerie") || key.includes("police")) {
-    return <Compass className="w-4 h-4 text-primary" aria-hidden />;
+
+  if (key === "all") {
+    return {
+      bg: "bg-primary-tint",
+      text: "text-primary",
+      Icon: LayoutGrid,
+    };
   }
-  return <MapPin className="w-4 h-4 text-territoire" aria-hidden />;
+  if (key.includes("mairie")) {
+    return {
+      bg: "bg-cat-mairie-tint",
+      text: "text-cat-mairie",
+      Icon: Building2,
+    };
+  }
+  if (key.includes("decheter")) {
+    return {
+      bg: "bg-cat-dechet-tint",
+      text: "text-cat-dechet",
+      Icon: Trash2,
+    };
+  }
+  if (key.includes("sante")) {
+    return {
+      bg: "bg-cat-sante-tint",
+      text: "text-cat-sante",
+      Icon: Cross,
+    };
+  }
+  if (key.includes("poste")) {
+    return {
+      bg: "bg-cat-poste-tint",
+      text: "text-cat-poste",
+      Icon: Mail,
+    };
+  }
+  if (key.includes("gendarmerie") || key.includes("police")) {
+    return {
+      bg: "bg-cat-ordre-tint",
+      text: "text-cat-ordre",
+      Icon: Shield,
+    };
+  }
+  if (key.includes("service-public") || key.includes("france")) {
+    return {
+      bg: "bg-cat-services-tint",
+      text: "text-cat-services",
+      Icon: Info,
+    };
+  }
+  if (key.includes("bibliotheque") || key.includes("culture")) {
+    return {
+      bg: "bg-cat-culture-tint",
+      text: "text-cat-culture",
+      Icon: BookOpen,
+    };
+  }
+  return {
+    bg: "bg-territoire-tint",
+    text: "text-territoire",
+    Icon: MapPin,
+  };
 }
 
 function HorairesAccordion({ horaires }: { horaires?: string[] }) {
@@ -553,6 +609,7 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
   const communeImplantation =
     srv.implantationCommuneNom || srv.communeOrigineNom || "";
   const distLabel = formatDistanceLabel(srv.distanceDepuisSelectionKm);
+  const { bg, text, Icon } = getCategoryVisual(srv.categorie);
 
   const sourceText =
     typeof srv.source === "string"
@@ -567,41 +624,40 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
       : normalizeExternalUrl(srv.urlSource);
 
   return (
-    <article className="rounded-card bg-surface border border-line p-5 sm:p-6 shadow-card space-y-3">
-      <div className="flex items-start justify-between gap-2 flex-wrap">
-        <div className="inline-flex items-center gap-2 text-small font-display font-bold text-territoire">
-          <span className="w-9 h-9 rounded-control bg-territoire-tint flex items-center justify-center shrink-0">
-            <CategoryBadgeIcon categorie={srv.categorie} />
+    <article className="rounded-card bg-surface border border-line p-5 shadow-card space-y-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <span
+            className={`w-11 h-11 rounded-[14px] ${bg} ${text} flex items-center justify-center shrink-0`}
+          >
+            <Icon className="w-5 h-5" aria-hidden />
           </span>
-          <span>{srv.categorie}</span>
+          <div className="min-w-0">
+            <h3 className="font-display text-card font-bold text-ink leading-snug">
+              {srv.nom}
+            </h3>
+            {cleanAddress && (
+              <p className="text-small text-ink-soft mt-0.5">{cleanAddress}</p>
+            )}
+          </div>
         </div>
 
-        {distLabel && (
-          <span className="px-3 py-1 rounded-full bg-primary-tint text-primary text-small font-display font-bold">
-            à {distLabel}
-          </span>
-        )}
+        <span className="px-3 py-1 rounded-full bg-primary-tint text-primary text-[13px] font-display font-bold shrink-0">
+          {distLabel ?? "Sur place"}
+        </span>
       </div>
-
-      <h3 className="font-display text-card font-bold text-ink leading-snug">
-        {srv.nom}
-      </h3>
-
-      {cleanAddress && (
-        <p className="text-body text-ink-soft">{cleanAddress}</p>
-      )}
 
       <HorairesAccordion horaires={srv.horaires} />
 
       {(srv.telephone || directionsUrl) && (
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
           {srv.telephone && (
             <a
               href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
-              className={`min-h-12 inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
+              className={`min-h-12 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
             >
               <Phone className="w-4 h-4 shrink-0" aria-hidden />
-              <span>Appeler · {srv.telephone}</span>
+              <span>Appeler</span>
             </a>
           )}
           {directionsUrl && (
@@ -609,11 +665,10 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
               href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`min-h-12 inline-flex items-center gap-2 px-4 py-2.5 rounded-control bg-territoire-tint text-territoire border border-territoire/25 text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
+              className={`min-h-12 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control bg-primary-tint text-primary text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
             >
               <Navigation className="w-4 h-4 shrink-0" aria-hidden />
               <span>Itinéraire</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden />
             </a>
           )}
         </div>
@@ -1122,7 +1177,7 @@ export default function TerritoireSommePage() {
                     onClick={handleLocateMe}
                     disabled={geoLoading}
                     aria-label="Me géolocaliser"
-                    className={`w-14 h-14 shrink-0 rounded-full bg-primary text-surface flex items-center justify-center shadow-card hover:opacity-95 transition cursor-pointer ${focusClass}`}
+                    className={`w-14 h-14 shrink-0 rounded-full bg-territoire text-surface flex items-center justify-center shadow-card hover:opacity-95 transition cursor-pointer ${focusClass}`}
                   >
                     <LocateFixed className="w-5 h-5" aria-hidden />
                   </button>
@@ -1164,20 +1219,23 @@ export default function TerritoireSommePage() {
                 <div className="grid grid-cols-4 gap-3">
                   {QUICK_CATEGORIES.map((cat) => {
                     const active = selectedCategory === cat.id;
+                    const { bg, text, Icon } = getCategoryVisual(cat.id);
                     return (
                       <button
                         key={cat.id}
                         type="button"
                         onClick={() => setSelectedCategory(cat.id)}
                         aria-pressed={active}
-                        className={`flex flex-col items-center text-center gap-1.5 p-2 rounded-control transition cursor-pointer ${focusClass} ${
-                          active ? "ring-2 ring-primary bg-primary-tint/50" : ""
-                        }`}
+                        className={`flex flex-col items-center text-center gap-1.5 p-1.5 rounded-control transition cursor-pointer ${focusClass}`}
                       >
-                        <span className="w-14 h-14 rounded-[20px] bg-territoire-tint text-territoire border border-line flex items-center justify-center shadow-card">
-                          <CategoryBadgeIcon categorie={cat.id} />
+                        <span
+                          className={`w-14 h-14 rounded-[20px] ${bg} ${text} flex items-center justify-center transition ${
+                            active ? "ring-2 ring-primary" : ""
+                          }`}
+                        >
+                          <Icon className="w-6 h-6" aria-hidden />
                         </span>
-                        <span className="text-[13px] leading-tight font-display font-bold text-ink line-clamp-2">
+                        <span className="text-[13px] leading-tight font-display font-bold text-ink">
                           {cat.label}
                         </span>
                       </button>
