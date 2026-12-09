@@ -1,0 +1,33 @@
+import { Home, MapPin, CalendarDays, Cloud, type LucideIcon } from "lucide-react";
+
+type Univers = "accueil" | "services" | "agenda" | "meteo";
+
+const ITEMS: { key: Univers; label: string; href: string; icon: LucideIcon; actif: string }[] = [
+  { key: "accueil", label: "Accueil", href: "https://toutpres.org", icon: Home, actif: "bg-primary-tint text-primary" },
+  { key: "services", label: "Services", href: "https://territoire.toutpres.org", icon: MapPin, actif: "bg-territoire-tint text-territoire" },
+  { key: "agenda", label: "Agenda", href: "https://sortirdanslasomme.toutpres.org", icon: CalendarDays, actif: "bg-agenda-tint text-agenda" },
+  { key: "meteo", label: "Météo", href: "https://meteo.toutpres.org/somme/", icon: Cloud, actif: "bg-meteo-tint text-meteo" },
+];
+
+// Barre d'onglets inter-sites : la même sur tout l'écosystème, zone du pouce.
+// Mode "nuit" pour la météo : <BottomNav active="meteo" nuit />
+export default function BottomNav({ active, nuit = false }: { active: Univers; nuit?: boolean }) {
+  return (
+    <nav
+      aria-label="Navigation Tout près"
+      className={`fixed inset-x-0 bottom-0 z-50 flex justify-around rounded-t-card px-2 pt-2 shadow-nav pb-[max(0.5rem,env(safe-area-inset-bottom))] ${nuit ? "bg-nuit-surface" : "bg-surface"}`}
+    >
+      {ITEMS.map(({ key, label, href, icon: Icon, actif }) => {
+        const on = key === active;
+        const style = on ? (nuit ? "bg-nuit-accent text-nuit" : actif) : nuit ? "text-nuit-soft" : "text-ink-soft";
+        return (
+          <a key={key} href={href} aria-current={on ? "page" : undefined}
+             className={`flex min-h-14 min-w-[76px] flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs font-bold ${style}`}>
+            <Icon size={22} aria-hidden />
+            {label}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
