@@ -4,16 +4,22 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
+  BookOpen,
   Building2,
   ChevronDown,
   Clock,
-  Compass,
+  Cross,
   ExternalLink,
+  Info,
+  LayoutGrid,
   LocateFixed,
+  Mail,
   MapPin,
   Navigation,
   Phone,
   Search,
+  Shield,
+  Trash2,
   X,
 } from "lucide-react";
 
