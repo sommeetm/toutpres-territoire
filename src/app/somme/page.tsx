@@ -1001,17 +1001,9 @@ export default function TerritoireSommePage() {
                 className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
               >
                 <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
-                <span>Portail Tout près ! dans la Somme</span>
-              </a>
-              <a
-                href="https://meteo.toutpres.org/somme/"
-                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-meteo-tint border border-line text-small font-display font-bold text-meteo transition ${focusClass}`}
-              >
-                <span>Météo Somme</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden />
+                <span>Retour au portail</span>
               </a>
             </div>
-          </div>
 
           <div>
             <h1 className="font-display text-h1 tracking-tight text-ink">
