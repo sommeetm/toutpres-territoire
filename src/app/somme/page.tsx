@@ -1001,6 +1001,7 @@ export default function TerritoireSommePage() {
                 <span>Retour au portail</span>
               </a>
             </div>
+          </div>
 
           <div>
             <h1 className="font-display text-h1 tracking-tight text-ink">
