@@ -1002,13 +1002,10 @@ export default function TerritoireSommePage() {
 
           <div>
             <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-ink">
-              Bonjour ! Quel service cherchez-vous ?
+              Les services près de chez vous
             </h1>
             <p className="text-body text-ink-soft mt-1.5 max-w-2xl leading-relaxed">
-              Sélectionnez une commune parmi les{" "}
-              {data?.departement.totalCommunes ?? 771} communes de la Somme pour
-              consulter directement les services disponibles, triés du plus
-              proche au plus éloigné.
+              Mairies, démarches, santé… tout le quotidien à portée de main dans votre commune.
             </p>
           </div>
         </div>
