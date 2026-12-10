@@ -996,10 +996,7 @@ export default function TerritoireSommePage() {
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              <a
-                href="https://toutpres.org/"
-                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
-              >
+              <a href="https://toutpres.org/" className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}>
                 <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
                 <span>Retour au portail</span>
               </a>
