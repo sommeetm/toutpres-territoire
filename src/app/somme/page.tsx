@@ -1292,4 +1292,3 @@ export default function TerritoireSommePage() {
 }
 
 
-Envoie-moi le `page.tsx` et le `layout.tsx` de la brique suivante (par exemple le **Portail** ou une autre page) dès que tu es prêt !
