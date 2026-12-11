@@ -15,78 +15,6 @@ const QUOTAS = {
 const ATOUT = "https://data.classement.atout-france.fr/static/exportHebergementsClasses/hebergements_classes.csv";
 const DT_PAGE = "https://www.data.gouv.fr/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques";
 
-const ACRONYMS = new Set([
-  "EPCI", "CC", "CA", "CU", "SNCF", "RATP", "CHU", "CHS", "EHPAD",
-  "MSAP", "INSEE", "CPAM", "CAF", "URSSAF", "ZAC", "RN", "RD", "CD",
-]);
-const MINOR_WORDS = new Set([
-  "le", "la", "les", "un", "une", "des", "du", "de", "d", "l",
-  "au", "aux", "a", "en", "sur", "sous", "dans", "par", "pour", "avec", "et", "ou",
-]);
-
-export function formatTitleCaseFr(raw) {
-  const cleaned = cleanText(String(raw ?? ""));
-  if (!cleaned) return "";
-
-  const isAllUpper =
-    cleaned === cleaned.toUpperCase() && /[A-ZÀ-ÖØ-Þ]/.test(cleaned);
-
-  const normalizeWord = (word, isFirst, isLast) => {
-    const upper = word.toUpperCase();
-    if (ACRONYMS.has(upper)) return upper;
-
-    const lower = isAllUpper ? word.toLowerCase() : word;
-    const lowerClean = lower
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-
-    if (!isFirst && !isLast && MINOR_WORDS.has(lowerClean)) {
-      return lower.toLowerCase();
-    }
-    return lower.charAt(0).toUpperCase() + lower.slice(1);
-  };
-
-  // Gère les élisions type l'Hortensia, d'Armor, c'est...
-  const formatted = cleaned
-    .split(/\s+/)
-    .map((token, idx, arr) => {
-      const isFirst = idx === 0;
-      const isLast = idx === arr.length - 1;
-      const elisionMatch = token.match(/^([a-zA-ZÀ-ÿ]+['’])(.+)$/);
-      if (elisionMatch) {
-        const prefix = elisionMatch[1];
-        const rest = elisionMatch[2];
-        const prefixNorm = prefix
-          .slice(0, -1)
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase();
-        const formattedPrefix =
-          !isFirst && MINOR_WORDS.has(prefixNorm)
-            ? `${prefixNorm}${prefix.slice(-1)}`
-            : `${prefix.charAt(0).toUpperCase()}${prefix.slice(1).toLowerCase()}`;
-        const formattedRest = rest
-          .split("-")
-          .map((part, pIdx, pArr) =>
-            normalizeWord(part, false, isLast && pIdx === pArr.length - 1)
-          )
-          .join("-");
-        return `${formattedPrefix}${formattedRest}`;
-      }
-
-      return token
-        .split("-")
-        .map((part, pIdx, pArr) =>
-          normalizeWord(part, isFirst && pIdx === 0, isLast && pIdx === pArr.length - 1)
-        )
-        .join("-");
-    })
-    .join(" ");
-
-  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-}
-
 // classes = types DATAtourisme / OSM / Atout France ; le nom l'emporte pour les 3 premières familles
 function famille(nom, classes = "") {
   const n = norm(nom);
@@ -99,7 +27,7 @@ function famille(nom, classes = "") {
   return null;
 }
 
-function detectSousType(nom, classes = "", fam = null) {
+function detectSousType(nom, classes = "") {
   const combined = `${norm(nom)} ${norm(classes)}`;
   if (/\bmaison du tourisme\b/.test(combined)) return "Maison du tourisme";
   if (
@@ -120,12 +48,6 @@ function detectSousType(nom, classes = "", fam = null) {
     return "Gîte / Meublé";
   }
   if (/\b(hotel|hotellerie)\b/.test(combined)) return "Hôtel";
-
-  if (fam === "hebergement") return "Hébergement touristique";
-  if (fam === "camping") return "Camping";
-  if (fam === "nature") return "Espace nature";
-  if (fam === "office") return "Office de tourisme";
-  if (fam === "maison_tourisme") return "Maison du tourisme";
   return null;
 }
 
@@ -169,7 +91,7 @@ async function fromDatatourisme(dept) {
     if (!codePostal.startsWith(dept)) return [];
     const contacts = r[c.contacts] || "";
     return [{
-      nom: formatTitleCaseFr(r[c.nom]), classes: r[c.types], codePostal, ville,
+      nom: cleanText(r[c.nom]), classes: r[c.types], codePostal, ville,
       adresse: cleanText((r[c.adresse] || "").replace(/<>|\||#/g, " ")),
       latitude: num(r[c.lat]), longitude: num(r[c.lon]),
       telephone: contacts.match(/(\+33|\b0)[\d .]{8,}\d/)?.[0],
@@ -197,7 +119,7 @@ async function fromAtout(dept) {
   return rows
     .filter((r) => r[c.cp].startsWith(dept) && /CAMPING|HÔTEL/.test(r[c.type]))
     .map((r) => ({
-      nom: formatTitleCaseFr(r[c.nom]), classes: r[c.type], codePostal: r[c.cp], ville: r[c.ville],
+      nom: cleanText(r[c.nom]), classes: r[c.type], codePostal: r[c.cp], ville: r[c.ville],
       adresse: cleanText(r[c.adresse]), siteWeb: r[c.site] === "-" ? null : r[c.site],
       source: "atout_france", url: "https://www.data.gouv.fr/datasets/hebergements-touristiques-classes-en-france",
     }));
@@ -216,7 +138,7 @@ async function fromOsm(dept) {
     const t = el.tags || {};
     if (!t.name || ["private", "no"].includes(t.access)) return [];
     return [{
-      nom: formatTitleCaseFr(t.name),
+      nom: cleanText(t.name),
       classes: t.information === "office" ? "TouristInformationCenter" : t.tourism || "",
       adresse: cleanText([t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ")),
       latitude: el.lat ?? el.center?.lat, longitude: el.lon ?? el.center?.lon,
@@ -258,7 +180,7 @@ export async function collectTourisme(deptCode, communesBase) {
 
   const resolvedRows = await mapWithConcurrency(raw, CONCURRENCY, async (r) => {
     const fam = famille(r.nom, r.classes);
-    const sType = detectSousType(r.nom, r.classes, fam);
+    const sType = detectSousType(r.nom, r.classes);
     let commune = r.ville && parNom.get(nomCommune(r.ville));
 
     if (!commune && Number.isFinite(r.latitude) && Number.isFinite(r.longitude)) {
@@ -321,7 +243,6 @@ export async function collectTourisme(deptCode, communesBase) {
   for (const entry of resolvedRows) {
     if (!entry) continue;
     let { r, fam, sType, commune, adresse, codePostal, latitude, longitude } = entry;
-    const formattedNom = formatTitleCaseFr(r.nom);
     codePostal ||= commune.codePostal || "";
     const rue = cleanText((adresse || "").split(codePostal || "§")[0]).replace(/[ ,]+$/, "");
     const adresseComplete = [rue, `${codePostal} ${commune.nom}`.trim()].filter(Boolean).join(", ");
@@ -335,7 +256,7 @@ export async function collectTourisme(deptCode, communesBase) {
       osmId: r.osmId || null,
     };
     const src = { type: r.source, url: r.url, dateCollecte: TODAY };
-    const nom = coeur(formattedNom);
+    const nom = coeur(r.nom);
     const twin = direct.find((d) => {
       if (d.famille !== fam || d.codeInsee !== commune.code) return false;
       const autre = coeur(d.nom);
@@ -344,17 +265,17 @@ export async function collectTourisme(deptCode, communesBase) {
         (proches && (fam === "office" || (nom && autre && (nom.includes(autre) || autre.includes(nom)))));
     });
     if (twin) {
-      if (formattedNom.length > twin.nom.length) twin.nom = formattedNom;
+      if (r.nom.length > twin.nom.length) twin.nom = r.nom;
       for (const [k, v] of Object.entries(infos)) twin[k] ||= v;
       if (rue && twin.adresse.startsWith(twin.codePostal)) twin.adresse = adresseComplete;
       if (!twin.sources.some((s) => s.type === src.type)) twin.sources.push(src);
       continue;
     }
 
-    const id = `tourisme-${commune.code}-${slugify(formattedNom)}-${direct.length}`;
+    const id = `tourisme-${commune.code}-${slugify(r.nom)}-${direct.length}`;
     direct.push({
       id, idService: id, categorie: LABEL, categorieAffichage: LABEL,
-      type: fam, famille: fam, sousType: sType, nom: formattedNom,
+      type: fam, famille: fam, sousType: sType, nom: r.nom,
       commune: commune.nom, codeInsee: commune.code, codePostal, adresse: adresseComplete,
       implantationCommuneInsee: commune.code, implantationCommuneNom: commune.nom,
       epciCode: commune.epciCode || null,
