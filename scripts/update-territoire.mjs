@@ -200,6 +200,52 @@ async function main() {
     epcis,
   };
 
+  // Bloc de diagnostic : poids et répartition par catégorie (sur place vs proximité)
+  const catStats = new Map();
+  let strictCount = 0;
+  let proxCount = 0;
+
+  for (const c of communes) {
+    for (const s of c.services || []) {
+      const cat = s.categorie || "Sans catégorie";
+      const bytes = Buffer.byteLength(JSON.stringify(s), "utf8");
+      const cur = catStats.get(cat) || {
+        fiches: 0,
+        bytes: 0,
+        surPlace: 0,
+        proximite: 0,
+      };
+      cur.fiches += 1;
+      cur.bytes += bytes;
+      if (
+        s.communeStrict === false ||
+        (typeof s.distanceKm === "number" && s.distanceKm > 0)
+      ) {
+        cur.proximite += 1;
+        proxCount += 1;
+      } else {
+        cur.surPlace += 1;
+        strictCount += 1;
+      }
+      catStats.set(cat, cur);
+    }
+  }
+
+  console.log(
+    `[Stats] Fiches sur place : ${strictCount} | Fiches proximité : ${proxCount}`
+  );
+  console.table(
+    [...catStats.entries()]
+      .map(([categorie, v]) => ({
+        categorie,
+        fiches: v.fiches,
+        surPlace: v.surPlace,
+        proximite: v.proximite,
+        mo: Number((v.bytes / 1024 / 1024).toFixed(2)),
+      }))
+      .sort((a, b) => b.mo - a.mo)
+  );
+
   await writeJsonAtomic(outputPath, payload);
   console.log(
     `Fichier généré (${outputPath}) : ${communes.length} communes, ${totalServices} services enregistrés.`
