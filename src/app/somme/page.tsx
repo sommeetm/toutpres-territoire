@@ -210,11 +210,130 @@ const SYNONYM_GROUPS: string[][] = [
   ],
 ];
 
+const UPPER_ACRONYMS = new Set([
+  "EPCI",
+  "CC",
+  "CA",
+  "CU",
+  "SNCF",
+  "RATP",
+  "CHU",
+  "CHS",
+  "EHPAD",
+  "MSAP",
+  "INSEE",
+  "CPAM",
+  "CAF",
+  "URSSAF",
+  "ZAC",
+  "RN",
+  "RD",
+  "CD",
+]);
+
+const LOWER_WORDS = new Set([
+  "le",
+  "la",
+  "les",
+  "un",
+  "une",
+  "des",
+  "du",
+  "de",
+  "d",
+  "l",
+  "au",
+  "aux",
+  "a",
+  "en",
+  "sur",
+  "sous",
+  "dans",
+  "par",
+  "pour",
+  "avec",
+  "et",
+  "ou",
+]);
+
 const focusClass =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 function getBasePath(): string {
   return (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+}
+
+function formatDisplayTitle(raw?: string | null): string {
+  const cleaned = String(raw ?? "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "";
+
+  const isAllUpper =
+    cleaned === cleaned.toUpperCase() && /[A-ZÀ-ÖØ-Þ]/.test(cleaned);
+
+  const fixPart = (part: string, isFirst: boolean, isLast: boolean): string => {
+    const upper = part.toUpperCase();
+    if (UPPER_ACRONYMS.has(upper)) return upper;
+
+    const base = isAllUpper ? part.toLowerCase() : part;
+    const normWord = base
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+    if (!isFirst && !isLast && LOWER_WORDS.has(normWord)) {
+      return base.toLowerCase();
+    }
+    return base.charAt(0).toUpperCase() + base.slice(1);
+  };
+
+  const out = cleaned
+    .split(/\s+/)
+    .map((token, idx, arr) => {
+      const isFirst = idx === 0;
+      const isLast = idx === arr.length - 1;
+      const elision = token.match(/^([a-zA-ZÀ-ÿ]+['’])(.+)$/);
+      if (elision) {
+        const prefix = elision[1];
+        const rest = elision[2];
+        const prefixNorm = prefix
+          .slice(0, -1)
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+        const fixedPrefix =
+          !isFirst && LOWER_WORDS.has(prefixNorm)
+            ? `${prefixNorm}${prefix.slice(-1)}`
+            : `${prefix.charAt(0).toUpperCase()}${prefix.slice(1).toLowerCase()}`;
+        const fixedRest = rest
+          .split("-")
+          .map((p, pIdx, pArr) =>
+            fixPart(p, false, isLast && pIdx === pArr.length - 1)
+          )
+          .join("-");
+        return `${fixedPrefix}${fixedRest}`;
+      }
+
+      return token
+        .split("-")
+        .map((p, pIdx, pArr) =>
+          fixPart(p, isFirst && pIdx === 0, isLast && pIdx === pArr.length - 1)
+        )
+        .join("-");
+    })
+    .join(" ");
+
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
+function resolveSousType(srv: ServiceItem): string | null {
+  if (srv.sousType && srv.sousType.trim()) {
+    return formatDisplayTitle(srv.sousType);
+  }
+  const normCat = normalizeSearch(srv.categorie);
+  if (normCat.includes("tourisme")) {
+    return "Lieu touristique";
+  }
+  return null;
 }
 
 function formatCleanAddress(raw?: string | null): string {
@@ -611,7 +730,7 @@ function DetailsAccordion({
           <p>
             <span>Implantation :</span>{" "}
             <strong className="text-ink">
-              {communeImplantation}
+              {formatDisplayTitle(communeImplantation)}
               {implantationCommuneInsee ? ` (${implantationCommuneInsee})` : ""}
             </strong>
           </p>
@@ -619,7 +738,7 @@ function DetailsAccordion({
         {gestionnaire && (
           <p>
             <span>Gestionnaire :</span>{" "}
-            <strong className="text-ink">{gestionnaire}</strong>
+            <strong className="text-ink">{formatDisplayTitle(gestionnaire)}</strong>
           </p>
         )}
         {sourceText && (
@@ -645,9 +764,11 @@ function DetailsAccordion({
 }
 
 function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
+  const displayTitle = formatDisplayTitle(srv.nom);
+  const displaySousType = resolveSousType(srv);
   const cleanUrl = normalizeExternalUrl(srv.siteWeb);
   const cleanAddress = formatCleanAddress(srv.adresse);
-  const directionsUrl = buildDirectionsUrl(srv.nom, cleanAddress);
+  const directionsUrl = buildDirectionsUrl(displayTitle, cleanAddress);
   const communeImplantation =
     srv.implantationCommuneNom || srv.communeOrigineNom || "";
   const distLabel = formatDistanceLabel(srv.distanceDepuisSelectionKm);
@@ -676,11 +797,11 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
           </span>
           <div className="min-w-0">
             <h3 className="font-display text-card font-bold text-ink leading-snug">
-              {srv.nom}
+              {displayTitle}
             </h3>
-            {srv.sousType && (
+            {displaySousType && (
               <p className="text-small font-semibold text-territoire mt-0.5">
-                {srv.sousType}
+                {displaySousType}
               </p>
             )}
             {cleanAddress && (
@@ -875,7 +996,7 @@ export default function TerritoireSommePage() {
     if (serviceQuery.trim().length > 0) {
       const cleanAddr = formatCleanAddress(srv.adresse);
       const haystack = normalizeSearch(
-        `${srv.categorie} ${srv.sousType || ""} ${srv.nom} ${cleanAddr} ${
+        `${srv.categorie} ${resolveSousType(srv) || ""} ${srv.nom} ${cleanAddr} ${
           srv.implantationCommuneNom || ""
         } ${srv.perimetreDesserte || ""} ${srv.collectiviteCompetente || ""} ${
           srv.gestionnaire || ""
@@ -947,7 +1068,10 @@ export default function TerritoireSommePage() {
       if (Math.abs(dA - dB) > 0.05) {
         return dA - dB;
       }
-      return a.nom.localeCompare(b.nom, "fr");
+      return formatDisplayTitle(a.nom).localeCompare(
+        formatDisplayTitle(b.nom),
+        "fr"
+      );
     });
 
     return deduped;
@@ -1148,7 +1272,7 @@ export default function TerritoireSommePage() {
                       />
                       <div className="min-w-0">
                         <p className="font-display text-[17px] leading-tight font-bold text-ink truncate">
-                          {commune.nom}
+                          {formatDisplayTitle(commune.nom)}
                         </p>
                         <p className="text-[13px] text-ink-soft truncate">
                           {commune.codePostal} · Somme (80) · INSEE {commune.insee}
@@ -1198,7 +1322,9 @@ export default function TerritoireSommePage() {
                         {commune.epciNom && (
                           <p>
                             Communauté de communes / EPCI :{" "}
-                            <strong className="text-ink">{commune.epciNom}</strong>
+                            <strong className="text-ink">
+                              {formatDisplayTitle(commune.epciNom)}
+                            </strong>
                           </p>
                         )}
                         {commune.groupements && commune.groupements.length > 0 && (
@@ -1206,7 +1332,7 @@ export default function TerritoireSommePage() {
                             Groupements / syndicats référencés :{" "}
                             <strong className="text-ink">
                               {commune.groupements
-                                .map((g) => g.nom)
+                                .map((g) => formatDisplayTitle(g.nom))
                                 .filter(Boolean)
                                 .join(" • ")}
                             </strong>
@@ -1287,7 +1413,7 @@ export default function TerritoireSommePage() {
                         onClick={() => handleSelectCommune(c.id)}
                         className={`min-h-11 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition cursor-pointer ${focusClass}`}
                       >
-                        {c.nom} ({c.codePostal})
+                        {formatDisplayTitle(c.nom)} ({c.codePostal})
                       </button>
                     ))}
                   </div>
@@ -1356,7 +1482,8 @@ export default function TerritoireSommePage() {
               <section className="space-y-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h2 className="font-display text-h2 text-ink">
-                    Services rattachés à {commune.nom} ({commune.codePostal})
+                    Services rattachés à {formatDisplayTitle(commune.nom)} (
+                    {commune.codePostal})
                   </h2>
                   <span className="text-small font-display font-bold text-ink-soft">
                     {communeServices.length}{" "}
@@ -1366,7 +1493,7 @@ export default function TerritoireSommePage() {
 
                 {communeLoading && (
                   <div className="rounded-card bg-surface border border-line p-6 text-body font-semibold text-ink shadow-card">
-                    Chargement des services de {commune.nom}...
+                    Chargement des services de {formatDisplayTitle(commune.nom)}...
                   </div>
                 )}
 
@@ -1392,7 +1519,8 @@ export default function TerritoireSommePage() {
                   communeServices.length === 0 && (
                     <div className="rounded-card bg-sable border border-line p-6 text-center space-y-3">
                       <p className="text-[16px] font-semibold text-ink">
-                        Aucun service correspondant rattaché à {commune.nom}.
+                        Aucun service correspondant rattaché à{" "}
+                        {formatDisplayTitle(commune.nom)}.
                       </p>
                       <button
                         type="button"
@@ -1414,3 +1542,6 @@ export default function TerritoireSommePage() {
     </div>
   );
 }
+
+
+Si tu as besoin d'ajuster un cas particulier de capitalisation (par exemple un nom propre composé ou un lieu-dit spécifique), dis-le-moi et on affine la règle.
