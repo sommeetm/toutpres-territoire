@@ -1,3 +1,4 @@
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cleanText, slugify } from "./lib/formatters.mjs";
 import { fetchTerritoireBase, writeJsonAtomic } from "./lib/io.mjs";
@@ -67,16 +68,67 @@ const COLLECTORS = [
   },
 ];
 
-function getOutputPath(deptCode) {
-  if (deptCode === "80") {
-    return path.join(process.cwd(), "public", "data", "territoire-somme.json");
-  }
+function getFullCachePath(deptCode) {
   return path.join(
     process.cwd(),
-    "public",
     "data",
+    "cache",
     `territoire-${deptCode}.json`
   );
+}
+
+function getPublicDir(deptCode) {
+  const folder = deptCode === "80" ? "somme" : deptCode;
+  return path.join(process.cwd(), "public", "data", folder);
+}
+
+function compactSource(src) {
+  if (!src) return undefined;
+  if (typeof src === "string") {
+    return { type: src };
+  }
+  if (typeof src === "object") {
+    const out = {};
+    if (src.type) out.type = src.type;
+    if (src.url) out.url = src.url;
+    return Object.keys(out).length ? out : undefined;
+  }
+  return undefined;
+}
+
+function compactServiceForPublic(srv) {
+  const item = {};
+  if (srv.idService) item.idService = srv.idService;
+  if (srv.categorie) item.categorie = srv.categorie;
+  if (srv.sousType) item.sousType = srv.sousType;
+  if (srv.nom) item.nom = srv.nom;
+  if (srv.adresse) item.adresse = srv.adresse;
+  if (srv.implantationCommuneInsee) {
+    item.implantationCommuneInsee = srv.implantationCommuneInsee;
+  }
+  if (srv.implantationCommuneNom) {
+    item.implantationCommuneNom = srv.implantationCommuneNom;
+  }
+  if (srv.perimetreDesserte) item.perimetreDesserte = srv.perimetreDesserte;
+  if (srv.telephone) item.telephone = srv.telephone;
+  if (srv.siteWeb) item.siteWeb = srv.siteWeb;
+  if (Array.isArray(srv.horaires) && srv.horaires.length > 0) {
+    item.horaires = srv.horaires;
+  }
+  if (srv.horairesTexte) item.horairesTexte = srv.horairesTexte;
+  if (srv.collectiviteCompetente) {
+    item.collectiviteCompetente = srv.collectiviteCompetente;
+  }
+  if (srv.gestionnaire) item.gestionnaire = srv.gestionnaire;
+  if (typeof srv.latitude === "number" && Number.isFinite(srv.latitude)) {
+    item.latitude = srv.latitude;
+  }
+  if (typeof srv.longitude === "number" && Number.isFinite(srv.longitude)) {
+    item.longitude = srv.longitude;
+  }
+  const src = compactSource(srv.source);
+  if (src) item.source = src;
+  return item;
 }
 
 function buildFallbackMairie(c) {
@@ -104,8 +156,7 @@ function buildFallbackMairie(c) {
     osmId: null,
     statutVerification: "confirme",
     rattachement: "confirme",
-    motifRattachement:
-      "Commune officielle référencée dans l'API Géo",
+    motifRattachement: "Commune officielle référencée dans l'API Géo",
     source: {
       type: "api_geo",
       url: "https://geo.api.gouv.fr/",
@@ -124,13 +175,15 @@ function buildFallbackMairie(c) {
 
 async function main() {
   const deptCode = cleanText(DEFAULT_DEPT_CODE);
-  const outputPath = getOutputPath(deptCode);
+  const fullCachePath = getFullCachePath(deptCode);
+  const publicDir = getPublicDir(deptCode);
+  const communesDir = path.join(publicDir, "communes");
 
   console.log(`Mise à jour territoriale (département ${deptCode})...`);
   const { deptInfo, communesBase, epcisCatalog } =
     await fetchTerritoireBase(deptCode);
 
-  const previousByCollector = await loadPreviousByCollector(outputPath);
+  const previousByCollector = await loadPreviousByCollector(fullCachePath);
   const { results, report } = await runCollectors(
     COLLECTORS,
     deptCode,
@@ -188,19 +241,22 @@ async function main() {
     };
   }
 
-  const payload = {
-    updatedAt: new Date().toISOString(),
-    departement: {
-      code: deptInfo.code || deptCode,
-      nom: deptInfo.nom || `Département ${deptCode}`,
-      totalCommunes: communes.length,
-    },
+  const updatedAt = new Date().toISOString();
+  const departementMeta = {
+    code: deptInfo.code || deptCode,
+    nom: deptInfo.nom || `Département ${deptCode}`,
+    totalCommunes: communes.length,
+  };
+
+  const fullPayload = {
+    updatedAt,
+    departement: departementMeta,
     collecteurs: report,
     communes,
     epcis,
   };
 
-  // Bloc de diagnostic : poids et répartition par catégorie (sur place vs proximité)
+  // Diagnostic : poids et répartition par catégorie (sur place vs proximité)
   const catStats = new Map();
   let strictCount = 0;
   let proxCount = 0;
@@ -246,9 +302,59 @@ async function main() {
       .sort((a, b) => b.mo - a.mo)
   );
 
-  await writeJsonAtomic(outputPath, payload);
+  // 1. Sauvegarde complète hors déploiement (pour repli par collecteur)
+  await writeJsonAtomic(fullCachePath, fullPayload);
+
+  // 2. Génération de l'index léger et d'un fichier compact par commune
+  await mkdir(communesDir, { recursive: true });
+
+  const indexPayload = {
+    updatedAt,
+    departement: departementMeta,
+    communes: communes.map((c) => {
+      const entry = {
+        id: c.id,
+        insee: c.insee,
+        nom: c.nom,
+        codePostal: c.codePostal,
+        lat: c.lat,
+        lon: c.lon,
+      };
+      if (c.epciCode) entry.epciCode = c.epciCode;
+      if (c.epciNom) entry.epciNom = c.epciNom;
+      if (Array.isArray(c.groupements) && c.groupements.length > 0) {
+        entry.groupements = c.groupements;
+      }
+      return entry;
+    }),
+  };
+
+  await writeFile(
+    path.join(publicDir, "index.json"),
+    JSON.stringify(indexPayload),
+    "utf8"
+  );
+
+  for (const c of communes) {
+    const communePayload = {
+      insee: c.insee,
+      nom: c.nom,
+      codePostal: c.codePostal,
+      epciCode: c.epciCode || null,
+      epciNom: c.epciNom || null,
+      lat: c.lat,
+      lon: c.lon,
+      services: (c.services || []).map(compactServiceForPublic),
+    };
+    await writeFile(
+      path.join(communesDir, `${c.insee}.json`),
+      JSON.stringify(communePayload),
+      "utf8"
+    );
+  }
+
   console.log(
-    `Fichier généré (${outputPath}) : ${communes.length} communes, ${totalServices} services enregistrés.`
+    `Fichiers générés (${publicDir}) : index + ${communes.length} communes, ${totalServices} services enregistrés.`
   );
 }
 
