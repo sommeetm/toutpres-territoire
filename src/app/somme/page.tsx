@@ -45,8 +45,10 @@ interface ServiceItem {
   perimetreDesserte?: string;
   telephone?: string | null;
   siteWeb?: string | null;
+  imageUrl?: string | null;
   horaires?: string[];
   horairesTexte?: string | null;
+  horairesOuverture?: string | string[] | null;
   collectiviteCompetente?: string;
   gestionnaire?: string;
   latitude?: number | null;
@@ -193,7 +195,6 @@ const SYNONYM_GROUPS: string[][] = [
     "gite",
     "hotel",
     "camping",
-    "nature",
   ],
   [
     "service public",
@@ -331,6 +332,22 @@ function formatDisplayTitle(raw?: string | null): string {
     .join(" ");
 
   return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
+function isNonServiceNaturalArea(srv: ServiceItem): boolean {
+  const normFam = normalizeSearch(srv.famille || srv.type || "");
+  const normSousType = normalizeSearch(srv.sousType || "");
+  const normNom = normalizeSearch(srv.nom);
+  if (normFam === "nature" || normSousType === "espace nature") return true;
+  if (
+    /\b(reserve naturelle|espace naturel sensible)\b/.test(normNom) &&
+    !/\b(office|maison du tourisme|maison de la baie|camping|gite|hotel|chambres? d hotes?)\b/.test(
+      normNom
+    )
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function resolveSousType(srv: ServiceItem): string | null {
@@ -667,13 +684,33 @@ function getCategoryVisual(categorie: string) {
 function HorairesAccordion({
   horaires,
   horairesTexte,
+  horairesOuverture,
 }: {
   horaires?: string[];
   horairesTexte?: string | null;
+  horairesOuverture?: string | string[] | null;
 }) {
-  const hasStructured = Array.isArray(horaires) && horaires.length > 0;
-  const cleanTexte = horairesTexte?.trim() || "";
-  if (!hasStructured && !cleanTexte) return null;
+  const structuredFromFallback = Array.isArray(horairesOuverture)
+    ? horairesOuverture
+    : [];
+  const structured =
+    Array.isArray(horaires) && horaires.length > 0
+      ? horaires
+      : structuredFromFallback;
+
+  const fallbackText =
+    typeof horairesOuverture === "string" ? horairesOuverture : "";
+  const rawText = (horairesTexte || fallbackText || "").trim();
+  const splitLines =
+    structured.length === 0 && rawText.includes(" · ")
+      ? rawText
+          .split(" · ")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : structured;
+
+  const hasStructured = splitLines.length > 0;
+  if (!hasStructured && !rawText) return null;
 
   return (
     <details className="pt-1 group">
@@ -691,7 +728,7 @@ function HorairesAccordion({
 
       {hasStructured ? (
         <ul className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 space-y-1 text-small text-ink-soft">
-          {horaires!.map((ligne, i) => (
+          {splitLines.map((ligne, i) => (
             <li key={i} className="leading-snug">
               {renderHoraireLigne(ligne)}
             </li>
@@ -699,7 +736,7 @@ function HorairesAccordion({
         </ul>
       ) : (
         <p className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 text-small text-ink-soft leading-snug">
-          {cleanTexte}
+          {rawText}
         </p>
       )}
     </details>
@@ -772,9 +809,11 @@ function DetailsAccordion({
 }
 
 function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const displayTitle = formatDisplayTitle(srv.nom);
   const displaySousType = resolveSousType(srv);
   const cleanUrl = normalizeExternalUrl(srv.siteWeb);
+  const thumbUrl = !imgFailed ? normalizeExternalUrl(srv.imageUrl) : null;
   const cleanAddress = formatCleanAddress(srv.adresse);
   const directionsUrl = buildDirectionsUrl(displayTitle, cleanAddress);
   const communeImplantation =
@@ -798,11 +837,22 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
     <article className="rounded-card bg-surface border border-line p-5 shadow-card space-y-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <span
-            className={`w-11 h-11 rounded-[14px] ${bg} ${text} flex items-center justify-center shrink-0`}
-          >
-            <Icon className="w-5 h-5" aria-hidden />
-          </span>
+          {thumbUrl ? (
+            <img
+              src={thumbUrl}
+              alt={displayTitle}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+              className="w-14 h-14 rounded-[14px] object-cover border border-line shrink-0 bg-sable"
+            />
+          ) : (
+            <span
+              className={`w-11 h-11 rounded-[14px] ${bg} ${text} flex items-center justify-center shrink-0`}
+            >
+              <Icon className="w-5 h-5" aria-hidden />
+            </span>
+          )}
           <div className="min-w-0">
             <h3 className="font-display text-card font-bold text-ink leading-snug">
               {displayTitle}
@@ -826,6 +876,7 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
       <HorairesAccordion
         horaires={srv.horaires}
         horairesTexte={srv.horairesTexte}
+        horairesOuverture={srv.horairesOuverture}
       />
 
       {(srv.telephone || directionsUrl) && (
@@ -999,6 +1050,9 @@ export default function TerritoireSommePage() {
   }, [indexData, communeQuery]);
 
   const matchesServiceFilters = (srv: ServiceItem) => {
+    if (isNonServiceNaturalArea(srv)) {
+      return false;
+    }
     if (!serviceMatchesCategory(srv.categorie, selectedCategory)) {
       return false;
     }
