@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T10:23:57.223Z",
+  "updatedAt": "2026-12-11T10:32:04.048Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -43,7 +43,7 @@
     },
     {
       "name": "culture",
-      "statut": "ok",
+      "statut": "repli-erreur",
       "count": 5603
     }
   ],
