@@ -123,6 +123,8 @@ interface TerritoireIndexPayload {
   epcis?: Record<string, EpciTerritoire>;
 }
 
+const SERVICES_PAGE_SIZE = 12;
+
 const DISTANCE_OPTIONS: { value: number | null; label: string }[] = [
   { value: null, label: "Tous" },
   { value: 5, label: "≤ 5 km" },
@@ -941,6 +943,7 @@ export default function TerritoireSommePage() {
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [maxDistanceKm, setMaxDistanceKm] = useState<number | null>(null);
+  const [visibleCount, setVisibleCount] = useState<number>(SERVICES_PAGE_SIZE);
 
   const [userCoords, setUserCoords] = useState<{
     lat: number;
@@ -952,6 +955,10 @@ export default function TerritoireSommePage() {
   const [error, setError] = useState<string | null>(null);
 
   const communeAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setVisibleCount(SERVICES_PAGE_SIZE);
+  }, [selectedId, selectedCategory, serviceQuery, maxDistanceKm, userCoords]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -1156,6 +1163,13 @@ export default function TerritoireSommePage() {
     serviceQuery,
     maxDistanceKm,
   ]);
+
+  const visibleServices = useMemo(
+    () => communeServices.slice(0, visibleCount),
+    [communeServices, visibleCount]
+  );
+
+  const remainingCount = Math.max(0, communeServices.length - visibleCount);
 
   function handleSelectCommune(id: string) {
     setSelectedId(id);
@@ -1608,15 +1622,32 @@ export default function TerritoireSommePage() {
                   </div>
                 )}
 
-                {!communeLoading && !communeError && communeServices.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {communeServices.map((srv, idx) => (
-                      <ServiceCard
-                        key={`commune-${commune.insee}-${idx}`}
-                        srv={srv}
-                      />
-                    ))}
-                  </div>
+                {!communeLoading && !communeError && visibleServices.length > 0 && (
+                  <>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {visibleServices.map((srv, idx) => (
+                        <ServiceCard
+                          key={`commune-${commune.insee}-${idx}`}
+                          srv={srv}
+                        />
+                      ))}
+                    </div>
+
+                    {remainingCount > 0 && (
+                      <div className="pt-2 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVisibleCount((prev) => prev + SERVICES_PAGE_SIZE)
+                          }
+                          className={`min-h-12 px-6 py-3 rounded-full bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink shadow-card transition cursor-pointer ${focusClass}`}
+                        >
+                          Afficher plus de résultats ({remainingCount}{" "}
+                          {remainingCount > 1 ? "restants" : "restant"})
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
 
                 {!communeLoading &&
