@@ -10,6 +10,8 @@ const PRIORITE_CATEGORIES = {
   "La Poste": 4,
   "Déchèterie": 5,
   "Bibliothèque & culture": 6,
+  "Culture": 6,
+  "Tourisme": 7,
   "Tourisme & accueil": 7,
   "Service public": 8,
 };
@@ -105,7 +107,8 @@ export async function runCollectors(
     const currentMap = outcome.value instanceof Map ? outcome.value : new Map();
     const currentCount = countMapItems(currentMap);
 
-    const skipVolumeGuard = name === "laposte" || name === "culture";
+    const skipVolumeGuard =
+      name === "laposte" || name === "culture" || name === "tourisme";
 
     if (
       !skipVolumeGuard &&
