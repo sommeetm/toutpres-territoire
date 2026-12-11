@@ -6,6 +6,7 @@ import { norm, km, getText, getJson, parseCsv } from "./culture.mjs";
 const LABEL = "Tourisme";
 const TODAY = new Date().toISOString().slice(0, 10);
 const MIN_DIRECT = 60;
+const CONCURRENCY = 5;
 // [nombre maximal par commune, rayon en km]
 const QUOTAS = {
   office: [2, 45], maison_tourisme: [1, 45], nature: [2, 40],
@@ -54,11 +55,30 @@ const nomCommune = (s) =>
   norm(s).replace(/\bst\b/g, "saint").replace(/\bste\b/g, "sainte").replace(/ cedex.*$/, "");
 const num = (v) => (String(v ?? "").trim() && Number.isFinite(Number(v)) ? Number(v) : null);
 
+async function mapWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+
+  async function runWorker() {
+    while (cursor < items.length) {
+      const idx = cursor++;
+      results[idx] = await worker(items[idx], idx);
+    }
+  }
+
+  const workers = Array.from(
+    { length: Math.min(limit, items.length) },
+    () => runWorker()
+  );
+  await Promise.all(workers);
+  return results;
+}
+
 async function fromDatatourisme(dept) {
-  const meta = await getJson("https://www.data.gouv.fr/api/1/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques/");
+  const meta = await getJson("https://www.data.gouv.fr/api/1/datasets/datatourisme-la-plateforme-nationale-des-donnees-touristiques/", { timeoutMs: 30000 });
   const url = meta.resources?.find((r) => r.title === "datatourisme-reg-hdf.csv")?.url;
   if (!url) throw new Error("fichier datatourisme-reg-hdf.csv introuvable");
-  const rows = parseCsv(await getText(url, { timeoutMs: 240000 }));
+  const rows = parseCsv(await getText(url, { timeoutMs: 180000 }));
   const keys = Object.keys(rows[0] || {});
   const col = (re) => keys.find((k) => re.test(k));
   const c = {
@@ -83,9 +103,9 @@ async function fromDatatourisme(dept) {
 }
 
 async function fromAtout(dept) {
-  let text = await getText(ATOUT);
+  let text = await getText(ATOUT, { timeoutMs: 45000 });
   if (text.includes("\uFFFD")) {
-    const res = await fetch(ATOUT, { signal: AbortSignal.timeout(60000) });
+    const res = await fetch(ATOUT, { signal: AbortSignal.timeout(45000) });
     text = new TextDecoder("latin1").decode(await res.arrayBuffer());
   }
   const rows = parseCsv(text);
@@ -106,11 +126,11 @@ async function fromAtout(dept) {
 }
 
 async function fromOsm(dept) {
-  const query = `[out:json][timeout:90];area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${dept}"]->.d;(nwr["tourism"="information"]["information"~"^(office|visitor_centre)$"](area.d);nwr["tourism"~"^(camp_site|hotel|guest_house|chalet|apartment)$"]["name"](area.d);nwr["leisure"="nature_reserve"]["name"](area.d););out center tags;`;
+  const query = `[out:json][timeout:60];area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${dept}"]->.d;(nwr["tourism"="information"]["information"~"^(office|visitor_centre)$"](area.d);nwr["tourism"~"^(camp_site|hotel|guest_house|chalet|apartment)$"]["name"](area.d);nwr["leisure"="nature_reserve"]["name"](area.d););out center tags;`;
   const body = new URLSearchParams({ data: query }).toString();
   let json, last;
   for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]) {
-    try { json = await getJson(url, { body, retries: 1, timeoutMs: 100000 }); break; }
+    try { json = await getJson(url, { body, retries: 1, timeoutMs: 75000 }); break; }
     catch (err) { last = err; }
   }
   if (!json) throw last;
@@ -135,48 +155,94 @@ const coeur = (s) =>
   norm(s).replace(/\b(le|la|les|l|de|du|des|d|hotel|camping|gite|chambres?|hotes?)\b/g, " ").replace(/\s+/g, " ").trim();
 
 export async function collectTourisme(deptCode, communesBase) {
+  const tStart = Date.now();
   const dept = cleanText(deptCode);
   const parCode = new Map(communesBase.map((c) => [c.code, c]));
   const parNom = new Map(communesBase.map((c) => [nomCommune(c.nom), c]));
 
+  const tCollect = Date.now();
   const raw = [];
   for (const [name, fn] of [["DATAtourisme", fromDatatourisme], ["Atout France", fromAtout], ["OpenStreetMap", fromOsm]]) {
+    const sStart = Date.now();
     try {
       const rows = (await fn(dept)).filter((r) => r.nom && famille(r.nom, r.classes));
-      console.log(`[${LABEL}] ${name} : ${rows.length} lieux retenus`);
+      console.log(`[${LABEL}] ${name} : ${rows.length} lieux retenus (${Date.now() - sStart} ms)`);
       raw.push(...rows);
     } catch (err) {
-      console.warn(`[${LABEL}] ${name} indisponible : ${err.message}`);
+      console.warn(`[${LABEL}] ${name} indisponible (${Date.now() - sStart} ms) : ${err.message}`);
     }
   }
+  console.log(`[${LABEL}] Phase collecte terminée en ${Date.now() - tCollect} ms`);
 
-  const direct = [];
-  for (const r of raw) {
+  const tGeo = Date.now();
+  const geoCoordCache = new Map();
+  const banCache = new Map();
+
+  const resolvedRows = await mapWithConcurrency(raw, CONCURRENCY, async (r) => {
     const fam = famille(r.nom, r.classes);
     const sType = detectSousType(r.nom, r.classes);
     let commune = r.ville && parNom.get(nomCommune(r.ville));
-    if (!commune && Number.isFinite(r.latitude)) {
-      try {
-        const found = await getJson(`https://geo.api.gouv.fr/communes?lat=${r.latitude}&lon=${r.longitude}&fields=code`);
-        commune = parCode.get(found[0]?.code);
-      } catch {}
+
+    if (!commune && Number.isFinite(r.latitude) && Number.isFinite(r.longitude)) {
+      const coordKey = `${r.latitude.toFixed(3)},${r.longitude.toFixed(3)}`;
+      if (!geoCoordCache.has(coordKey)) {
+        geoCoordCache.set(
+          coordKey,
+          (async () => {
+            try {
+              const found = await getJson(
+                `https://geo.api.gouv.fr/communes?lat=${r.latitude}&lon=${r.longitude}&fields=code`,
+                { retries: 0, timeoutMs: 8000 }
+              );
+              return found[0]?.code || null;
+            } catch {
+              return null;
+            }
+          })()
+        );
+      }
+      const code = await geoCoordCache.get(coordKey);
+      if (code) commune = parCode.get(code);
     }
-    if (!commune) continue;
+
+    if (!commune) return null;
 
     let { adresse, codePostal, latitude, longitude } = r;
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      try {
-        const ban = await geocodeAndVerifyCommune({
-          adresse: adresse || commune.nom, codeInsee: commune.code,
-          codePostalFallback: codePostal || commune.codePostal,
-        });
+      const banKey = `${commune.code}|${cleanText(adresse || commune.nom)}|${codePostal || commune.codePostal || ""}`;
+      if (!banCache.has(banKey)) {
+        banCache.set(
+          banKey,
+          (async () => {
+            try {
+              return await geocodeAndVerifyCommune({
+                adresse: adresse || commune.nom,
+                codeInsee: commune.code,
+                codePostalFallback: codePostal || commune.codePostal,
+              });
+            } catch {
+              return null;
+            }
+          })()
+        );
+      }
+      const ban = await banCache.get(banKey);
+      if (ban) {
         codePostal = ban.codePostal || codePostal;
         latitude = ban.latitude;
         longitude = ban.longitude;
-      } catch {}
+      }
       latitude = Number.isFinite(latitude) ? latitude : commune.lat;
       longitude = Number.isFinite(longitude) ? longitude : commune.lon;
     }
+
+    return { r, fam, sType, commune, adresse, codePostal, latitude, longitude };
+  });
+
+  const direct = [];
+  for (const entry of resolvedRows) {
+    if (!entry) continue;
+    let { r, fam, sType, commune, adresse, codePostal, latitude, longitude } = entry;
     codePostal ||= commune.codePostal || "";
     const rue = cleanText((adresse || "").split(codePostal || "§")[0]).replace(/[ ,]+$/, "");
     const adresseComplete = [rue, `${codePostal} ${commune.nom}`.trim()].filter(Boolean).join(", ");
@@ -221,11 +287,13 @@ export async function collectTourisme(deptCode, communesBase) {
       dateCollecte: TODAY, preuves: [`Code INSEE : ${commune.code}`],
     });
   }
+  console.log(`[${LABEL}] Phase géocodage/dédup terminée en ${Date.now() - tGeo} ms`);
 
   if (direct.length < MIN_DIRECT) {
     throw new Error(`[${LABEL}] collecte dégradée : ${direct.length} lieux directs (< ${MIN_DIRECT})`);
   }
 
+  const tAttach = Date.now();
   const byInsee = new Map();
   for (const commune of communesBase) {
     const count = {};
@@ -249,6 +317,7 @@ export async function collectTourisme(deptCode, communesBase) {
       });
     if (list.length) byInsee.set(commune.code, list);
   }
+  console.log(`[${LABEL}] Phase rattachement terminée en ${Date.now() - tAttach} ms (total : ${Date.now() - tStart} ms)`);
 
   const parFamille = direct.reduce((a, d) => ({ ...a, [d.famille]: (a[d.famille] || 0) + 1 }), {});
   console.log(`[${LABEL}] ${direct.length} lieux directs, ${byInsee.size} communes couvertes`, parFamille);
