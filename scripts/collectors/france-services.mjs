@@ -38,6 +38,10 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function roundDistanceKm(dist) {
+  return Number.isFinite(dist) ? Math.round(dist * 10) / 10 : null;
+}
+
 function isFranceServicesRecord(record) {
   const nom = cleanText(record?.nom || "");
   const nomNorm = normalizeKeyPart(nom);
@@ -216,6 +220,25 @@ export async function collectFranceServices(deptCode, communesBase) {
       const baseSlug = slugify(`${nom}-${primaryCommune.code}`);
       const id = `france-services-${targetCommune.code}-${baseSlug}`;
 
+      const itemLat =
+        targetCommune.code === primaryCommune.code
+          ? latitude
+          : typeof targetCommune.lat === "number"
+            ? targetCommune.lat
+            : null;
+      const itemLon =
+        targetCommune.code === primaryCommune.code
+          ? longitude
+          : typeof targetCommune.lon === "number"
+            ? targetCommune.lon
+            : null;
+
+      const distanceKm = communeStrict
+        ? 0
+        : roundDistanceKm(
+            haversineKm(targetCommune.lat, targetCommune.lon, itemLat, itemLon)
+          );
+
       const item = {
         id,
         idService: id,
@@ -237,23 +260,14 @@ export async function collectFranceServices(deptCode, communesBase) {
         implantationCommuneInsee: primaryCommune.code,
         implantationCommuneNom: primaryCommune.nom,
         communeStrict,
+        distanceKm,
         gestionnaire,
         telephone,
         email,
         siteWeb,
         horaires,
-        latitude:
-          targetCommune.code === primaryCommune.code
-            ? latitude
-            : typeof targetCommune.lat === "number"
-              ? targetCommune.lat
-              : null,
-        longitude:
-          targetCommune.code === primaryCommune.code
-            ? longitude
-            : typeof targetCommune.lon === "number"
-              ? targetCommune.lon
-              : null,
+        latitude: itemLat,
+        longitude: itemLon,
         siret: null,
         osmId: null,
         statutVerification: "confirme",
@@ -324,7 +338,6 @@ export async function collectFranceServices(deptCode, communesBase) {
 
       if (!nearestCenter || bestDist > MAX_PROXIMITE_KM) continue;
 
-      // Récupérer tous les guichets fixes de la même commune d'implantation la plus proche
       const nearestImplantationInsee = nearestCenter.implantationCommuneInsee;
       const centersInNearestCommune = fixedCenters.filter(
         (c) => c.implantationCommuneInsee === nearestImplantationInsee
@@ -337,7 +350,7 @@ export async function collectFranceServices(deptCode, communesBase) {
           center.latitude,
           center.longitude
         );
-        const distanceKm = Math.round(dist * 10) / 10;
+        const distanceKm = roundDistanceKm(dist);
         const proxId = `france-services-prox-${commune.code}-${slugify(
           `${center.nom}-${center.implantationCommuneInsee}`
         )}`;
@@ -351,15 +364,23 @@ export async function collectFranceServices(deptCode, communesBase) {
           communeStrict: false,
           distanceKm,
           rattachement: "proximite",
-          motifRattachement: `Espace France Services le plus proche situé à ${center.implantationCommuneNom} (${distanceKm} km)`,
+          motifRattachement: `Espace France Services le plus proche situé à ${center.implantationCommuneNom}${
+            typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+          }`,
           preuves: [
             ...(center.preuves || []),
-            `Rattachement de proximité : ${center.implantationCommuneNom} (${distanceKm} km)`,
+            `Rattachement de proximité : ${center.implantationCommuneNom}${
+              typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+            }`,
           ],
         };
       });
 
-      attachedItems.sort((a, b) => a.distanceKm - b.distanceKm);
+      attachedItems.sort(
+        (a, b) =>
+          (a.distanceKm ?? Number.POSITIVE_INFINITY) -
+          (b.distanceKm ?? Number.POSITIVE_INFINITY)
+      );
       byInsee.set(commune.code, attachedItems);
       proximityAttachedCommunes += 1;
     }
@@ -368,15 +389,19 @@ export async function collectFranceServices(deptCode, communesBase) {
   let totalPublished = 0;
   for (const list of byInsee.values()) {
     list.sort((a, b) => {
+      const distA =
+        typeof a.distanceKm === "number"
+          ? a.distanceKm
+          : Number.POSITIVE_INFINITY;
+      const distB =
+        typeof b.distanceKm === "number"
+          ? b.distanceKm
+          : Number.POSITIVE_INFINITY;
+      if (distA !== distB) {
+        return distA - distB;
+      }
       if (a.communeStrict !== b.communeStrict) {
         return a.communeStrict ? -1 : 1;
-      }
-      if (
-        typeof a.distanceKm === "number" &&
-        typeof b.distanceKm === "number" &&
-        a.distanceKm !== b.distanceKm
-      ) {
-        return a.distanceKm - b.distanceKm;
       }
       return a.nom.localeCompare(b.nom, "fr");
     });
