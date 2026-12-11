@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -76,7 +76,7 @@ interface GroupementTerritoire {
   competences?: string[];
 }
 
-interface CommuneTerritoire {
+interface CommuneIndexItem {
   id: string;
   insee: string;
   nom: string;
@@ -84,8 +84,18 @@ interface CommuneTerritoire {
   epciCode?: string;
   epciNom?: string;
   groupements?: GroupementTerritoire[];
-  population: number;
-  secteur: string;
+  population?: number;
+  secteur?: string;
+  lat: number;
+  lon: number;
+}
+
+interface CommuneDetailPayload {
+  insee: string;
+  nom: string;
+  codePostal: string;
+  epciCode?: string | null;
+  epciNom?: string | null;
   lat: number;
   lon: number;
   services: ServiceItem[];
@@ -100,14 +110,14 @@ interface EpciTerritoire {
   servicesIntercommunaux?: ServiceItem[];
 }
 
-interface TerritoirePayload {
+interface TerritoireIndexPayload {
   updatedAt: string;
   departement: {
     code: string;
     nom: string;
     totalCommunes: number;
   };
-  communes: CommuneTerritoire[];
+  communes: CommuneIndexItem[];
   epcis?: Record<string, EpciTerritoire>;
 }
 
@@ -202,6 +212,10 @@ const SYNONYM_GROUPS: string[][] = [
 
 const focusClass =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
+function getBasePath(): string {
+  return (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+}
 
 function formatCleanAddress(raw?: string | null): string {
   if (!raw) return "";
@@ -737,8 +751,12 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
 }
 
 export default function TerritoireSommePage() {
-  const [data, setData] = useState<TerritoirePayload | null>(null);
+  const [indexData, setIndexData] = useState<TerritoireIndexPayload | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
+  const [communeDetail, setCommuneDetail] = useState<CommuneDetailPayload | null>(null);
+  const [communeLoading, setCommuneLoading] = useState<boolean>(false);
+  const [communeError, setCommuneError] = useState<string | null>(null);
+
   const [communeQuery, setCommuneQuery] = useState<string>("");
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
@@ -752,45 +770,95 @@ export default function TerritoireSommePage() {
   const [geoError, setGeoError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const communeAbortRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
-    const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(
-      /\/$/,
-      ""
-    );
-    fetch(`${basePath}/data/territoire-somme.json`, { cache: "no-store" })
+    const controller = new AbortController();
+    const basePath = getBasePath();
+    fetch(`${basePath}/data/somme/index.json`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
       .then((res) => {
         if (!res.ok) throw new Error("Données territoriales indisponibles");
         return res.json();
       })
-      .then((json: TerritoirePayload) => {
-        setData(json);
+      .then((json: TerritoireIndexPayload) => {
+        setIndexData(json);
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (e?.name === "AbortError") return;
+        setError(e.message);
+      });
+
+    return () => controller.abort();
   }, []);
 
   const commune = useMemo(() => {
-    if (!data || !selectedId) return null;
-    return data.communes.find((c) => c.id === selectedId) ?? null;
-  }, [data, selectedId]);
+    if (!indexData || !selectedId) return null;
+    return indexData.communes.find((c) => c.id === selectedId) ?? null;
+  }, [indexData, selectedId]);
 
   const communeByInsee = useMemo(() => {
-    const map = new Map<string, CommuneTerritoire>();
-    for (const c of data?.communes || []) {
+    const map = new Map<string, CommuneIndexItem>();
+    for (const c of indexData?.communes || []) {
       map.set(c.insee, c);
     }
     return map;
-  }, [data]);
+  }, [indexData]);
+
+  useEffect(() => {
+    if (communeAbortRef.current) {
+      communeAbortRef.current.abort();
+      communeAbortRef.current = null;
+    }
+
+    if (!commune) {
+      setCommuneDetail(null);
+      setCommuneLoading(false);
+      setCommuneError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    communeAbortRef.current = controller;
+    setCommuneLoading(true);
+    setCommuneError(null);
+
+    const basePath = getBasePath();
+    fetch(`${basePath}/data/somme/communes/${commune.insee}.json`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Impossible de charger les services de ${commune.nom}`);
+        }
+        return res.json();
+      })
+      .then((json: CommuneDetailPayload) => {
+        setCommuneDetail(json);
+        setCommuneLoading(false);
+      })
+      .catch((e) => {
+        if (e?.name === "AbortError") return;
+        setCommuneError(e.message);
+        setCommuneLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [commune]);
 
   const activeEpci = useMemo(() => {
-    if (!data || !commune?.epciCode) return null;
-    return data.epcis?.[commune.epciCode] ?? null;
-  }, [data, commune]);
+    if (!indexData || !commune?.epciCode) return null;
+    return indexData.epcis?.[commune.epciCode] ?? null;
+  }, [indexData, commune]);
 
   const communeSuggestions = useMemo(() => {
-    if (!data) return [];
+    if (!indexData) return [];
     const norm = normalizeSearch(communeQuery);
     if (norm.length < 2) return [];
-    return data.communes
+    return indexData.communes
       .filter((c) =>
         includesTermAsWord(
           normalizeSearch(`${c.nom} ${c.codePostal} ${c.insee}`),
@@ -798,7 +866,7 @@ export default function TerritoireSommePage() {
         )
       )
       .slice(0, 8);
-  }, [data, communeQuery]);
+  }, [indexData, communeQuery]);
 
   const matchesServiceFilters = (srv: ServiceItem) => {
     if (!serviceMatchesCategory(srv.categorie, selectedCategory)) {
@@ -819,7 +887,7 @@ export default function TerritoireSommePage() {
   };
 
   const communeServices = useMemo(() => {
-    if (!data || !commune) {
+    if (!commune || !communeDetail || communeDetail.insee !== commune.insee) {
       return [] as DisplayServiceItem[];
     }
 
@@ -833,8 +901,8 @@ export default function TerritoireSommePage() {
     }
 
     const directItems: DisplayServiceItem[] = [];
-    for (let i = 0; i < (commune.services || []).length; i++) {
-      const srv = commune.services[i];
+    for (let i = 0; i < (communeDetail.services || []).length; i++) {
+      const srv = communeDetail.services[i];
       if (normalizeSearch(srv.categorie) === "france services") continue;
       if (!matchesServiceFilters(srv)) continue;
 
@@ -884,8 +952,8 @@ export default function TerritoireSommePage() {
 
     return deduped;
   }, [
-    data,
     commune,
+    communeDetail,
     communeByInsee,
     activeEpci,
     userCoords,
@@ -902,7 +970,13 @@ export default function TerritoireSommePage() {
   }
 
   function handleResetAll() {
+    if (communeAbortRef.current) {
+      communeAbortRef.current.abort();
+      communeAbortRef.current = null;
+    }
     setSelectedId("");
+    setCommuneDetail(null);
+    setCommuneError(null);
     setCommuneQuery("");
     setServiceQuery("");
     setSelectedCategory("ALL");
@@ -912,11 +986,11 @@ export default function TerritoireSommePage() {
   }
 
   function selectCommuneByCoords(lat: number, lon: number) {
-    if (!data) return;
-    let nearest: CommuneTerritoire | null = null;
+    if (!indexData) return;
+    let nearest: CommuneIndexItem | null = null;
     let minDist = Infinity;
 
-    for (const c of data.communes) {
+    for (const c of indexData.communes) {
       const d = distanceKm(lat, lon, c.lat, c.lon);
       if (d < minDist) {
         minDist = d;
@@ -957,7 +1031,7 @@ export default function TerritoireSommePage() {
   function handleLocateMe() {
     setGeoError(null);
     setGeoInfo(null);
-    if (!data) return;
+    if (!indexData) return;
 
     if (typeof window === "undefined" || !("geolocation" in navigator)) {
       setGeoLoading(true);
@@ -1055,13 +1129,13 @@ export default function TerritoireSommePage() {
           </div>
         )}
 
-        {!data && !error && (
+        {!indexData && !error && (
           <div className="rounded-card bg-surface border border-line p-8 text-body font-semibold text-ink shadow-card">
             Chargement des communes de la Somme...
           </div>
         )}
 
-        {data && (
+        {indexData && (
           <>
             <section className="space-y-5">
               <div className="space-y-2">
@@ -1290,7 +1364,19 @@ export default function TerritoireSommePage() {
                   </span>
                 </div>
 
-                {communeServices.length > 0 ? (
+                {communeLoading && (
+                  <div className="rounded-card bg-surface border border-line p-6 text-body font-semibold text-ink shadow-card">
+                    Chargement des services de {commune.nom}...
+                  </div>
+                )}
+
+                {!communeLoading && communeError && (
+                  <div className="rounded-card bg-surface border-2 border-danger p-6 text-body text-danger font-semibold shadow-card">
+                    {communeError}
+                  </div>
+                )}
+
+                {!communeLoading && !communeError && communeServices.length > 0 && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {communeServices.map((srv, idx) => (
                       <ServiceCard
@@ -1299,23 +1385,27 @@ export default function TerritoireSommePage() {
                       />
                     ))}
                   </div>
-                ) : (
-                  <div className="rounded-card bg-sable border border-line p-6 text-center space-y-3">
-                    <p className="text-[16px] font-semibold text-ink">
-                      Aucun service correspondant rattaché à {commune.nom}.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory("ALL");
-                        setServiceQuery("");
-                      }}
-                      className={`min-h-12 px-5 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition cursor-pointer ${focusClass}`}
-                    >
-                      Voir tous les services
-                    </button>
-                  </div>
                 )}
+
+                {!communeLoading &&
+                  !communeError &&
+                  communeServices.length === 0 && (
+                    <div className="rounded-card bg-sable border border-line p-6 text-center space-y-3">
+                      <p className="text-[16px] font-semibold text-ink">
+                        Aucun service correspondant rattaché à {commune.nom}.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory("ALL");
+                          setServiceQuery("");
+                        }}
+                        className={`min-h-12 px-5 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition cursor-pointer ${focusClass}`}
+                      >
+                        Voir tous les services
+                      </button>
+                    </div>
+                  )}
               </section>
             )}
           </>
