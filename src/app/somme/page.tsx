@@ -121,6 +121,14 @@ interface TerritoireIndexPayload {
   epcis?: Record<string, EpciTerritoire>;
 }
 
+const DISTANCE_OPTIONS: { value: number | null; label: string }[] = [
+  { value: null, label: "Tous" },
+  { value: 5, label: "≤ 5 km" },
+  { value: 10, label: "≤ 10 km" },
+  { value: 20, label: "≤ 20 km" },
+  { value: 30, label: "≤ 30 km" },
+];
+
 const QUICK_CATEGORIES = [
   { id: "ALL", label: "Tous les services" },
   { id: "Mairie & démarches", label: "Mairie & quartiers" },
@@ -881,6 +889,7 @@ export default function TerritoireSommePage() {
   const [communeQuery, setCommuneQuery] = useState<string>("");
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [maxDistanceKm, setMaxDistanceKm] = useState<number | null>(null);
 
   const [userCoords, setUserCoords] = useState<{
     lat: number;
@@ -1044,6 +1053,14 @@ export default function TerritoireSommePage() {
           ? 0
           : distanceKm(refLat, refLon, targetLat, targetLon);
 
+      if (
+        typeof maxDistanceKm === "number" &&
+        Number.isFinite(distKm) &&
+        distKm > maxDistanceKm
+      ) {
+        continue;
+      }
+
       directItems.push({
         ...srv,
         implantationCommuneInsee: implInsee,
@@ -1083,12 +1100,14 @@ export default function TerritoireSommePage() {
     userCoords,
     selectedCategory,
     serviceQuery,
+    maxDistanceKm,
   ]);
 
   function handleSelectCommune(id: string) {
     setSelectedId(id);
     setCommuneQuery("");
     setServiceQuery("");
+    setMaxDistanceKm(null);
     setUserCoords(null);
     setGeoInfo(null);
   }
@@ -1104,6 +1123,7 @@ export default function TerritoireSommePage() {
     setCommuneQuery("");
     setServiceQuery("");
     setSelectedCategory("ALL");
+    setMaxDistanceKm(null);
     setUserCoords(null);
     setGeoInfo(null);
     setGeoError(null);
@@ -1127,6 +1147,7 @@ export default function TerritoireSommePage() {
       setSelectedId(nearest.id);
       setCommuneQuery("");
       setServiceQuery("");
+      setMaxDistanceKm(null);
       setGeoInfo(
         `Commune sélectionnée par position : ${nearest.nom} (${nearest.codePostal})`
       );
@@ -1197,7 +1218,9 @@ export default function TerritoireSommePage() {
   }
 
   const hasActiveServiceFilter =
-    selectedCategory !== "ALL" || serviceQuery.trim().length > 0;
+    selectedCategory !== "ALL" ||
+    serviceQuery.trim().length > 0 ||
+    maxDistanceKm !== null;
 
   return (
     <div className="min-h-screen bg-sable text-ink font-sans pb-24">
@@ -1429,6 +1452,7 @@ export default function TerritoireSommePage() {
                       onClick={() => {
                         setSelectedCategory("ALL");
                         setServiceQuery("");
+                        setMaxDistanceKm(null);
                       }}
                       className={`min-h-11 px-3 text-small font-display font-bold text-primary hover:underline rounded-control cursor-pointer ${focusClass}`}
                     >
@@ -1480,6 +1504,33 @@ export default function TerritoireSommePage() {
 
             {commune && (
               <section className="space-y-4">
+                <div className="rounded-card bg-surface border border-line p-4 sm:p-5 shadow-card space-y-3">
+                  <p className="font-display text-small font-bold text-ink">
+                    Rayon de recherche autour de {formatDisplayTitle(commune.nom)} (
+                    {commune.codePostal})
+                  </p>
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {DISTANCE_OPTIONS.map((opt) => {
+                      const active = maxDistanceKm === opt.value;
+                      return (
+                        <button
+                          key={String(opt.value ?? "all")}
+                          type="button"
+                          onClick={() => setMaxDistanceKm(opt.value)}
+                          aria-pressed={active}
+                          className={`min-h-11 px-4 py-2 rounded-full text-small font-display font-bold shrink-0 transition cursor-pointer ${
+                            active
+                              ? "bg-territoire text-surface shadow-card"
+                              : "bg-sable hover:bg-primary-tint text-ink border border-line"
+                          } ${focusClass}`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h2 className="font-display text-h2 text-ink">
                     Services rattachés à {formatDisplayTitle(commune.nom)} (
@@ -1519,7 +1570,7 @@ export default function TerritoireSommePage() {
                   communeServices.length === 0 && (
                     <div className="rounded-card bg-sable border border-line p-6 text-center space-y-3">
                       <p className="text-[16px] font-semibold text-ink">
-                        Aucun service correspondant rattaché à{" "}
+                        Aucun service correspondant dans ce périmètre autour de{" "}
                         {formatDisplayTitle(commune.nom)}.
                       </p>
                       <button
@@ -1527,6 +1578,7 @@ export default function TerritoireSommePage() {
                         onClick={() => {
                           setSelectedCategory("ALL");
                           setServiceQuery("");
+                          setMaxDistanceKm(null);
                         }}
                         className={`min-h-12 px-5 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition cursor-pointer ${focusClass}`}
                       >
@@ -1542,6 +1594,3 @@ export default function TerritoireSommePage() {
     </div>
   );
 }
-
-
-Si tu as besoin d'ajuster un cas particulier de capitalisation (par exemple un nom propre composé ou un lieu-dit spécifique), dis-le-moi et on affine la règle.
