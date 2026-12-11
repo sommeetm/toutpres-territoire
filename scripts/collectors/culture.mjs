@@ -21,6 +21,39 @@ const norm = (s) =>
   String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+// Normalisation dédiée à la détection de doublons (ignore "80 -", "de la Somme", "- Somme", etc.)
+function canonicalName(s) {
+  return norm(s)
+    .replace(/^80\s+/, "")
+    .replace(/\b(de la somme|du departement de la somme|de somme|somme)\b/g, " ")
+    .replace(/\b(de|du|des|la|le|les|l|d|et|a|au|aux)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function canonicalStreet(addr) {
+  return norm(addr)
+    .replace(/\b\d{5}\b/g, " ")
+    .replace(/\b(r|rue|chem|chemin|av|avenue|bd|boulevard|pl|place|all|allee|imp|impasse|rte|route|fg|faubourg|bis|ter)\b/g, " ")
+    .replace(/^\d+\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function completenessScore(item) {
+  let score = 0;
+  if (Array.isArray(item.horaires) && item.horaires.length > 0) score += 4;
+  if (item.telephone) score += 3;
+  if (item.siteWeb) score += 3;
+  if (item.email) score += 2;
+  if (item.adresse && /\b\d{5}\b/.test(item.adresse)) score += 2;
+  else if (item.adresse) score += 1;
+  if (item.source?.type === "service_public") score += 2;
+  if (item.statutVerification === "confirme") score += 1;
+  if (!/^\d+\s*-/.test(item.nom || "")) score += 1;
+  return score;
+}
+
 const EXCLUDED = /\b(dreal|udap|caue|drac|ddt|ddtm|direction (regionale|departementale)|unite departementale|conseil d architecture|librairie|mairie|office de tourisme)\b/;
 
 // L'ordre compte : le premier motif reconnu l'emporte
@@ -211,7 +244,6 @@ async function fromOsm(dept) {
     const lat = el.lat ?? el.center?.lat;
     const lon = el.lon ?? el.center?.lon;
     const kind = OSM_TYPES[t.tourism === "museum" ? "museum" : t.amenity];
-    // Salles polyvalentes et studios : retenus seulement si le nom est explicite
     if (!t.name || ["private", "no"].includes(t.access) || (!kind && !classify(t.name))) continue;
     let insee;
     try {
@@ -226,7 +258,7 @@ async function fromOsm(dept) {
       telephone: formatPhoneFr(t.phone || t["contact:phone"] || "") || null,
       email: extractEmail(t.email || t["contact:email"] || "") || null,
       siteWeb: extractSiteWeb(t.website || t["contact:website"] || "") || null,
-      horaires: [], // format opening_hours OSM non converti
+      horaires: [],
       latitude: lat,
       longitude: lon,
       osmId: `${el.type}/${el.id}`,
@@ -279,27 +311,18 @@ export async function collectCulture(deptCode, communesBase) {
       longitude = Number.isFinite(longitude) ? longitude : commune.lon;
     }
 
-    // Doublon entre sources : même commune, même famille, même nom ou à moins de 150 m
-    const twin = direct.find((d) =>
-      d.codeInsee === commune.code && d.famille === kind.famille &&
-      (norm(d.nom) === norm(r.nom) || km(d.latitude, d.longitude, latitude, longitude) < 0.15));
+    const fullAdresse = adresse || `${codePostal || commune.codePostal || ""} ${commune.nom}`.trim();
     const src = { type: r.source, url: r.url, dateCollecte: TODAY };
-    if (twin) {
-      for (const k of ["telephone", "email", "siteWeb", "osmId"]) twin[k] ||= r[k] || null;
-      if (!twin.horaires.length) twin.horaires = r.horaires || [];
-      if (!twin.sources.some((s) => s.type === src.type)) twin.sources.push(src);
-      continue;
-    }
-
     const id = `culture-${commune.code}-${slugify(r.nom)}-${direct.length}`;
-    direct.push({
+
+    const candidate = {
       id, idService: id,
       categorie: LABEL, categorieAffichage: LABEL,
       type: kind.type, famille: kind.famille,
       nom: r.nom,
       commune: commune.nom, codeInsee: commune.code,
       codePostal: codePostal || commune.codePostal || null,
-      adresse: adresse || `${commune.codePostal || ""} ${commune.nom}`.trim(),
+      adresse: fullAdresse,
       implantationCommuneInsee: commune.code,
       implantationCommuneNom: commune.nom,
       epciCode: commune.epciCode || null,
@@ -316,7 +339,52 @@ export async function collectCulture(deptCode, communesBase) {
       sources: [src],
       dateCollecte: TODAY,
       preuves: [`Code INSEE : ${commune.code}`],
+    };
+
+    const candCanon = canonicalName(candidate.nom);
+    const candStreet = canonicalStreet(candidate.adresse);
+
+    // Détection de doublon : même commune, même famille, et nom canonique identique, même rue ou < 350 m
+    const twinIndex = direct.findIndex((d) => {
+      if (d.codeInsee !== commune.code || d.famille !== candidate.famille) return false;
+      const dCanon = canonicalName(d.nom);
+      const dStreet = canonicalStreet(d.adresse);
+      const sameCanon = Boolean(candCanon) && candCanon === dCanon;
+      const sameStreet = Boolean(candStreet) && candStreet.length >= 5 && candStreet === dStreet;
+      const closeEnough = km(d.latitude, d.longitude, candidate.latitude, candidate.longitude) < 0.35;
+      return sameCanon || sameStreet || closeEnough;
     });
+
+    if (twinIndex !== -1) {
+      const existing = direct[twinIndex];
+      const keepCandidate = completenessScore(candidate) > completenessScore(existing);
+      const primary = keepCandidate ? candidate : existing;
+      const secondary = keepCandidate ? existing : candidate;
+
+      const mergedSources = [...primary.sources];
+      for (const s of secondary.sources) {
+        if (!mergedSources.some((m) => m.type === s.type)) mergedSources.push(s);
+      }
+
+      direct[twinIndex] = {
+        ...primary,
+        id: existing.id,
+        idService: existing.idService,
+        telephone: primary.telephone || secondary.telephone || null,
+        email: primary.email || secondary.email || null,
+        siteWeb: primary.siteWeb || secondary.siteWeb || null,
+        osmId: primary.osmId || secondary.osmId || null,
+        horaires: primary.horaires.length > 0 ? primary.horaires : secondary.horaires,
+        statutVerification:
+          primary.statutVerification === "confirme" || secondary.statutVerification === "confirme"
+            ? "confirme"
+            : primary.statutVerification,
+        sources: mergedSources,
+      };
+      continue;
+    }
+
+    direct.push(candidate);
   }
 
   if (direct.length < MIN_DIRECT) {
