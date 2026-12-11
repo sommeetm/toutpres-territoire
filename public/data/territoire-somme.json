@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T12:30:16.017Z",
+  "updatedAt": "2026-12-11T12:53:05.274Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -48,7 +48,7 @@
     },
     {
       "name": "tourisme",
-      "statut": "ok",
+      "statut": "repli-erreur",
       "count": 7381
     }
   ],
