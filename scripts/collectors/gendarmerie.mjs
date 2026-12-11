@@ -16,6 +16,9 @@ const RAW_GENDARMERIE_CACHE_PATH = path.join(
   "gendarmerie-somme-raw.json"
 );
 
+const MAX_NEARBY_RADIUS_KM = 30;
+const MAX_NEARBY_UNITS_PER_COMMUNE = 4;
+
 const JOURS_ORDER = [
   "Lundi",
   "Mardi",
@@ -193,54 +196,72 @@ export async function collectGendarmerie(deptCode, communesBase) {
     const epciCode = commune.epciCode || commune.epci?.code || null;
 
     // 1. Toutes les unités implantées directement sur la commune (gendarmerie, police nationale, police municipale)
-    const onCommune = normalizedUnits.filter(
-      (u) => u.communeSite.code === commune.code
-    );
+    const onCommune = normalizedUnits
+      .filter((u) => u.communeSite.code === commune.code)
+      .map((unit) => ({
+        unit,
+        dist: 0,
+        isLocal: true,
+      }));
 
     const selected = [...onCommune];
-
-    // 2. Si ni brigade ni commissariat sur place, rattacher les unités les plus proches (EPCI ou <= 20 km)
-    const hasLocalTerritorialUnit = onCommune.some(
-      (u) => !u.isAdminOnly && !u.isPoliceMunicipale
+    const selectedKeys = new Set(
+      onCommune.map((x) => `${x.unit.spId || slugify(x.unit.nom)}|${x.unit.communeSite.code}`)
     );
 
-    if (!hasLocalTerritorialUnit && territorialUnits.length > 0) {
+    // 2. Rattacher les unités territoriales voisines dans un rayon de 30 km (ou même EPCI)
+    if (territorialUnits.length > 0) {
       const ranked = territorialUnits
+        .filter((u) => u.communeSite.code !== commune.code)
         .map((u) => ({
           unit: u,
           sameEpci: Boolean(epciCode && u.epciCode === epciCode),
           dist: distanceKm(commune.lat, commune.lon, u.latitude, u.longitude),
         }))
-        .filter((x) => x.sameEpci || x.dist <= 20)
+        .filter(
+          (x) =>
+            Number.isFinite(x.dist) &&
+            (x.dist <= MAX_NEARBY_RADIUS_KM || x.sameEpci)
+        )
         .sort((a, b) => {
           if (Math.abs(a.dist - b.dist) > 1.5) return a.dist - b.dist;
           if (a.sameEpci !== b.sameEpci) return a.sameEpci ? -1 : 1;
           return a.dist - b.dist;
-        });
+        })
+        .slice(0, MAX_NEARBY_UNITS_PER_COMMUNE);
 
-      const nearest = ranked.slice(0, 2).map((x) => x.unit);
-      for (const u of nearest) {
-        if (!selected.includes(u)) selected.push(u);
+      for (const entry of ranked) {
+        const key = `${entry.unit.spId || slugify(entry.unit.nom)}|${entry.unit.communeSite.code}`;
+        if (!selectedKeys.has(key)) {
+          selectedKeys.add(key);
+          selected.push({
+            unit: entry.unit,
+            dist: entry.dist,
+            isLocal: false,
+          });
+        }
       }
     }
 
     if (selected.length === 0) continue;
 
-    selected.sort(
-      (a, b) =>
-        distanceKm(commune.lat, commune.lon, a.latitude, a.longitude) -
-        distanceKm(commune.lat, commune.lon, b.latitude, b.longitude)
-    );
+    selected.sort((a, b) => {
+      if (a.isLocal !== b.isLocal) return a.isLocal ? -1 : 1;
+      return a.dist - b.dist;
+    });
 
-    const fichesCommune = selected.map((unit) => {
-      const id = unit.spId
-        ? `sp-securite-${unit.spId}-${commune.code}`
-        : `sp-securite-${slugify(unit.nom)}-${commune.code}`;
-      const isLocal = unit.communeSite.code === commune.code;
+    const fichesCommune = selected.map(({ unit, dist, isLocal }) => {
+      const slug = unit.spId || slugify(unit.nom);
+      const roundedDist = isLocal ? 0 : Math.round(dist * 10) / 10;
+      const id = isLocal
+        ? `sp-securite-${slug}-${commune.code}`
+        : `sp-securite-prox-${commune.code}-${slug}-${unit.communeSite.code}`;
+      const sameEpci =
+        !isLocal && Boolean(epciCode && unit.epciCode === epciCode);
 
       return {
         id,
-        idService: unit.spId ? `sp:${unit.spId}` : id,
+        idService: isLocal ? (unit.spId ? `sp:${unit.spId}` : id) : id,
         categorie: "Police & Gendarmerie",
         categorieAffichage: "Police & Gendarmerie",
         type: unit.unitType,
@@ -252,6 +273,7 @@ export async function collectGendarmerie(deptCode, communesBase) {
         implantationCommuneInsee: unit.communeSite.code,
         implantationCommuneNom: unit.communeSite.nom,
         communeStrict: isLocal || unit.isPoliceMunicipale,
+        distanceKm: roundedDist,
         gestionnaire: unit.gestionnaire,
         telephone: unit.telephone,
         email: null,
@@ -262,10 +284,10 @@ export async function collectGendarmerie(deptCode, communesBase) {
         siret: null,
         osmId: null,
         statutVerification: "confirme",
-        rattachement: isLocal ? "confirme" : "epci",
+        rattachement: isLocal ? "confirme" : sameEpci ? "epci" : "proximite",
         motifRattachement: isLocal
           ? `Unité implantée sur ${commune.nom} (Annuaire Service Public)`
-          : `Unité de proximité implantée à ${unit.communeSite.nom}`,
+          : `${sameEpci ? "Même intercommunalité" : "À proximité"} : ${unit.communeSite.nom} (${roundedDist} km)`,
         source: {
           type: "service_public",
           url: unit.siteWeb || "https://lannuaire.service-public.fr/",
@@ -282,6 +304,11 @@ export async function collectGendarmerie(deptCode, communesBase) {
         preuves: [
           "Source : Annuaire officiel du Service Public (DILA)",
           `Commune d'implantation : ${unit.communeSite.nom} (${unit.communeSite.code})`,
+          ...(isLocal
+            ? []
+            : [
+                `${sameEpci ? "Même intercommunalité" : "À proximité"} : ${unit.communeSite.nom} (${roundedDist} km)`,
+              ]),
         ],
       };
     });
