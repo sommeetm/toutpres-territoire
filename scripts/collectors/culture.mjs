@@ -24,7 +24,7 @@ const QUOTAS = {
   culturel: 1,
 };
 
-const norm = (s) =>
+export const norm = (s) =>
   String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -145,7 +145,7 @@ function classify(text) {
   return hit ? { type: hit[1], famille: hit[2] } : null;
 }
 
-function km(aLat, aLon, bLat, bLon) {
+export function km(aLat, aLon, bLat, bLon) {
   if (![aLat, aLon, bLat, bLon].every(Number.isFinite)) return Infinity;
   const r = Math.PI / 180;
   const h = Math.sin(((bLat - aLat) * r) / 2) ** 2 +
@@ -231,7 +231,7 @@ function parseOsmOpeningHours(raw) {
     .map((d) => `${DAYS_MAP[d]} : ${byDay.get(d)}`);
 }
 
-async function getText(url, { body, timeoutMs = 60000, retries = 2, validate } = {}) {
+export async function getText(url, { body, timeoutMs = 60000, retries = 2, validate } = {}) {
   const file = path.join(CACHE_DIR, createHash("sha1").update(url + (body || "")).digest("hex"));
   const cached = () => readFile(file, "utf8");
   try {
@@ -272,10 +272,10 @@ async function getText(url, { body, timeoutMs = 60000, retries = 2, validate } =
   }
 }
 
-const getJson = async (url, opts = {}) =>
+export const getJson = async (url, opts = {}) =>
   JSON.parse(await getText(url, { ...opts, validate: JSON.parse }));
 
-function parseCsv(text) {
+export function parseCsv(text) {
   const src = text.replace(/^\uFEFF/, "");
   const head = src.slice(0, src.indexOf("\n"));
   const sep = head.split(";").length > head.split(",").length ? ";" : ",";
