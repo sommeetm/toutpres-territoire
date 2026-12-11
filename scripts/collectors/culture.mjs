@@ -14,17 +14,24 @@ const CACHE_DIR = path.resolve("scripts/.cache/culture");
 const UA = "ToutPres-territoire/1.0 (+https://territoire.toutpres.org)";
 const MIN_DIRECT = 40; // en dessous : collecte jugée dégradée
 const MAX_KM = 35;
-// Nombre maximal de lieux rattachés par famille (évite 6 musées et 0 bibliothèque)
-const QUOTAS = { lecture: 3, cinema: 1, spectacle: 1, musique: 1, musee: 1, culturel: 1 };
+
+// Nombre maximal de lieux rattachés par famille (triés du plus proche au plus éloigné)
+const QUOTAS = {
+  lecture: 3,
+  cinema: 3,
+  musique: 3,
+  spectacle: 1,
+  musee: 1,
+  culturel: 1,
+};
 
 const norm = (s) =>
   String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-// Normalisation dédiée à la détection de doublons (ignore "80 -", "de la Somme", "- Somme", etc.)
 function canonicalName(s) {
   return norm(s)
-    .replace(/^80\s+/, "")
+    .replace(/^\d+\s+/, "")
     .replace(/\b(de la somme|du departement de la somme|de somme|somme)\b/g, " ")
     .replace(/\b(de|du|des|la|le|les|l|d|et|a|au|aux)\b/g, " ")
     .replace(/\s+/g, " ")
@@ -54,7 +61,7 @@ function completenessScore(item) {
   return score;
 }
 
-const EXCLUDED = /\b(dreal|udap|caue|drac|ddt|ddtm|direction (regionale|departementale)|unite departementale|conseil d architecture|librairie|mairie|office de tourisme)\b/;
+const EXCLUDED = /\b(dreal|udap|caue|drac|ddt|ddtm|direction (regionale|departementale)|unite departementale|conseil d architecture|librairie|mairie|office de tourisme|salle des fetes|salle polyvalente|salle communale|foyer rural|maison des associations)\b/;
 
 // L'ordre compte : le premier motif reconnu l'emporte
 const TYPES = [
@@ -63,8 +70,8 @@ const TYPES = [
   [/\bludotheque\b/, "ludotheque", "lecture"],
   [/\b(bibliotheque|point lecture|relais lecture|centre de documentation)\b/, "bibliotheque", "lecture"],
   [/\barchives departementales\b/, "archives", "culturel"],
-  [/\bcinema\b/, "cinema", "cinema"],
-  [/\b(conservatoire|ecole (intercommunale |municipale )?de musique|studios? de repetition|creation musicale)\b/, "musique", "musique"],
+  [/\b(cinema|cine)\b/, "cinema", "cinema"],
+  [/\b(conservatoire|ecole (intercommunale |municipale )?de musique|ecole de musique|studios? de repetition|creation musicale|harmonie|orchestre)\b/, "musique", "musique"],
   [/\b(theatre|opera|salle de spectacles?|scene)\b/, "spectacle", "spectacle"],
   [/\bmusee\b/, "musee", "musee"],
   [/\b(centre culturel|espace culturel|maison de la culture|centre d art|ateliers? (culturels?|d art))\b/, "lieu_culturel", "culturel"],
@@ -72,6 +79,7 @@ const TYPES = [
 
 function classify(text) {
   const t = norm(text);
+  if (!t || EXCLUDED.test(t)) return null;
   const hit = TYPES.find(([re]) => re.test(t));
   return hit ? { type: hit[1], famille: hit[2] } : null;
 }
@@ -88,6 +96,79 @@ const num = (v) => {
   const n = Number(String(v ?? "").trim().replace(",", "."));
   return String(v ?? "").trim() && Number.isFinite(n) ? n : null;
 };
+
+const DAYS_MAP = {
+  mo: "Lundi",
+  tu: "Mardi",
+  we: "Mercredi",
+  th: "Jeudi",
+  fr: "Vendredi",
+  sa: "Samedi",
+  su: "Dimanche",
+};
+const DAY_ORDER = ["mo", "tu", "we", "th", "fr", "sa", "su"];
+
+function fmtTime(hm) {
+  const m = String(hm || "").trim().match(/^(\d{1,2})(?::(\d{2}))?$/);
+  if (!m) return hm;
+  const h = m[1].padStart(2, "0");
+  const min = (m[2] || "00").padStart(2, "0");
+  return `${h}h${min}`;
+}
+
+function parseOsmOpeningHours(raw) {
+  if (!raw || typeof raw !== "string") return [];
+  const clean = raw.trim();
+  if (!clean || /^24\/7$/i.test(clean)) return [];
+
+  const byDay = new Map();
+  for (const part of clean.split(";")) {
+    const rule = part.trim();
+    if (!rule || /\boff\b|\bclosed\b/i.test(rule)) continue;
+
+    const match = rule.match(
+      /^(Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(Mo|Tu|We|Th|Fr|Sa|Su))?(?:\s*,\s*(Mo|Tu|We|Th|Fr|Sa|Su))*\s+(.+)$/i
+    );
+    if (!match) continue;
+
+    const prefixDays = rule.slice(0, rule.indexOf(match[4])).trim();
+    const rangesStr = match[4].trim();
+    const formattedRanges = rangesStr
+      .split(",")
+      .map((r) => r.trim())
+      .map((r) => {
+        const tm = r.match(/^(\d{1,2}(?::\d{2})?)\s*-\s*(\d{1,2}(?::\d{2})?)$/);
+        return tm ? `${fmtTime(tm[1])} - ${fmtTime(tm[2])}` : null;
+      })
+      .filter(Boolean)
+      .join(" / ");
+
+    if (!formattedRanges) continue;
+
+    const daysToAdd = [];
+    for (const token of prefixDays.split(",").map((s) => s.trim().toLowerCase())) {
+      const span = token.match(/^(mo|tu|we|th|fr|sa|su)-(mo|tu|we|th|fr|sa|su)$/);
+      if (span) {
+        const i1 = DAY_ORDER.indexOf(span[1]);
+        const i2 = DAY_ORDER.indexOf(span[2]);
+        if (i1 !== -1 && i2 !== -1) {
+          for (let idx = i1; idx <= i2; idx++) daysToAdd.push(DAY_ORDER[idx]);
+        }
+      } else if (DAY_ORDER.includes(token)) {
+        daysToAdd.push(token);
+      }
+    }
+
+    for (const d of daysToAdd) {
+      const prev = byDay.get(d);
+      byDay.set(d, prev ? `${prev}, ${formattedRanges}` : formattedRanges);
+    }
+  }
+
+  return DAY_ORDER
+    .filter((d) => byDay.has(d))
+    .map((d) => `${DAYS_MAP[d]} : ${byDay.get(d)}`);
+}
 
 // Requête avec cache ; une page HTML n'est jamais acceptée ni mise en cache
 async function getText(url, { body, timeoutMs = 60000, retries = 2, validate } = {}) {
@@ -171,10 +252,18 @@ async function fromBasilic(dept) {
     .filter((r) => r.code_insee.padStart(5, "0").startsWith(dept))
     .map((r) => ({
       nom: cleanText(r.nom),
-      typeBrut: r.type_equipement_ou_lieu,
-      insee: r.code_insee,
+      typeBrut: cleanText(
+        [r.type_equipement_ou_lieu, r.domaine, r.sous_domaine, r.categorie]
+          .filter(Boolean)
+          .join(" ")
+      ),
+      insee: r.code_insee.padStart(5, "0"),
       adresse: cleanText(r.adresse),
       codePostal: cleanText(r.code_postal),
+      telephone: formatPhoneFr(r.telephone || r.tel || "") || null,
+      email: extractEmail(r.email || r.courriel || "") || null,
+      siteWeb: extractSiteWeb(r.site_internet || r.site_web || r.url || "") || null,
+      horaires: extractHoraires(r.horaires || r.ouverture || ""),
       latitude: num(r.latitude),
       longitude: num(r.longitude),
       source: "ministere_culture",
@@ -218,13 +307,17 @@ async function fromServicePublic(dept) {
 
 // Source 3 : OpenStreetMap (complément ; commune déterminée par geo.api.gouv.fr)
 const OSM_TYPES = {
-  library: "Bibliothèque", toy_library: "Ludothèque", cinema: "Cinéma",
-  theatre: "Théâtre", arts_centre: "Centre culturel", music_school: "École de musique",
+  library: "Bibliothèque",
+  toy_library: "Ludothèque",
+  cinema: "Cinéma",
+  theatre: "Théâtre",
+  arts_centre: "Centre culturel",
+  music_school: "École de musique",
   museum: "Musée",
 };
 
 async function fromOsm(dept) {
-  const query = `[out:json][timeout:90];area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${dept}"]->.d;(nwr["amenity"~"^(library|toy_library|cinema|theatre|arts_centre|music_school|studio|community_centre)$"](area.d);nwr["tourism"="museum"](area.d););out center tags;`;
+  const query = `[out:json][timeout:90];area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${dept}"]->.d;(nwr["amenity"~"^(library|toy_library|cinema|theatre|arts_centre|music_school|studio|community_centre)$"](area.d);nwr["tourism"="museum"](area.d);nwr["building"="cinema"](area.d);nwr["name"~"cin[ée]ma|conservatoire|[ée]cole de musique",i](area.d););out center tags;`;
   const body = new URLSearchParams({ data: query }).toString();
   let json, last;
   for (const url of [
@@ -245,6 +338,7 @@ async function fromOsm(dept) {
     const lon = el.lon ?? el.center?.lon;
     const kind = OSM_TYPES[t.tourism === "museum" ? "museum" : t.amenity];
     if (!t.name || ["private", "no"].includes(t.access) || (!kind && !classify(t.name))) continue;
+    if (EXCLUDED.test(norm(t.name))) continue;
     let insee;
     try {
       const found = await getJson(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lon}&fields=code`);
@@ -258,7 +352,7 @@ async function fromOsm(dept) {
       telephone: formatPhoneFr(t.phone || t["contact:phone"] || "") || null,
       email: extractEmail(t.email || t["contact:email"] || "") || null,
       siteWeb: extractSiteWeb(t.website || t["contact:website"] || "") || null,
-      horaires: [],
+      horaires: parseOsmOpeningHours(t.opening_hours),
       latitude: lat,
       longitude: lon,
       osmId: `${el.type}/${el.id}`,
@@ -344,7 +438,6 @@ export async function collectCulture(deptCode, communesBase) {
     const candCanon = canonicalName(candidate.nom);
     const candStreet = canonicalStreet(candidate.adresse);
 
-    // Détection de doublon : même commune, même famille, et nom canonique identique, même rue ou < 350 m
     const twinIndex = direct.findIndex((d) => {
       if (d.codeInsee !== commune.code || d.famille !== candidate.famille) return false;
       const dCanon = canonicalName(d.nom);
@@ -393,7 +486,9 @@ export async function collectCulture(deptCode, communesBase) {
 
   const byInsee = new Map();
   for (const commune of communesBase) {
-    const local = direct.filter((d) => d.codeInsee === commune.code);
+    const local = direct
+      .filter((d) => d.codeInsee === commune.code)
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
     const count = {};
     for (const d of local) count[d.famille] = (count[d.famille] || 0) + 1;
 
@@ -407,10 +502,10 @@ export async function collectCulture(deptCode, communesBase) {
       .filter((x) => x.dist <= MAX_KM || (x.epci && x.dist <= 45))
       .sort((a, b) => a.dist - b.dist);
 
-    // Complète chaque famille manquante, même si la commune a déjà un lieu
     const attached = [];
     for (const { d, dist, epci } of nearby) {
-      if ((count[d.famille] || 0) >= QUOTAS[d.famille]) continue;
+      const quota = QUOTAS[d.famille] ?? 1;
+      if ((count[d.famille] || 0) >= quota) continue;
       count[d.famille] = (count[d.famille] || 0) + 1;
       const distanceKm = Math.round(dist * 10) / 10;
       const id = `culture-prox-${commune.code}-${d.id.slice(8)}`;
@@ -424,6 +519,8 @@ export async function collectCulture(deptCode, communesBase) {
         preuves: [motif],
       });
     }
+
+    attached.sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
     const list = [...local, ...attached];
     if (list.length) byInsee.set(commune.code, list);
   }
