@@ -17,10 +17,16 @@ const MAX_PROXIMITE_KM = 35;
 const MAX_PROXIMITY_RESULTS = 6;
 
 const CULTURE_RE =
-  /\b(bibliotheque|mediatheque|bibliobus|lecture\s+publique|point\s+lecture|relais\s+lecture|ludotheque|musee|cinema|theatre|conservatoire|ecole\s+de\s+musique|centre\s+culturel|espace\s+culturel|salle\s+de\s+spectacle|archives\s+departementales|archives\s+municipales|patrimoine)\b/;
+  /\b(bibliotheque|mediatheque|ludotheque|cinema|theatre|opera|musee|centre\s+de\s+documentation|ateliers?\s+culturels?|ecole\s+de\s+musique|conservatoire|studio\s+de\s+repetition|maison\s+de\s+la\s+culture|bibliobus|mediabus|lecture\s+publique|point\s+lecture|relais\s+lecture|centre\s+culturel|espace\s+culturel|salle\s+de\s+spectacle|archives\s+departementales|archives\s+municipales|bibliotheque\s+departementale)\b/;
 
 const EXCLUDED_RE =
-  /\b(mairie|hotel\s+de\s+ville|office\s+de\s+tourisme|syndicat\s+d\s*initiative|gendarmerie|commissariat|police|la\s+poste|decheterie|hopital|clinique)\b/;
+  /\b(mairie|hotel\s+de\s+ville|office\s+de\s+tourisme|syndicat\s+d\s*initiative|gendarmerie|commissariat|police|la\s+poste|decheterie|hopital|clinique|dreal|udap|caue|drac|ddt|ddets|direction\s+regionale|direction\s+departementale|unite\s+departementale|conseil\s+d\s*architecture|conseil\s+departemental|conseil\s+regional|prefecture|sous\s*prefecture|service\s+de\s+l\s*etat|inspection)\b/;
+
+function isGrandPublicCulture(textNorm) {
+  if (!textNorm) return false;
+  if (EXCLUDED_RE.test(textNorm)) return false;
+  return CULTURE_RE.test(textNorm);
+}
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   if (
@@ -47,20 +53,22 @@ function roundDistanceKm(dist) {
 function classifyCultureType(name) {
   const norm = normalizeKeyPart(name || "");
   if (
-    /\b(bibliobus|itinerant|itineraire|mobile|relais\s+lecture|departementale\s+de\s+pret|lecture\s+publique)\b/.test(
+    /\b(bibliobus|mediabus|itinerant|itineraire|mobile|relais\s+lecture|departementale\s+de\s+pret|lecture\s+publique)\b/.test(
       norm
     )
   ) {
     return "bibliotheque_itinerante";
   }
   if (/\bmediatheque\b/.test(norm)) return "mediatheque";
-  if (/\b(bibliotheque|point\s+lecture|ludotheque)\b/.test(norm)) {
+  if (/\b(bibliotheque|point\s+lecture|ludotheque|centre\s+de\s+documentation)\b/.test(norm)) {
     return "bibliotheque";
   }
   if (/\bmusee\b/.test(norm)) return "musee";
   if (/\bcinema\b/.test(norm)) return "cinema";
   if (
-    /\b(theatre|conservatoire|ecole\s+de\s+musique|spectacle)\b/.test(norm)
+    /\b(theatre|opera|conservatoire|ecole\s+de\s+musique|studio\s+de\s+repetition|spectacle)\b/.test(
+      norm
+    )
   ) {
     return "spectacle_musique";
   }
@@ -138,7 +146,7 @@ async function fetchServicePublicCulture(deptCode) {
       retries: 2,
       timeoutMs: 12000,
       label: `Service-Public Culture (${deptCode}, offset=${offset})`,
-      cacheNamespace: "service-public-culture-v4",
+      cacheNamespace: "service-public-culture-v5",
       cacheMaxAgeMs: 24 * 3600 * 1000,
     });
 
@@ -157,9 +165,7 @@ async function fetchServicePublicCulture(deptCode) {
           r?.type_organisme || "",
         ].join(" ")
       );
-      if (!combinedNorm) continue;
-      if (EXCLUDED_RE.test(combinedNorm)) continue;
-      if (CULTURE_RE.test(combinedNorm)) {
+      if (isGrandPublicCulture(combinedNorm)) {
         records.push(r);
       }
     }
@@ -224,7 +230,7 @@ export async function collectCulture(deptCode, communesBase) {
     "adresses-des-bibliotheques-publiques",
     cleanDept,
     "Culture.gouv Bibliothèques",
-    "culture-gouv-bib-export-v2"
+    "culture-gouv-bib-export-v3"
   );
 
   // 2. Base Basilic des lieux et équipements culturels (Ministère de la Culture — export JSON filtré)
@@ -232,7 +238,7 @@ export async function collectCulture(deptCode, communesBase) {
     "base-des-lieux-et-des-equipements-culturels",
     cleanDept,
     "Culture.gouv Basilic",
-    "culture-gouv-basilic-export-v2"
+    "culture-gouv-basilic-export-v3"
   );
 
   const cultureGouvCombined = [
@@ -280,7 +286,7 @@ export async function collectCulture(deptCode, communesBase) {
 
     const combinedNorm = normalizeKeyPart(`${rawType} ${nom}`);
     if (EXCLUDED_RE.test(combinedNorm)) continue;
-    if (!forceBib && !CULTURE_RE.test(combinedNorm)) continue;
+    if (!forceBib && !isGrandPublicCulture(combinedNorm)) continue;
 
     const dedupeKey = `${commune.code}|${normalizeKeyPart(nom)}`;
     if (seenKeys.has(dedupeKey)) continue;
@@ -401,7 +407,7 @@ export async function collectCulture(deptCode, communesBase) {
     allDirectItems.push(item);
   }
 
-  // 3. Annuaire Service-Public (médiathèques, bibliobus, réseau de lecture, archives, musées, conservatoires...)
+  // 3. Annuaire Service-Public (médiathèques, bibliothèques, ludothèques, cinémas, théâtres, opéras, musées, écoles de musique, bibliobus/médiabus...)
   const spRecords = await fetchServicePublicCulture(cleanDept);
 
   for (const r of spRecords) {
@@ -592,7 +598,6 @@ export async function collectCulture(deptCode, communesBase) {
 
     if (candidates.length === 0) continue;
 
-    // Prioriser la distance réelle, puis l'appartenance au même EPCI, puis les médiathèques / bibliothèques / bibliobus
     candidates.sort((a, b) => {
       if (Math.abs(a.dist - b.dist) > 0.2) {
         return a.dist - b.dist;
@@ -608,7 +613,6 @@ export async function collectCulture(deptCode, communesBase) {
     const selected = [];
     const seenKeysProx = new Set();
 
-    // Garantir au moins la médiathèque / bibliothèque / bibliobus le plus proche
     const nearestReading = candidates.find(({ srv }) =>
       isReadingOrItinerant(srv.type)
     );
