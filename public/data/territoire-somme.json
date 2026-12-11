@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T13:48:54.863Z",
+  "updatedAt": "2026-12-11T14:19:32.731Z",
   "departement": {
     "code": "80",
     "nom": "Somme",
@@ -48,7 +48,7 @@
     },
     {
       "name": "tourisme",
-      "statut": "repli-erreur",
+      "statut": "ok",
       "count": 6902
     }
   ],
@@ -24677,7 +24677,9 @@
             "Code INSEE : 80016",
             "Courriel : mairie@ville-albert.fr"
           ],
-          "collecteur": "mairies"
+          "collecteur": "mairies",
+          "horairesTexte": null,
+          "sousType": null
         },
         {
           "id": "maison-sante-80016-80016-15-georges-clemenceau",
@@ -579385,7 +579387,9 @@
             "Code INSEE : 80368",
             "Courriel : contact@ville-friville-escarbotin.fr"
           ],
-          "collecteur": "mairies"
+          "collecteur": "mairies",
+          "horairesTexte": null,
+          "sousType": null
         },
         {
           "id": "ameli-pharma-80368-pharmacie-centrale-du-vimeu-17-avenue-du-parc-80130-friville-escarbotin",
@@ -685470,7 +685474,9 @@
             "Code INSEE : 80442",
             "Courriel : secretariat@hombleux.fr"
           ],
-          "collecteur": "mairies"
+          "collecteur": "mairies",
+          "horairesTexte": null,
+          "sousType": null
         },
         {
           "id": "france-services-prox-80442-france-services-ham-80410",
