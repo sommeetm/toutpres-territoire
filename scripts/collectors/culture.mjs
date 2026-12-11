@@ -1,4 +1,4 @@
-// collectors/culture.mjs : Basilic (data.gouv.fr) + Annuaire Service-Public + OpenStreetMap
+// collectors/culture.mjs : Basilic + Annuaire Service-Public + OpenStreetMap + Enrichissement BAN & SIRENE
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,16 +12,15 @@ const LABEL = "Bibliothèque & culture";
 const TODAY = new Date().toISOString().slice(0, 10);
 const CACHE_DIR = path.resolve("scripts/.cache/culture");
 const UA = "ToutPres-territoire/1.0 (+https://territoire.toutpres.org)";
-const MIN_DIRECT = 40; // en dessous : collecte jugée dégradée
+const MIN_DIRECT = 40;
 const MAX_KM = 35;
 
-// Nombre maximal de lieux rattachés par famille (triés du plus proche au plus éloigné)
 const QUOTAS = {
   lecture: 3,
   cinema: 3,
   musique: 3,
-  spectacle: 1,
-  musee: 1,
+  spectacle: 2,
+  musee: 2,
   culturel: 1,
 };
 
@@ -29,10 +28,28 @@ const norm = (s) =>
   String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+const GENERIC_NAMES = new Set([
+  "conservatoire",
+  "bibliotheque",
+  "mediatheque",
+  "ludotheque",
+  "cinema",
+  "theatre",
+  "musee",
+  "centre culturel",
+  "espace culturel",
+  "ecole de musique",
+]);
+
+function isGenericName(name) {
+  return GENERIC_NAMES.has(norm(name));
+}
+
 function canonicalName(s) {
   return norm(s)
     .replace(/^\d+\s+/, "")
     .replace(/\b(de la somme|du departement de la somme|de somme|somme)\b/g, " ")
+    .replace(/\b(a rayonnement regional|a rayonnement departemental|a rayonnement communal|a rayonnement intercommunal)\b/g, " ")
     .replace(/\b(de|du|des|la|le|les|l|d|et|a|au|aux)\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -47,13 +64,44 @@ function canonicalStreet(addr) {
     .trim();
 }
 
+function expandStreetAbbreviations(addr) {
+  if (!addr) return "";
+  return cleanText(addr)
+    .replace(/\b(\d+)\s*,\s*/g, "$1 ")
+    .replace(/\br\.\s*/gi, "Rue ")
+    .replace(/\bav\.\s*/gi, "Avenue ")
+    .replace(/\bbd\.\s*/gi, "Boulevard ")
+    .replace(/\bpl\.\s*/gi, "Place ")
+    .replace(/\bchem\.\s*/gi, "Chemin ")
+    .replace(/\ball\.\s*/gi, "Allée ")
+    .replace(/\bimp\.\s*/gi, "Impasse ")
+    .replace(/\brte\.\s*/gi, "Route ")
+    .replace(/\bfg\.\s*/gi, "Faubourg ");
+}
+
+function formatFullAddress(rawAddr, codePostal, communeNom) {
+  const expanded = expandStreetAbbreviations(rawAddr);
+  const cp = cleanText(codePostal || "");
+  const city = cleanText(communeNom || "");
+  if (!expanded) {
+    return [cp, city].filter(Boolean).join(" ") || null;
+  }
+  const hasCp = cp && expanded.includes(cp);
+  const hasCity = city && norm(expanded).includes(norm(city));
+  if (hasCp && hasCity) return expanded;
+  const suffix = [hasCp ? "" : cp, hasCity ? "" : city].filter(Boolean).join(" ");
+  return suffix ? `${expanded}, ${suffix}` : expanded;
+}
+
 function completenessScore(item) {
   let score = 0;
-  if (Array.isArray(item.horaires) && item.horaires.length > 0) score += 4;
-  if (item.telephone) score += 3;
+  if (Array.isArray(item.horaires) && item.horaires.length > 0) score += 5;
+  if (item.telephone) score += 4;
   if (item.siteWeb) score += 3;
   if (item.email) score += 2;
-  if (item.adresse && /\b\d{5}\b/.test(item.adresse)) score += 2;
+  if (!isGenericName(item.nom)) score += 4;
+  if ((item.nom || "").length > 16) score += 1;
+  if (item.adresse && /\b\d{5}\b/.test(item.adresse) && !/\br\.\s/i.test(item.adresse)) score += 3;
   else if (item.adresse) score += 1;
   if (item.source?.type === "service_public") score += 2;
   if (item.statutVerification === "confirme") score += 1;
@@ -61,9 +109,22 @@ function completenessScore(item) {
   return score;
 }
 
+function pickBestName(primaryName, secondaryName) {
+  const pClean = cleanText(primaryName || "");
+  const sClean = cleanText(secondaryName || "");
+  if (!pClean) return sClean;
+  if (!sClean) return pClean;
+  const pGen = isGenericName(pClean);
+  const sGen = isGenericName(sClean);
+  if (pGen && !sGen) return sClean;
+  if (!pGen && sGen) return pClean;
+  if (/^\d+\s*-/.test(pClean) && !/^\d+\s*-/.test(sClean)) return sClean;
+  if (!/^\d+\s*-/.test(pClean) && /^\d+\s*-/.test(sClean)) return pClean;
+  return sClean.length > pClean.length + 4 ? sClean : pClean;
+}
+
 const EXCLUDED = /\b(dreal|udap|caue|drac|ddt|ddtm|direction (regionale|departementale)|unite departementale|conseil d architecture|librairie|mairie|office de tourisme|salle des fetes|salle polyvalente|salle communale|foyer rural|maison des associations)\b/;
 
-// L'ordre compte : le premier motif reconnu l'emporte
 const TYPES = [
   [/\b(bibliobus|mediabus|bibliotheque departementale|mediatheque departementale)\b/, "bibliotheque_itinerante", "lecture"],
   [/\bmediatheque\b/, "mediatheque", "lecture"],
@@ -170,7 +231,6 @@ function parseOsmOpeningHours(raw) {
     .map((d) => `${DAYS_MAP[d]} : ${byDay.get(d)}`);
 }
 
-// Requête avec cache ; une page HTML n'est jamais acceptée ni mise en cache
 async function getText(url, { body, timeoutMs = 60000, retries = 2, validate } = {}) {
   const file = path.join(CACHE_DIR, createHash("sha1").update(url + (body || "")).digest("hex"));
   const cached = () => readFile(file, "utf8");
@@ -237,7 +297,7 @@ function parseCsv(text) {
   return rows.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i] ?? ""])));
 }
 
-// Source 1 : Basilic, publié sur data.gouv.fr (data.culture.gouv.fr a fermé)
+// Source 1 : Basilic (data.gouv.fr)
 async function fromBasilic(dept) {
   let url = "https://www.data.gouv.fr/api/1/datasets/r/dced78ee-0823-4b61-86e6-57717308d4e4";
   try {
@@ -250,25 +310,34 @@ async function fromBasilic(dept) {
   }
   return rows
     .filter((r) => r.code_insee.padStart(5, "0").startsWith(dept))
-    .map((r) => ({
-      nom: cleanText(r.nom),
-      typeBrut: cleanText(
-        [r.type_equipement_ou_lieu, r.domaine, r.sous_domaine, r.categorie]
-          .filter(Boolean)
-          .join(" ")
-      ),
-      insee: r.code_insee.padStart(5, "0"),
-      adresse: cleanText(r.adresse),
-      codePostal: cleanText(r.code_postal),
-      telephone: formatPhoneFr(r.telephone || r.tel || "") || null,
-      email: extractEmail(r.email || r.courriel || "") || null,
-      siteWeb: extractSiteWeb(r.site_internet || r.site_web || r.url || "") || null,
-      horaires: extractHoraires(r.horaires || r.ouverture || ""),
-      latitude: num(r.latitude),
-      longitude: num(r.longitude),
-      source: "ministere_culture",
-      url: "https://www.data.gouv.fr/datasets/base-des-lieux-et-equipements-culturels-basilic",
-    }));
+    .map((r) => {
+      const nomPrincipal = cleanText(r.nom);
+      const nomSecondaire = cleanText(r.nom_complementaire || r.enseigne || r.sous_nom || "");
+      const nomComplet =
+        nomSecondaire && !norm(nomPrincipal).includes(norm(nomSecondaire))
+          ? `${nomPrincipal} — ${nomSecondaire}`
+          : nomPrincipal;
+
+      return {
+        nom: nomComplet,
+        typeBrut: cleanText(
+          [r.type_equipement_ou_lieu, r.domaine, r.sous_domaine, r.categorie]
+            .filter(Boolean)
+            .join(" ")
+        ),
+        insee: r.code_insee.padStart(5, "0"),
+        adresse: cleanText(r.adresse),
+        codePostal: cleanText(r.code_postal),
+        telephone: formatPhoneFr(r.telephone || r.tel || "") || null,
+        email: extractEmail(r.email || r.courriel || "") || null,
+        siteWeb: extractSiteWeb(r.site_internet || r.site_web || r.url || "") || null,
+        horaires: extractHoraires(r.horaires || r.ouverture || ""),
+        latitude: num(r.latitude),
+        longitude: num(r.longitude),
+        source: "ministere_culture",
+        url: "https://www.data.gouv.fr/datasets/base-des-lieux-et-equipements-culturels-basilic",
+      };
+    });
 }
 
 function phone(raw) {
@@ -278,7 +347,7 @@ function phone(raw) {
   return formatPhoneFr(first?.valeur ?? first ?? "") || null;
 }
 
-// Source 2 : Annuaire Service-Public (filtre sur le NOM seul, pas sur le texte des missions)
+// Source 2 : Annuaire Service-Public
 async function fromServicePublic(dept) {
   const out = [];
   const where = encodeURIComponent(`startswith(code_insee_commune, "${dept}")`);
@@ -288,9 +357,11 @@ async function fromServicePublic(dept) {
     );
     total = json.total_count ?? 0;
     for (const r of json.results || []) {
-      if (!classify(r.nom)) continue;
+      const labelCandidate = `${r.nom || ""} ${r.type_organisme || ""}`;
+      if (!classify(labelCandidate)) continue;
       out.push({
         nom: cleanText(r.nom),
+        typeBrut: cleanText(r.type_organisme || ""),
         insee: String(r.code_insee_commune || "").match(/\d{5}/)?.[0],
         adresse: formatServicePublicAddress(r.adresse),
         telephone: phone(r.telephone),
@@ -305,7 +376,7 @@ async function fromServicePublic(dept) {
   return out;
 }
 
-// Source 3 : OpenStreetMap (complément ; commune déterminée par geo.api.gouv.fr)
+// Source 3 : OpenStreetMap
 const OSM_TYPES = {
   library: "Bibliothèque",
   toy_library: "Ludothèque",
@@ -317,7 +388,7 @@ const OSM_TYPES = {
 };
 
 async function fromOsm(dept) {
-  const query = `[out:json][timeout:90];area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${dept}"]->.d;(nwr["amenity"~"^(library|toy_library|cinema|theatre|arts_centre|music_school|studio|community_centre)$"](area.d);nwr["tourism"="museum"](area.d);nwr["building"="cinema"](area.d);nwr["name"~"cin[ée]ma|conservatoire|[ée]cole de musique",i](area.d););out center tags;`;
+  const query = `[out:json][timeout:90];area["boundary"="administrative"]["admin_level"="6"]["ref:INSEE"="${dept}"]->.d;(nwr["amenity"~"^(library|toy_library|cinema|theatre|arts_centre|music_school|studio|community_centre)$"](area.d);nwr["tourism"="museum"](area.d);nwr["building"="cinema"](area.d);nwr["name"~"cin[ée]ma|conservatoire|[ée]cole de musique|m[ée]diath[èe]que|biblioth[èe]que|mus[ée]e",i](area.d););out center tags;`;
   const body = new URLSearchParams({ data: query }).toString();
   let json, last;
   for (const url of [
@@ -337,18 +408,20 @@ async function fromOsm(dept) {
     const lat = el.lat ?? el.center?.lat;
     const lon = el.lon ?? el.center?.lon;
     const kind = OSM_TYPES[t.tourism === "museum" ? "museum" : t.amenity];
-    if (!t.name || ["private", "no"].includes(t.access) || (!kind && !classify(t.name))) continue;
-    if (EXCLUDED.test(norm(t.name))) continue;
+    const rawName = cleanText(t.official_name || t.name || "");
+    if (!rawName || ["private", "no"].includes(t.access) || (!kind && !classify(rawName))) continue;
+    if (EXCLUDED.test(norm(rawName))) continue;
     let insee;
     try {
       const found = await getJson(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lon}&fields=code`);
       insee = found[0]?.code;
     } catch { continue; }
     out.push({
-      nom: cleanText(t.name),
+      nom: rawName,
       typeBrut: kind,
       insee,
       adresse: cleanText([t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" ")),
+      codePostal: cleanText(t["addr:postcode"] || ""),
       telephone: formatPhoneFr(t.phone || t["contact:phone"] || "") || null,
       email: extractEmail(t.email || t["contact:email"] || "") || null,
       siteWeb: extractSiteWeb(t.website || t["contact:website"] || "") || null,
@@ -361,6 +434,43 @@ async function fromOsm(dept) {
     });
   }
   return out;
+}
+
+// Enrichissement des noms incomplets (ex. "Conservatoire") via l'API Recherche d'Entreprises (SIRENE)
+async function enrichOfficialDetails(item) {
+  if (!isGenericName(item.nom) && item.siret) return item;
+  try {
+    const q = encodeURIComponent(`${item.nom} ${item.commune}`);
+    const url = `https://recherche-entreprises.api.gouv.fr/search?q=${q}&code_commune=${item.codeInsee}&per_page=5`;
+    const json = await getJson(url, { retries: 0, timeoutMs: 10000 });
+    const results = Array.isArray(json.results) ? json.results : [];
+    const itemStreet = canonicalStreet(item.adresse);
+
+    const match = results.find((r) => {
+      const fullName = cleanText(r.nom_complet || r.nom_raison_sociale || "");
+      if (!fullName || EXCLUDED.test(norm(fullName))) return false;
+      const siegeAddr = r.siege?.adresse || "";
+      const sameStreet = itemStreet && itemStreet.length >= 5 && canonicalStreet(siegeAddr).includes(itemStreet);
+      const sameFamily = classify(fullName)?.famille === item.famille;
+      return sameStreet || sameFamily;
+    });
+
+    if (match) {
+      const officialName = cleanText(match.nom_complet || match.nom_raison_sociale || "");
+      const betterName = pickBestName(item.nom, officialName);
+      const siegeAddr = cleanText(match.siege?.adresse || "");
+      return {
+        ...item,
+        nom: betterName,
+        siret: item.siret || match.siege?.siret || null,
+        adresse:
+          siegeAddr && /\b\d{5}\b/.test(siegeAddr) && (!item.adresse || !/\b\d{5}\b/.test(item.adresse))
+            ? siegeAddr
+            : item.adresse,
+      };
+    }
+  } catch {}
+  return item;
 }
 
 export async function collectCulture(deptCode, communesBase) {
@@ -389,23 +499,30 @@ export async function collectCulture(deptCode, communesBase) {
     if (/archives/.test(norm(`${r.nom} ${r.typeBrut || ""}`)) && !/archives departementales/.test(norm(r.nom))) continue;
 
     let { adresse, codePostal, latitude, longitude } = r;
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      try {
-        const ban = await geocodeAndVerifyCommune({
-          adresse: adresse || commune.nom,
-          codeInsee: commune.code,
-          codePostalFallback: commune.codePostal,
-        });
-        adresse = ban.adresseNormalisee || adresse;
-        codePostal = ban.codePostal || codePostal;
-        latitude = ban.latitude;
-        longitude = ban.longitude;
-      } catch {}
-      latitude = Number.isFinite(latitude) ? latitude : commune.lat;
-      longitude = Number.isFinite(longitude) ? longitude : commune.lon;
-    }
+    const expandedInput = expandStreetAbbreviations(adresse);
 
-    const fullAdresse = adresse || `${codePostal || commune.codePostal || ""} ${commune.nom}`.trim();
+    // Normalisation systématique via BAN pour obtenir numéro + rue + code postal + commune propres
+    try {
+      const ban = await geocodeAndVerifyCommune({
+        adresse: expandedInput || commune.nom,
+        codeInsee: commune.code,
+        codePostalFallback: codePostal || commune.codePostal,
+      });
+      if (ban.adresseNormalisee) adresse = ban.adresseNormalisee;
+      if (ban.codePostal) codePostal = ban.codePostal;
+      if (!Number.isFinite(latitude) && Number.isFinite(ban.latitude)) latitude = ban.latitude;
+      if (!Number.isFinite(longitude) && Number.isFinite(ban.longitude)) longitude = ban.longitude;
+    } catch {}
+
+    latitude = Number.isFinite(latitude) ? latitude : commune.lat;
+    longitude = Number.isFinite(longitude) ? longitude : commune.lon;
+
+    const fullAdresse = formatFullAddress(
+      adresse || expandedInput,
+      codePostal || commune.codePostal,
+      commune.nom
+    );
+
     const src = { type: r.source, url: r.url, dateCollecte: TODAY };
     const id = `culture-${commune.code}-${slugify(r.nom)}-${direct.length}`;
 
@@ -459,10 +576,18 @@ export async function collectCulture(deptCode, communesBase) {
         if (!mergedSources.some((m) => m.type === s.type)) mergedSources.push(s);
       }
 
+      const bestNom = pickBestName(primary.nom, secondary.nom);
+      const bestAdresse =
+        primary.adresse && /\b\d{5}\b/.test(primary.adresse)
+          ? primary.adresse
+          : secondary.adresse || primary.adresse;
+
       direct[twinIndex] = {
         ...primary,
         id: existing.id,
         idService: existing.idService,
+        nom: bestNom,
+        adresse: bestAdresse,
         telephone: primary.telephone || secondary.telephone || null,
         email: primary.email || secondary.email || null,
         siteWeb: primary.siteWeb || secondary.siteWeb || null,
@@ -478,6 +603,13 @@ export async function collectCulture(deptCode, communesBase) {
     }
 
     direct.push(candidate);
+  }
+
+  // Enrichissement des fiches au nom générique (ex. "Conservatoire") via SIRENE
+  for (let i = 0; i < direct.length; i++) {
+    if (isGenericName(direct[i].nom)) {
+      direct[i] = await enrichOfficialDetails(direct[i]);
+    }
   }
 
   if (direct.length < MIN_DIRECT) {
