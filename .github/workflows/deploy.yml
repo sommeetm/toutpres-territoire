@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main"]
     paths-ignore:
-      - "public/data/territoire-somme.json"
+      - "public/data/somme/**"
   schedule:
     - cron: "0 4 * * *" # Tous les jours à 05h00 (heure de Paris en hiver)
   workflow_dispatch:
@@ -44,9 +44,13 @@ jobs:
       - name: Cache territory data caches
         uses: actions/cache@v4
         with:
-          path: .cache
-          key: territoire-cache-${{ runner.os }}-v1-${{ hashFiles('scripts/**/*.mjs') }}
+          path: |
+            .cache
+            data/cache
+            scripts/.cache
+          key: territoire-cache-${{ runner.os }}-v2-${{ hashFiles('scripts/**/*.mjs') }}
           restore-keys: |
+            territoire-cache-${{ runner.os }}-v2-
             territoire-cache-${{ runner.os }}-v1-
             territoire-cache-${{ runner.os }}-
 
@@ -64,80 +68,73 @@ jobs:
       - name: Generate Somme territory data
         run: npm run update-data
 
-      - name: Validate generated territory JSON
+      - name: Validate generated territory data
         run: |
           node -e '
             const fs = require("node:fs");
-            const filePath = "public/data/territoire-somme.json";
-            if (!fs.existsSync(filePath)) {
-              throw new Error(`Fichier manquant : ${filePath}`);
+            const indexPath = "public/data/somme/index.json";
+            const communesDir = "public/data/somme/communes";
+            if (!fs.existsSync(indexPath)) {
+              throw new Error(`Fichier index manquant : ${indexPath}`);
             }
-            const raw = fs.readFileSync(filePath, "utf8");
-            if (!raw || raw.trim().length < 1000) {
-              throw new Error("Fichier JSON trop court ou vide.");
+            const indexData = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+            if (!Array.isArray(indexData.communes) || indexData.communes.length === 0) {
+              throw new Error("Tableau communes absent ou vide dans index.json.");
             }
-            const data = JSON.parse(raw);
-            if (!Array.isArray(data.communes) || data.communes.length === 0) {
-              throw new Error("Tableau communes absent ou vide.");
+            const first = indexData.communes[0];
+            const firstFile = `${communesDir}/${first.insee}.json`;
+            if (!fs.existsSync(firstFile)) {
+              throw new Error(`Fichier commune manquant : ${firstFile}`);
             }
-            const last = data.communes[data.communes.length - 1];
-            console.log(`JSON valide : ${data.communes.length} communes, dernière = ${last.nom} (${last.codePostal || last.insee})`);
+            const last = indexData.communes[indexData.communes.length - 1];
+            console.log(`Index valide : ${indexData.communes.length} communes, première = ${first.nom} (${first.insee}), dernière = ${last.nom} (${last.insee})`);
           '
 
-      - name: Prioritize sector town halls in territory JSON
+      - name: Prioritize sector town halls in commune JSON files
         run: |
           python3 - << 'EOF'
-          import json, re
-
-          file_path = "public/data/territoire-somme.json"
-          with open(file_path, "r", encoding="utf-8") as f:
-              data = json.load(f)
-
-          communes = data.get("communes", []) if isinstance(data, dict) else data
+          import glob, json, os, re
 
           motif_secteur = re.compile(
               r"(mairie\s+de\s+secteur|mairie\s+annexe|mairie\s+d[ée]l[ée]gu[ée]e|mairie\s+de\s+quartier)",
               re.IGNORECASE
           )
-          types_prioritaires = {
-              "mairie_secteur": 1,
-              "mairie_annexe": 2,
-              "mairie_deleguee": 2,
-              "mairie_principale": 3,
-          }
 
           def priorite_service(s):
-              t = (s.get("type") or "").lower()
               nom = s.get("nom") or ""
-              if t == "mairie_secteur" or "secteur" in nom.lower():
+              if "secteur" in nom.lower():
                   return 1
-              if t in types_prioritaires:
-                  return types_prioritaires[t]
               if motif_secteur.search(nom):
                   return 2
+              if nom.lower().startswith("mairie"):
+                  return 3
               return 99
 
           nb_secteur = 0
-          for commune in communes:
-              services = commune.get("services", [])
+          files = glob.glob("public/data/somme/communes/*.json")
+          for file_path in files:
+              with open(file_path, "r", encoding="utf-8") as f:
+                  payload = json.load(f)
+
+              services = payload.get("services", [])
               for s in services:
-                  t = (s.get("type") or "").lower()
                   nom = s.get("nom") or ""
-                  if t == "mairie_secteur" or "secteur" in nom.lower() or motif_secteur.search(nom):
+                  if "secteur" in nom.lower() or motif_secteur.search(nom):
                       nb_secteur += 1
-              commune["services"] = sorted(services, key=priorite_service)
 
-          with open(file_path, "w", encoding="utf-8") as f:
-              json.dump(data, f, ensure_ascii=False, indent=2)
+              payload["services"] = sorted(services, key=priorite_service)
 
-          print(f"Tri effectué : {nb_secteur} mairie(s) de secteur/annexe/déléguée repérée(s).")
+              with open(file_path, "w", encoding="utf-8") as f:
+                  json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+
+          print(f"Tri effectué sur {len(files)} communes : {nb_secteur} mairie(s) de secteur/annexe/déléguée repérée(s).")
           EOF
 
       - name: Commit updated territory data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/territoire-somme.json
+          git add public/data/somme
           if ! git diff --staged --quiet; then
             git commit -m "chore: mise à jour quotidienne des données territoire [skip ci]"
             for attempt in 1 2 3; do
