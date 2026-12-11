@@ -26,6 +26,30 @@ function famille(nom, classes = "") {
   return null;
 }
 
+function detectSousType(nom, classes = "") {
+  const combined = `${norm(nom)} ${norm(classes)}`;
+  if (/\bmaison du tourisme\b/.test(combined)) return "Maison du tourisme";
+  if (
+    /\b(office (de |du )?tourisme|bureau d (information|accueil) touristique)\b/.test(combined) ||
+    /touristinformationcenter|localtouristoffice/.test(norm(classes))
+  ) {
+    return "Office de tourisme";
+  }
+  if (
+    /\b(maison de (la )?(nature|baie|reserve)|reserve naturelle|parc.*ornithologique)\b/.test(combined) ||
+    /nature_reserve/.test(norm(classes))
+  ) {
+    return "Espace nature";
+  }
+  if (/\bcamping\b|camp_site/.test(combined)) return "Camping";
+  if (/\b(chambres? d hotes?|guesthouse|guest_house)\b/.test(combined)) return "Chambres d'hôtes";
+  if (/\b(gite|meuble|selfcatering|rentalaccommodation|chalet|apartment)\b/.test(combined)) {
+    return "Gîte / Meublé";
+  }
+  if (/\b(hotel|hotellerie)\b/.test(combined)) return "Hôtel";
+  return null;
+}
+
 const nomCommune = (s) =>
   norm(s).replace(/\bst\b/g, "saint").replace(/\bste\b/g, "sainte").replace(/ cedex.*$/, "");
 const num = (v) => (String(v ?? "").trim() && Number.isFinite(Number(v)) ? Number(v) : null);
@@ -129,6 +153,7 @@ export async function collectTourisme(deptCode, communesBase) {
   const direct = [];
   for (const r of raw) {
     const fam = famille(r.nom, r.classes);
+    const sType = detectSousType(r.nom, r.classes);
     let commune = r.ville && parNom.get(nomCommune(r.ville));
     if (!commune && Number.isFinite(r.latitude)) {
       try {
@@ -157,6 +182,7 @@ export async function collectTourisme(deptCode, communesBase) {
     const adresseComplete = [rue, `${codePostal} ${commune.nom}`.trim()].filter(Boolean).join(", ");
 
     const infos = {
+      sousType: sType,
       telephone: formatPhoneFr(r.telephone || "") || null,
       email: extractEmail(r.email || "") || null,
       siteWeb: extractSiteWeb(r.siteWeb || "") || null,
@@ -183,7 +209,7 @@ export async function collectTourisme(deptCode, communesBase) {
     const id = `tourisme-${commune.code}-${slugify(r.nom)}-${direct.length}`;
     direct.push({
       id, idService: id, categorie: LABEL, categorieAffichage: LABEL,
-      type: fam, famille: fam, nom: r.nom,
+      type: fam, famille: fam, sousType: sType, nom: r.nom,
       commune: commune.nom, codeInsee: commune.code, codePostal, adresse: adresseComplete,
       implantationCommuneInsee: commune.code, implantationCommuneNom: commune.nom,
       epciCode: commune.epciCode || null,
