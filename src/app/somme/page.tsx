@@ -34,6 +34,9 @@ type SourceInfo = string | { type?: string; url?: string };
 interface ServiceItem {
   idService?: string;
   categorie: string;
+  type?: string;
+  famille?: string;
+  sousType?: string | null;
   nom: string;
   adresse: string;
   implantationCommuneInsee?: string;
@@ -43,6 +46,7 @@ interface ServiceItem {
   telephone?: string | null;
   siteWeb?: string | null;
   horaires?: string[];
+  horairesTexte?: string | null;
   collectiviteCompetente?: string;
   gestionnaire?: string;
   latitude?: number | null;
@@ -118,7 +122,7 @@ const QUICK_CATEGORIES = [
   { id: "Police & Gendarmerie", label: "Police & Gendarmerie" },
   { id: "La Poste", label: "La Poste" },
   { id: "Santé & urgences", label: "Santé" },
-  { id: "Tourisme & accueil", label: "Tourisme" },
+  { id: "Tourisme", label: "Tourisme" },
   { id: "Culture", label: "Culture" },
 ];
 
@@ -161,7 +165,18 @@ const SYNONYM_GROUPS: string[][] = [
     "livres",
   ],
   ["poste", "courrier", "postal", "colis", "agence postale", "relais poste"],
-  ["tourisme", "syndicat d'initiative", "accueil"],
+  [
+    "tourisme",
+    "syndicat d'initiative",
+    "accueil",
+    "office de tourisme",
+    "maison du tourisme",
+    "chambres d'hotes",
+    "gite",
+    "hotel",
+    "camping",
+    "nature",
+  ],
   [
     "service public",
     "france services",
@@ -508,8 +523,16 @@ function getCategoryVisual(categorie: string) {
   };
 }
 
-function HorairesAccordion({ horaires }: { horaires?: string[] }) {
-  if (!horaires || horaires.length === 0) return null;
+function HorairesAccordion({
+  horaires,
+  horairesTexte,
+}: {
+  horaires?: string[];
+  horairesTexte?: string | null;
+}) {
+  const hasStructured = Array.isArray(horaires) && horaires.length > 0;
+  const cleanTexte = horairesTexte?.trim() || "";
+  if (!hasStructured && !cleanTexte) return null;
 
   return (
     <details className="pt-1 group">
@@ -525,13 +548,19 @@ function HorairesAccordion({ horaires }: { horaires?: string[] }) {
         />
       </summary>
 
-      <ul className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 space-y-1 text-small text-ink-soft">
-        {horaires.map((ligne, i) => (
-          <li key={i} className="leading-snug">
-            {renderHoraireLigne(ligne)}
-          </li>
-        ))}
-      </ul>
+      {hasStructured ? (
+        <ul className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 space-y-1 text-small text-ink-soft">
+          {horaires!.map((ligne, i) => (
+            <li key={i} className="leading-snug">
+              {renderHoraireLigne(ligne)}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 rounded-control bg-sable border border-line px-3.5 py-2.5 text-small text-ink-soft leading-snug">
+          {cleanTexte}
+        </p>
+      )}
     </details>
   );
 }
@@ -635,6 +664,11 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
             <h3 className="font-display text-card font-bold text-ink leading-snug">
               {srv.nom}
             </h3>
+            {srv.sousType && (
+              <p className="text-small font-semibold text-territoire mt-0.5">
+                {srv.sousType}
+              </p>
+            )}
             {cleanAddress && (
               <p className="text-small text-ink-soft mt-0.5">{cleanAddress}</p>
             )}
@@ -646,7 +680,10 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
         </span>
       </div>
 
-      <HorairesAccordion horaires={srv.horaires} />
+      <HorairesAccordion
+        horaires={srv.horaires}
+        horairesTexte={srv.horairesTexte}
+      />
 
       {(srv.telephone || directionsUrl) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
@@ -770,7 +807,7 @@ export default function TerritoireSommePage() {
     if (serviceQuery.trim().length > 0) {
       const cleanAddr = formatCleanAddress(srv.adresse);
       const haystack = normalizeSearch(
-        `${srv.categorie} ${srv.nom} ${cleanAddr} ${
+        `${srv.categorie} ${srv.sousType || ""} ${srv.nom} ${cleanAddr} ${
           srv.implantationCommuneNom || ""
         } ${srv.perimetreDesserte || ""} ${srv.collectiviteCompetente || ""} ${
           srv.gestionnaire || ""
@@ -1287,5 +1324,3 @@ export default function TerritoireSommePage() {
     </div>
   );
 }
-
-
