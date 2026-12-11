@@ -8,7 +8,7 @@ import {
 } from "../lib/formatters.mjs";
 import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
-const LABEL = "Bibliothèque & culture";
+const LABEL = "Culture";
 const TODAY = new Date().toISOString().slice(0, 10);
 const CACHE_DIR = path.resolve("scripts/.cache/culture");
 const UA = "ToutPres-territoire/1.0 (+https://territoire.toutpres.org)";
