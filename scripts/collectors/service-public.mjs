@@ -13,9 +13,8 @@ import { geocodeAndVerifyCommune } from "../lib/ban.mjs";
 
 const COLLECT_DATE = new Date().toISOString().slice(0, 10);
 const CATEGORY_LABEL = "Service public & France Services";
-const MAX_FRANCE_SERVICES_KM = 35;
-const MAX_SERVICE_PUBLIC_KM = 20;
-const MAX_PROXIMITY_RESULTS = 5;
+const MAX_PROXIMITY_RADIUS_KM = 30;
+const MAX_PROXIMITY_RESULTS = 8;
 
 const FRANCE_SERVICES_RE = /\bfrance\s+services?\b/i;
 const ITINERANT_RE =
@@ -328,6 +327,7 @@ export async function collectServicePublic(deptCode, communesBase) {
               adresse,
         implantationCommuneInsee: primaryCommune.code,
         implantationCommuneNom: primaryCommune.nom,
+        epciCode: primaryCommune.epciCode || null,
         communeStrict,
         distanceKm,
         gestionnaire,
@@ -386,10 +386,9 @@ export async function collectServicePublic(deptCode, communesBase) {
     }
   }
 
-  // Rattachement de proximité unifié :
-  // 1) Si la commune n'a pas d'espace France Services direct, rattacher celui de la commune voisine la plus proche.
-  // 2) Compléter avec les services publics les plus proches dans un rayon de 20 km (max 5 fiches de proximité au total).
+  // Rattachement de proximité unifié dans un rayon de 30 km, trié par distance réelle
   let proximityAttachedCommunes = 0;
+  const allFixedServices = [...fixedFranceServices, ...fixedOtherServices];
 
   for (const commune of communesBase) {
     const existingList = byInsee.get(commune.code) || [];
@@ -398,131 +397,60 @@ export async function collectServicePublic(deptCode, communesBase) {
         (x) => `${x.implantationCommuneInsee}|${normalizeKeyPart(x.nom)}`
       )
     );
-    const hasDirectFranceServices = existingList.some(
-      (x) =>
-        x.type === "france_services" || x.type === "france_services_itinerant"
-    );
 
     const proximityCandidates = [];
-
-    // 1. Espace France Services fixe le plus proche
-    if (!hasDirectFranceServices && fixedFranceServices.length > 0) {
-      let bestFsDist = Infinity;
-      let nearestFs = null;
-
-      for (const fs of fixedFranceServices) {
-        const dist = haversineKm(
-          commune.lat,
-          commune.lon,
-          fs.latitude,
-          fs.longitude
-        );
-        if (dist < bestFsDist) {
-          bestFsDist = dist;
-          nearestFs = fs;
-        }
-      }
-
-      if (nearestFs && bestFsDist <= MAX_FRANCE_SERVICES_KM) {
-        const nearestInsee = nearestFs.implantationCommuneInsee;
-        const fsInNearestCommune = fixedFranceServices.filter(
-          (fs) => fs.implantationCommuneInsee === nearestInsee
-        );
-
-        for (const fs of fsInNearestCommune) {
-          const key = `${fs.implantationCommuneInsee}|${normalizeKeyPart(fs.nom)}`;
-          if (existingImplantationKeys.has(key)) continue;
-          existingImplantationKeys.add(key);
-
-          const dist = haversineKm(
-            commune.lat,
-            commune.lon,
-            fs.latitude,
-            fs.longitude
-          );
-          const distanceKm = roundDistanceKm(dist);
-          const proxId = `sp-fs-prox-${commune.code}-${slugify(
-            `${fs.nom}-${fs.implantationCommuneInsee}`
-          )}`;
-
-          proximityCandidates.push({
-            ...fs,
-            id: proxId,
-            idService: proxId,
-            commune: commune.nom,
-            codeInsee: commune.code,
-            communeStrict: false,
-            distanceKm,
-            rattachement: "proximite",
-            motifRattachement: `Espace France Services le plus proche situé à ${fs.implantationCommuneNom}${
-              typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
-            }`,
-            preuves: [
-              ...(fs.preuves || []),
-              `Rattachement de proximité : ${fs.implantationCommuneNom}${
-                typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
-              }`,
-            ],
-          });
-        }
-      }
-    }
-
-    // 2. Autres services publics dans un rayon de 20 km, triés par distance réelle
-    if (
-      existingList.length === 0 &&
-      proximityCandidates.length < MAX_PROXIMITY_RESULTS &&
-      fixedOtherServices.length > 0
-    ) {
-      const nearbyOthers = [];
-      for (const srv of fixedOtherServices) {
-        const key = `${srv.implantationCommuneInsee}|${normalizeKeyPart(srv.nom)}`;
-        if (existingImplantationKeys.has(key)) continue;
-
-        const dist = haversineKm(
+    const nearbyRanked = allFixedServices
+      .filter((srv) => srv.implantationCommuneInsee !== commune.code)
+      .map((srv) => ({
+        srv,
+        dist: haversineKm(
           commune.lat,
           commune.lon,
           srv.latitude,
           srv.longitude
-        );
-        if (dist <= MAX_SERVICE_PUBLIC_KM) {
-          nearbyOthers.push({ srv, dist });
-        }
-      }
+        ),
+      }))
+      .filter(
+        ({ dist }) => Number.isFinite(dist) && dist <= MAX_PROXIMITY_RADIUS_KM
+      )
+      .sort((a, b) => a.dist - b.dist);
 
-      nearbyOthers.sort((a, b) => a.dist - b.dist);
+    for (const { srv, dist } of nearbyRanked) {
+      if (proximityCandidates.length >= MAX_PROXIMITY_RESULTS) break;
+      const key = `${srv.implantationCommuneInsee}|${normalizeKeyPart(srv.nom)}`;
+      if (existingImplantationKeys.has(key)) continue;
+      existingImplantationKeys.add(key);
 
-      for (const { srv, dist } of nearbyOthers) {
-        if (proximityCandidates.length >= MAX_PROXIMITY_RESULTS) break;
-        const key = `${srv.implantationCommuneInsee}|${normalizeKeyPart(srv.nom)}`;
-        if (existingImplantationKeys.has(key)) continue;
-        existingImplantationKeys.add(key);
+      const distanceKm = roundDistanceKm(dist);
+      const sameEpci =
+        Boolean(commune.epciCode) &&
+        Boolean(srv.epciCode) &&
+        commune.epciCode === srv.epciCode;
+      const proxId = `sp-fs-prox-${commune.code}-${slugify(
+        `${srv.nom}-${srv.implantationCommuneInsee}`
+      )}`;
 
-        const distanceKm = roundDistanceKm(dist);
-        const proxId = `sp-fs-prox-${commune.code}-${slugify(
-          `${srv.nom}-${srv.implantationCommuneInsee}`
-        )}`;
-
-        proximityCandidates.push({
-          ...srv,
-          id: proxId,
-          idService: proxId,
-          commune: commune.nom,
-          codeInsee: commune.code,
-          communeStrict: false,
-          distanceKm,
-          rattachement: "proximite",
-          motifRattachement: `Service public de proximité situé à ${srv.implantationCommuneNom}${
+      proximityCandidates.push({
+        ...srv,
+        id: proxId,
+        idService: proxId,
+        commune: commune.nom,
+        codeInsee: commune.code,
+        communeStrict: false,
+        distanceKm,
+        rattachement: sameEpci ? "epci" : "proximite",
+        motifRattachement: `${
+          sameEpci ? "Même intercommunalité" : "Service public de proximité"
+        } situé à ${srv.implantationCommuneNom}${
+          typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
+        }`,
+        preuves: [
+          ...(srv.preuves || []),
+          `Rattachement de proximité : ${srv.implantationCommuneNom}${
             typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
           }`,
-          preuves: [
-            ...(srv.preuves || []),
-            `Rattachement de proximité : ${srv.implantationCommuneNom}${
-              typeof distanceKm === "number" ? ` (${distanceKm} km)` : ""
-            }`,
-          ],
-        });
-      }
+        ],
+      });
     }
 
     if (proximityCandidates.length > 0) {
