@@ -1,4 +1,4 @@
-// collectors/culture.mjs : Basilic + Annuaire Service-Public + OpenStreetMap + Enrichissement BAN & SIRENE
+// collectors/culture.mjs : Basilic + Annuaire Service-Public + OpenStreetMap + Wikidata + Enrichissement BAN & SIRENE
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -436,6 +436,89 @@ async function fromOsm(dept) {
   return out;
 }
 
+// Enrichissement ciblé via Wikidata (téléphone P1329, horaires P3025, site officiel P856)
+async function enrichFromWikidata(item) {
+  if (item.telephone && Array.isArray(item.horaires) && item.horaires.length > 0) {
+    return item;
+  }
+  const cleanNom = cleanText(item.nom || "");
+  const cleanCommune = cleanText(item.commune || "");
+  if (!cleanNom || isGenericName(cleanNom)) return item;
+
+  try {
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(
+      `${cleanNom} ${cleanCommune}`
+    )}&language=fr&limit=3&format=json`;
+    const searchJson = await getJson(searchUrl, { retries: 0, timeoutMs: 8000 });
+    const candidates = Array.isArray(searchJson?.search) ? searchJson.search : [];
+    const targetCanon = canonicalName(cleanNom);
+
+    const best = candidates.find((c) => {
+      const cCanon = canonicalName(c.label || "");
+      const descNorm = norm(c.description || "");
+      const sameCommune = cleanCommune && descNorm.includes(norm(cleanCommune));
+      const sameName =
+        targetCanon.length >= 4 &&
+        cCanon.length >= 4 &&
+        (cCanon.includes(targetCanon) || targetCanon.includes(cCanon));
+      return sameName && (sameCommune || !cleanCommune);
+    });
+
+    if (!best?.id) return item;
+
+    const entityUrl = `https://www.wikidata.org/wiki/Special:EntityData/${encodeURIComponent(best.id)}.json`;
+    const entityJson = await getJson(entityUrl, { retries: 0, timeoutMs: 8000 });
+    const claims = entityJson?.entities?.[best.id]?.claims || {};
+
+    let telephone = item.telephone || null;
+    if (!telephone && Array.isArray(claims.P1329)) {
+      for (const claim of claims.P1329) {
+        const rawTel = claim?.mainsnak?.datavalue?.value;
+        const formatted = formatPhoneFr(rawTel || "");
+        if (formatted) {
+          telephone = formatted;
+          break;
+        }
+      }
+    }
+
+    let siteWeb = item.siteWeb || null;
+    if (!siteWeb && Array.isArray(claims.P856)) {
+      for (const claim of claims.P856) {
+        const rawUrl = claim?.mainsnak?.datavalue?.value;
+        const formattedUrl = extractSiteWeb(rawUrl || "");
+        if (formattedUrl) {
+          siteWeb = formattedUrl;
+          break;
+        }
+      }
+    }
+
+    let horaires = Array.isArray(item.horaires) ? item.horaires : [];
+    if (horaires.length === 0 && Array.isArray(claims.P3025)) {
+      for (const claim of claims.P3025) {
+        const rawOh = claim?.mainsnak?.datavalue?.value?.text;
+        const parsedOh = parseOsmOpeningHours(rawOh || "");
+        if (parsedOh.length > 0) {
+          horaires = parsedOh;
+          break;
+        }
+      }
+    }
+
+    if (!telephone && !siteWeb && horaires.length === 0) return item;
+
+    return {
+      ...item,
+      telephone,
+      siteWeb,
+      horaires,
+    };
+  } catch {
+    return item;
+  }
+}
+
 // Enrichissement des noms incomplets (ex. "Conservatoire") via l'API Recherche d'Entreprises (SIRENE)
 async function enrichOfficialDetails(item) {
   if (!isGenericName(item.nom) && item.siret) return item;
@@ -501,7 +584,6 @@ export async function collectCulture(deptCode, communesBase) {
     let { adresse, codePostal, latitude, longitude } = r;
     const expandedInput = expandStreetAbbreviations(adresse);
 
-    // Normalisation systématique via BAN pour obtenir numéro + rue + code postal + commune propres
     try {
       const ban = await geocodeAndVerifyCommune({
         adresse: expandedInput || commune.nom,
@@ -605,10 +687,13 @@ export async function collectCulture(deptCode, communesBase) {
     direct.push(candidate);
   }
 
-  // Enrichissement des fiches au nom générique (ex. "Conservatoire") via SIRENE
+  // Enrichissement des fiches au nom générique via SIRENE + téléphone/horaires via Wikidata
   for (let i = 0; i < direct.length; i++) {
     if (isGenericName(direct[i].nom)) {
       direct[i] = await enrichOfficialDetails(direct[i]);
+    }
+    if (!direct[i].telephone || !direct[i].horaires?.length) {
+      direct[i] = await enrichFromWikidata(direct[i]);
     }
   }
 
