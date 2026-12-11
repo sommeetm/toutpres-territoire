@@ -38,10 +38,10 @@ function countMapItems(mapByInsee) {
   return total;
 }
 
-export async function loadPreviousByCollector(outputPath) {
+export async function loadPreviousByCollector(sourceJsonPath) {
   const byCollector = new Map();
   try {
-    const raw = await readFile(outputPath, "utf8");
+    const raw = await readFile(sourceJsonPath, "utf8");
     const prev = JSON.parse(raw);
 
     for (const commune of prev.communes || []) {
@@ -63,7 +63,7 @@ export async function loadPreviousByCollector(outputPath) {
       }
     }
   } catch {
-    // Premier run ou fichier absent : pas de repli disponible
+    // Fichier complet absent : pas de repli disponible
   }
   return byCollector;
 }
@@ -93,11 +93,16 @@ export async function runCollectors(
     const prevCount = countMapItems(prevMap);
 
     if (outcome.status === "rejected") {
+      if (prevCount === 0) {
+        throw new Error(
+          `[${name}] échec sans cache de repli disponible : ${outcome.reason?.message || "erreur"}`
+        );
+      }
       if (critical && prevCount === 0) {
         throw outcome.reason;
       }
       console.warn(
-        `[Runner] ${name} en échec (${outcome.reason?.message || "erreur"}) -> repli sur run précédent (${prevCount} entrées).`
+        `[Runner] ${name} en échec (${outcome.reason?.message || "erreur"}) -> repli sur cache précédent (${prevCount} entrées).`
       );
       results.set(name, prevMap);
       report.push({ name, statut: "repli-erreur", count: prevCount });
@@ -116,7 +121,7 @@ export async function runCollectors(
       currentCount < prevCount * 0.7
     ) {
       console.warn(
-        `[Runner] ${name} : volume anormal (${currentCount} vs ${prevCount} précédents, baisse > 30 %) -> repli sur run précédent.`
+        `[Runner] ${name} : volume anormal (${currentCount} vs ${prevCount} précédents, baisse > 30 %) -> repli sur cache précédent.`
       );
       results.set(name, prevMap);
       report.push({ name, statut: "repli-volume", count: prevCount });
@@ -173,6 +178,8 @@ export function dedupeAndSortServices(services) {
           existing.horaires && existing.horaires.length > 0
             ? existing.horaires
             : srv.horaires,
+        horairesTexte: existing.horairesTexte || srv.horairesTexte || null,
+        sousType: existing.sousType || srv.sousType || null,
         sources: mergedSources,
       });
     }
