@@ -119,7 +119,7 @@ const QUICK_CATEGORIES = [
   { id: "La Poste", label: "La Poste" },
   { id: "Santé & urgences", label: "Santé" },
   { id: "Tourisme & accueil", label: "Tourisme" },
-  { id: "Bibliothèque & culture", label: "Bibliothèque & culture" },
+  { id: "Culture", label: "Culture" },
 ];
 
 const SYNONYM_GROUPS: string[][] = [
