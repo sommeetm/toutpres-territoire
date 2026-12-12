@@ -8,6 +8,7 @@
     "update-data": "node scripts/update-territoire.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
     "lucide-react": "^0.511.0",
     "next": "^15.5.0",
     "react": "^19.0.0",
