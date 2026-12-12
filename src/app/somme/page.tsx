@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   BookOpen,
@@ -16,11 +17,13 @@ import {
   MapPin,
   Navigation,
   Phone,
+  Plus,
   Search,
   Shield,
   Trash2,
   X,
 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 type RattachementStatut =
   | "confirme"
@@ -60,6 +63,22 @@ interface ServiceItem {
   dateVerification?: string;
   fiabilite?: string;
   preuves?: string[];
+}
+
+interface SupabaseServiceRow {
+  id: string;
+  commune_insee: string | null;
+  commune_nom: string;
+  categorie: string;
+  sous_type: string | null;
+  nom: string;
+  adresse: string | null;
+  perimetre_desserte: string | null;
+  telephone: string | null;
+  site_web: string | null;
+  horaires_texte: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface DisplayServiceItem extends ServiceItem {
@@ -1014,18 +1033,51 @@ export default function TerritoireSommePage() {
     setCommuneError(null);
 
     const basePath = getBasePath();
-    fetch(`${basePath}/data/somme/communes/${commune.insee}.json`, {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((res) => {
+
+    Promise.all([
+      fetch(`${basePath}/data/somme/communes/${commune.insee}.json`, {
+        cache: "no-store",
+        signal: controller.signal,
+      }).then((res) => {
         if (!res.ok) {
           throw new Error(`Impossible de charger les services de ${commune.nom}`);
         }
-        return res.json();
-      })
-      .then((json: CommuneDetailPayload) => {
-        setCommuneDetail(json);
+        return res.json() as Promise<CommuneDetailPayload>;
+      }),
+      supabase
+        .from("territoire_services")
+        .select(
+          "id, commune_insee, commune_nom, categorie, sous_type, nom, adresse, perimetre_desserte, telephone, site_web, horaires_texte, latitude, longitude"
+        )
+        .eq("commune_insee", commune.insee)
+        .eq("status", "published")
+        .then(({ data: dbRows }) => (dbRows || []) as SupabaseServiceRow[])
+        .catch(() => [] as SupabaseServiceRow[]),
+    ])
+      .then(([json, dbRows]) => {
+        if (controller.signal.aborted) return;
+
+        const extraServices: ServiceItem[] = dbRows.map((row) => ({
+          idService: row.id,
+          categorie: row.categorie,
+          sousType: row.sous_type,
+          nom: row.nom,
+          adresse: row.adresse || "",
+          implantationCommuneInsee: row.commune_insee || commune.insee,
+          implantationCommuneNom: row.commune_nom || commune.nom,
+          perimetreDesserte: row.perimetre_desserte || undefined,
+          telephone: row.telephone,
+          siteWeb: row.site_web,
+          horairesTexte: row.horaires_texte,
+          latitude: row.latitude,
+          longitude: row.longitude,
+          source: "Contribution locale vérifiée",
+        }));
+
+        setCommuneDetail({
+          ...json,
+          services: [...(json.services || []), ...extraServices],
+        });
         setCommuneLoading(false);
       })
       .catch((e) => {
@@ -1315,13 +1367,23 @@ export default function TerritoireSommePage() {
               </a>
             </div>
 
-            <a
-              href="https://toutpres.org/"
-              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
-            >
-              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
-              <span>Retour au portail</span>
-            </a>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <Link
+                href="/proposer/"
+                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-amber hover:brightness-95 text-white text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
+              >
+                <Plus className="w-4 h-4" aria-hidden />
+                <span>Référencer un service</span>
+              </Link>
+
+              <a
+                href="https://toutpres.org/"
+                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
+              >
+                <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+                <span>Retour au portail</span>
+              </a>
+            </div>
           </div>
 
           <div>
