@@ -961,7 +961,7 @@ export default function TerritoireSommePage() {
   const [communeQuery, setCommuneQuery] = useState<string>("");
   const [serviceQuery, setServiceQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
-  const [maxDistanceKm, setMaxDistanceKm] = useState<number | null>(null);
+  const [maxDistanceKm, setMaxDistanceKm] = useState<number | null>(5);
   const [visibleCount, setVisibleCount] = useState<number>(SERVICES_PAGE_SIZE);
 
   const [userCoords, setUserCoords] = useState<{
@@ -1245,7 +1245,7 @@ export default function TerritoireSommePage() {
     setSelectedId(id);
     setCommuneQuery("");
     setServiceQuery("");
-    setMaxDistanceKm(null);
+    setMaxDistanceKm(5);
     setUserCoords(null);
     setGeoInfo(null);
   }
@@ -1261,7 +1261,7 @@ export default function TerritoireSommePage() {
     setCommuneQuery("");
     setServiceQuery("");
     setSelectedCategory("ALL");
-    setMaxDistanceKm(null);
+    setMaxDistanceKm(5);
     setUserCoords(null);
     setGeoInfo(null);
     setGeoError(null);
@@ -1285,7 +1285,7 @@ export default function TerritoireSommePage() {
       setSelectedId(nearest.id);
       setCommuneQuery("");
       setServiceQuery("");
-      setMaxDistanceKm(null);
+      setMaxDistanceKm(5);
       setGeoInfo(
         `Commune sélectionnée par position : ${nearest.nom} (${nearest.codePostal})`
       );
