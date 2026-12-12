@@ -886,7 +886,7 @@ function ServiceCard({ srv }: { srv: DisplayServiceItem }) {
           {srv.telephone && (
             <a
               href={`tel:${srv.telephone.replace(/\s+/g, "")}`}
-              className={`min-h-12 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition ${focusClass}`}
+              className={`min-h-12 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-control bg-primary text-white text-small font-display font-bold hover:brightness-110 transition ${focusClass}`}
             >
               <Phone className="w-4 h-4 shrink-0" aria-hidden />
               <span>Appeler</span>
@@ -1291,50 +1291,49 @@ export default function TerritoireSommePage() {
     maxDistanceKm !== null;
 
   return (
-    <div className="min-h-screen bg-sable text-ink font-sans pb-24">
-      <header className="bg-gradient-to-b from-[#D4EEE7] to-sable border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-5">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
+    <div className="bg-sable text-ink font-sans">
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3.5 min-w-0">
               <a
                 href="https://toutpres.org/"
-                className={`w-11 h-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center ${focusClass}`}
                 aria-label="Accueil Tout près ! dans la Somme"
+                className={`min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center ${focusClass}`}
               >
                 <img
                   src="/logo-toutpres.svg"
                   alt="Tout près ! dans la Somme"
-                  className="w-11 h-11 object-contain"
+                  className="w-11 h-11 rounded-full object-cover"
                 />
               </a>
               <a
                 href="https://toutpres.org/"
-                className={`font-display text-h2 font-extrabold leading-none tracking-tight text-ink hover:text-primary transition rounded-control ${focusClass}`}
+                className={`font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 ${focusClass}`}
               >
                 Tout près ! dans la Somme
               </a>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <a
-                href="https://toutpres.org/"
-                className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
-              >
-                <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
-                <span>Retour au portail</span>
-              </a>
-            </div>
+            <a
+              href="https://toutpres.org/"
+              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
+            >
+              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+              <span>Retour au portail</span>
+            </a>
           </div>
 
           <div>
-            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-ink">
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Les services près de chez vous
             </h1>
-            <p className="text-body text-ink-soft mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-body text-white/90 mt-1.5 max-w-2xl leading-relaxed">
               Mairies, démarches, santé… tout le quotidien à portée de main dans votre commune.
             </p>
           </div>
         </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
@@ -1489,7 +1488,7 @@ export default function TerritoireSommePage() {
                     onClick={handleLocateMe}
                     disabled={geoLoading}
                     aria-label="Me géolocaliser"
-                    className={`w-14 h-14 shrink-0 rounded-full bg-territoire text-surface flex items-center justify-center shadow-card hover:opacity-95 transition cursor-pointer ${focusClass}`}
+                    className={`w-14 h-14 shrink-0 rounded-full bg-territoire text-white flex items-center justify-center shadow-card hover:brightness-105 transition cursor-pointer ${focusClass}`}
                   >
                     <LocateFixed className="w-5 h-5" aria-hidden />
                   </button>
@@ -1588,7 +1587,7 @@ export default function TerritoireSommePage() {
                           aria-pressed={active}
                           className={`min-h-11 px-4 py-2 rounded-full text-small font-display font-bold shrink-0 transition cursor-pointer ${
                             active
-                              ? "bg-territoire text-surface shadow-card"
+                              ? "bg-territoire text-white shadow-card"
                               : "bg-sable hover:bg-primary-tint text-ink border border-line"
                           } ${focusClass}`}
                         >
@@ -1665,7 +1664,7 @@ export default function TerritoireSommePage() {
                           setServiceQuery("");
                           setMaxDistanceKm(null);
                         }}
-                        className={`min-h-12 px-5 py-2.5 rounded-control bg-primary text-surface text-small font-display font-bold hover:opacity-95 transition cursor-pointer ${focusClass}`}
+                        className={`min-h-12 px-5 py-2.5 rounded-control bg-primary text-white text-small font-display font-bold hover:brightness-110 transition cursor-pointer ${focusClass}`}
                       >
                         Voir tous les services
                       </button>
