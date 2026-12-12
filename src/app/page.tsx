@@ -6,58 +6,54 @@ const focusClass =
 
 export default function TerritoireHomePage() {
   return (
-    <div className="min-h-screen bg-sable text-ink font-sans pb-24">
-      <header className="bg-gradient-to-b from-[#D4EEE7] to-sable border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-4">
+    <div className="bg-sable text-ink font-sans">
+      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-7 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <a
                 href="https://toutpres.org/"
-                aria-label="Portail Tout près !"
-                className={`min-h-11 min-w-11 shrink-0 flex items-center justify-center rounded-control ${focusClass}`}
+                aria-label="Accueil Tout près ! dans la Somme"
+                className={`min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center ${focusClass}`}
               >
                 <img
                   src="/logo-toutpres.svg"
-                  alt="Tout près !"
-                  className="w-11 h-11 object-contain"
+                  alt="Tout près ! dans la Somme"
+                  className="w-11 h-11 rounded-full object-cover"
                 />
               </a>
-              <div>
-                <a
-                  href="https://toutpres.org/"
-                  className={`font-display font-extrabold text-ink text-h2 leading-tight hover:text-primary transition rounded-control ${focusClass}`}
-                >
-                  Tout près !
-                </a>
-                <p className="text-small text-ink-soft">
-                  Territoire &amp; Vie pratique
-                </p>
-              </div>
+              <a
+                href="https://toutpres.org/"
+                className={`font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 ${focusClass}`}
+              >
+                Tout près ! dans la Somme
+              </a>
             </div>
 
             <a
               href="https://toutpres.org/"
-              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface hover:bg-primary-tint border border-line text-small font-display font-bold text-ink transition ${focusClass}`}
+              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
             >
-              <ArrowLeft className="w-4 h-4 text-primary" aria-hidden />
-              <span>Portail Tout près !</span>
+              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
+              <span>Retour au portail</span>
             </a>
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-territoire-tint text-territoire text-small font-display font-bold mb-3">
-              <Compass className="w-4 h-4 shrink-0" aria-hidden />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/15 text-white text-small font-display font-bold mb-2.5">
+              <Compass className="w-4 h-4 text-amber-tint shrink-0" aria-hidden />
               <span>Territoire &amp; Vie pratique</span>
             </div>
-            <h1 className="font-display text-h1 tracking-tight text-ink">
+            <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Communes &amp; services de proximité
             </h1>
-            <p className="text-body text-ink-soft mt-1.5 max-w-2xl">
+            <p className="text-body text-white/90 mt-1.5 max-w-2xl leading-relaxed">
               Retrouvez les repères pratiques de votre commune : mairies, France
               Services, démarches et accueil local.
             </p>
           </div>
         </div>
+        <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
