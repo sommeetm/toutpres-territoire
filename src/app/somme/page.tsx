@@ -144,12 +144,12 @@ interface TerritoireIndexPayload {
 
 const SERVICES_PAGE_SIZE = 12;
 
-const DISTANCE_OPTIONS: { value: number | null; label: string }[] = [
-  { value: null, label: "Tous" },
-  { value: 5, label: "≤ 5 km" },
-  { value: 10, label: "≤ 10 km" },
-  { value: 20, label: "≤ 20 km" },
-  { value: 30, label: "≤ 30 km" },
+const DISTANCE_OPTIONS: { value: number | null; label: string; shortLabel: string }[] = [
+  { value: null, label: "Tous", shortLabel: "Tous" },
+  { value: 5, label: "≤ 5 km", shortLabel: "5 km" },
+  { value: 10, label: "≤ 10 km", shortLabel: "10 km" },
+  { value: 20, label: "≤ 20 km", shortLabel: "20 km" },
+  { value: 30, label: "≤ 30 km", shortLabel: "30 km" },
 ];
 
 const QUICK_CATEGORIES = [
@@ -1230,6 +1230,17 @@ export default function TerritoireSommePage() {
 
   const remainingCount = Math.max(0, communeServices.length - visibleCount);
 
+  const activeDistanceIdx = Math.max(
+    0,
+    DISTANCE_OPTIONS.findIndex((opt) => opt.value === maxDistanceKm)
+  );
+  const activeDistanceOption =
+    DISTANCE_OPTIONS[activeDistanceIdx] ?? DISTANCE_OPTIONS[0];
+  const distancePct =
+    DISTANCE_OPTIONS.length > 1
+      ? (activeDistanceIdx / (DISTANCE_OPTIONS.length - 1)) * 100
+      : 0;
+
   function handleSelectCommune(id: string) {
     setSelectedId(id);
     setCommuneQuery("");
@@ -1640,30 +1651,55 @@ export default function TerritoireSommePage() {
 
             {commune && (
               <section className="space-y-4">
-                <div className="rounded-card bg-surface border border-line p-4 sm:p-5 shadow-card space-y-3">
-                  <p className="font-display text-small font-bold text-ink">
-                    Rayon de recherche autour de {formatDisplayTitle(commune.nom)} (
-                    {commune.codePostal})
-                  </p>
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                    {DISTANCE_OPTIONS.map((opt) => {
-                      const active = maxDistanceKm === opt.value;
-                      return (
+                <div className="rounded-card bg-surface border border-line p-4 sm:p-5 shadow-card space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label
+                      htmlFor="territoire-radius-range"
+                      className="font-display text-small font-bold text-ink"
+                    >
+                      Rayon de recherche autour de {formatDisplayTitle(commune.nom)} (
+                      {commune.codePostal})
+                    </label>
+                    <span className="px-3 py-1 rounded-full bg-territoire text-white text-small font-display font-extrabold shadow-xs">
+                      {activeDistanceOption.label}
+                    </span>
+                  </div>
+
+                  <div className="pt-1 pb-0.5">
+                    <input
+                      id="territoire-radius-range"
+                      type="range"
+                      min={0}
+                      max={DISTANCE_OPTIONS.length - 1}
+                      step={1}
+                      value={activeDistanceIdx}
+                      onChange={(e) => {
+                        const idx = Number(e.target.value);
+                        const next = DISTANCE_OPTIONS[idx];
+                        if (next) setMaxDistanceKm(next.value);
+                      }}
+                      aria-valuetext={activeDistanceOption.label}
+                      style={{
+                        background: `linear-gradient(to right, var(--color-territoire, #0f766e) 0%, var(--color-territoire, #0f766e) ${distancePct}%, var(--color-line, #e2ddd2) ${distancePct}%, var(--color-line, #e2ddd2) 100%)`,
+                      }}
+                      className={`w-full h-2.5 rounded-full appearance-none cursor-pointer accent-territoire ${focusClass}`}
+                    />
+                    <div className="flex items-center justify-between text-[11px] font-display font-bold text-ink-soft mt-1.5 px-0.5">
+                      {DISTANCE_OPTIONS.map((opt, idx) => (
                         <button
                           key={String(opt.value ?? "all")}
                           type="button"
                           onClick={() => setMaxDistanceKm(opt.value)}
-                          aria-pressed={active}
-                          className={`min-h-11 px-4 py-2 rounded-full text-small font-display font-bold shrink-0 transition cursor-pointer ${
-                            active
-                              ? "bg-territoire text-white shadow-card"
-                              : "bg-sable hover:bg-primary-tint text-ink border border-line"
-                          } ${focusClass}`}
+                          className={`cursor-pointer transition hover:text-territoire ${
+                            idx === activeDistanceIdx
+                              ? "text-territoire font-extrabold"
+                              : ""
+                          }`}
                         >
-                          {opt.label}
+                          {opt.shortLabel}
                         </button>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </div>
                 </div>
 
