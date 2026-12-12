@@ -1,4 +1,11 @@
-import { Home, MapPin, Compass, CalendarDays, Cloud, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  CloudSun,
+  Footprints,
+  Home,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
 
 type Univers = "accueil" | "services" | "balades" | "agenda" | "meteo";
 
@@ -14,35 +21,35 @@ const ITEMS: {
     label: "Accueil",
     href: "https://toutpres.org",
     icon: Home,
-    actif: "bg-primary-tint text-primary",
+    actif: "bg-primary text-white shadow-xs",
   },
   {
     key: "services",
     label: "Services",
     href: "https://territoire.toutpres.org/somme/",
-    icon: MapPin,
-    actif: "bg-territoire-tint text-territoire",
+    icon: Settings,
+    actif: "bg-territoire text-white shadow-xs",
   },
   {
     key: "balades",
     label: "Balades",
     href: "https://balades.toutpres.org",
-    icon: Compass,
-    actif: "bg-balades-tint text-balades",
+    icon: Footprints,
+    actif: "bg-balades text-white shadow-xs",
   },
   {
     key: "agenda",
     label: "Agenda",
     href: "https://sortirdanslasomme.toutpres.org",
     icon: CalendarDays,
-    actif: "bg-agenda-tint text-agenda",
+    actif: "bg-amber text-white shadow-xs",
   },
   {
     key: "meteo",
     label: "Météo",
     href: "https://meteo.toutpres.org/somme/",
-    icon: Cloud,
-    actif: "bg-meteo-tint text-meteo",
+    icon: CloudSun,
+    actif: "bg-meteo text-white shadow-xs",
   },
 ];
 
@@ -70,7 +77,7 @@ export default function BottomNav({
             : actif
           : nuit
           ? "text-nuit-soft hover:bg-white/5"
-          : "text-ink-soft hover:bg-primary-tint/50";
+          : "text-ink-soft hover:bg-sable";
 
         return (
           <a
