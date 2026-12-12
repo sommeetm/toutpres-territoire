@@ -1044,15 +1044,22 @@ export default function TerritoireSommePage() {
         }
         return res.json() as Promise<CommuneDetailPayload>;
       }),
-      supabase
-        .from("territoire_services")
-        .select(
-          "id, commune_insee, commune_nom, categorie, sous_type, nom, adresse, perimetre_desserte, telephone, site_web, horaires_texte, latitude, longitude"
-        )
-        .eq("commune_insee", commune.insee)
-        .eq("status", "published")
-        .then(({ data: dbRows }) => (dbRows || []) as SupabaseServiceRow[])
-        .catch(() => [] as SupabaseServiceRow[]),
+      (async (): Promise<SupabaseServiceRow[]> => {
+        try {
+          const { data: dbRows, error: dbError } = await supabase
+            .from("territoire_services")
+            .select(
+              "id, commune_insee, commune_nom, categorie, sous_type, nom, adresse, perimetre_desserte, telephone, site_web, horaires_texte, latitude, longitude"
+            )
+            .eq("commune_insee", commune.insee)
+            .eq("status", "published");
+
+          if (dbError) return [];
+          return (dbRows || []) as SupabaseServiceRow[];
+        } catch {
+          return [];
+        }
+      })(),
     ])
       .then(([json, dbRows]) => {
         if (controller.signal.aborted) return;
