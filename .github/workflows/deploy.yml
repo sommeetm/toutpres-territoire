@@ -1,179 +1,50 @@
-name: Update Data & Deploy Territoire Tout près
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: ["main"]
-    paths-ignore:
-      - "public/data/somme/**"
-  schedule:
-    - cron: "0 4 * * *" # Tous les jours à 05h00 (heure de Paris en hiver)
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: "pages-territoire"
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Cache territory data caches
-        uses: actions/cache@v4
-        with:
-          path: |
-            .cache
-            data/cache
-            scripts/.cache
-          key: territoire-cache-${{ runner.os }}-v2-${{ hashFiles('scripts/**/*.mjs') }}
-          restore-keys: |
-            territoire-cache-${{ runner.os }}-v2-
-            territoire-cache-${{ runner.os }}-v1-
-            territoire-cache-${{ runner.os }}-
-
       - name: Install dependencies
-        run: npm ci || npm install
-      - name: Pre-extract official health datasets (Ameli & FINESS - Dept 80)
-        run: python3 scripts/fetch-sante-sources.py
-      - name: Pre-extract official waste facilities (ADEME SINOE - Dept 80)
-        run: python3 scripts/fetch-decheteries-sources.py
-      - name: Pre-extract official gendarmerie units (Service-Public - Dept 80)
-        run: python3 scripts/fetch-gendarmerie-sources.py
-      - name: Pre-extract official postal points (SIRENE - Dept 80)
-        run: python3 scripts/fetch-laposte-sources.py
-
-      - name: Generate Somme territory data
-        run: npm run update-data
-
-      - name: Validate generated territory data
-        run: |
-          node -e '
-            const fs = require("node:fs");
-            const indexPath = "public/data/somme/index.json";
-            const communesDir = "public/data/somme/communes";
-            if (!fs.existsSync(indexPath)) {
-              throw new Error(`Fichier index manquant : ${indexPath}`);
-            }
-            const indexData = JSON.parse(fs.readFileSync(indexPath, "utf8"));
-            if (!Array.isArray(indexData.communes) || indexData.communes.length === 0) {
-              throw new Error("Tableau communes absent ou vide dans index.json.");
-            }
-            const first = indexData.communes[0];
-            const firstFile = `${communesDir}/${first.insee}.json`;
-            if (!fs.existsSync(firstFile)) {
-              throw new Error(`Fichier commune manquant : ${firstFile}`);
-            }
-            const last = indexData.communes[indexData.communes.length - 1];
-            console.log(`Index valide : ${indexData.communes.length} communes, première = ${first.nom} (${first.insee}), dernière = ${last.nom} (${last.insee})`);
-          '
-
-      - name: Prioritize sector town halls in commune JSON files
-        run: |
-          python3 - << 'EOF'
-          import glob, json, os, re
-
-          motif_secteur = re.compile(
-              r"(mairie\s+de\s+secteur|mairie\s+annexe|mairie\s+d[ée]l[ée]gu[ée]e|mairie\s+de\s+quartier)",
-              re.IGNORECASE
-          )
-
-          def priorite_service(s):
-              nom = s.get("nom") or ""
-              if "secteur" in nom.lower():
-                  return 1
-              if motif_secteur.search(nom):
-                  return 2
-              if nom.lower().startswith("mairie"):
-                  return 3
-              return 99
-
-          nb_secteur = 0
-          files = glob.glob("public/data/somme/communes/*.json")
-          for file_path in files:
-              with open(file_path, "r", encoding="utf-8") as f:
-                  payload = json.load(f)
-
-              services = payload.get("services", [])
-              for s in services:
-                  nom = s.get("nom") or ""
-                  if "secteur" in nom.lower() or motif_secteur.search(nom):
-                      nb_secteur += 1
-
-              payload["services"] = sorted(services, key=priorite_service)
-
-              with open(file_path, "w", encoding="utf-8") as f:
-                  json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-
-          print(f"Tri effectué sur {len(files)} communes : {nb_secteur} mairie(s) de secteur/annexe/déléguée repérée(s).")
-          EOF
-
-      - name: Commit updated territory data
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/somme
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: mise à jour quotidienne des données territoire [skip ci]"
-            for attempt in 1 2 3; do
-              if ! git pull --rebase origin main; then
-                git checkout --theirs public/data/somme || true
-                git add public/data/somme || true
-                git rebase --continue || git rebase --abort || true
-              fi
-              if git push origin main; then
-                break
-              fi
-              echo "Tentative de push $attempt échouée, nouvel essai..."
-              sleep 3
-            done
-          fi
-
-      - name: Build Next.js static site
+        run: npm install
+      - name: Build with Next.js
         env:
-          NEXT_PUBLIC_SUPABASE_URL: "https://rrqnzphqrizsjldgeoap.supabase.co"
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJycW56cGhxcml6c2psZGdlb2FwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzQ4NDAsImV4cCI6MjExMTM1MDg0MH0.TkHI04wjUoKg9XJ0CfPtcWW5I89bYvGGKaFUZteydRs"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://rrqnzphqrizsjldgeoap.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJycW56cGhxcml6c2psZGdlb2FwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzQ4NDAsImV4cCI6MjExMTM1MDg0MH0.TkHI04wjUoKg9XJ0CfPtcWW5I89bYvGGKaFUZteydRs' }}
         run: npm run build
-
-      - name: Inspect ./out contents
-        run: |
-          if [ ! -d "./out" ]; then
-            echo "Erreur : le dossier ./out n'existe pas après npm run build."
-            exit 1
-          fi
-          ls -la ./out
-          find ./out -maxdepth 3
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
+      - name: Verify static export output
+        run: ls -la ./out
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: "./out"
+          path: ./out
 
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
