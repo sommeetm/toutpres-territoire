@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Building2,
   CheckCircle2,
   Clock,
@@ -12,6 +11,7 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
+import AppHeader from "@/components/AppHeader";
 import { supabase } from "@/lib/supabase";
 
 interface CommuneOption {
@@ -105,6 +105,13 @@ export default function ProposerServicePage() {
       )
       .slice(0, 7);
   }, [commune, communesList]);
+
+  function handleHeaderSearch(q: string) {
+    const trimmed = q.trim();
+    window.location.href = trimmed
+      ? `https://territoire.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
+      : "https://territoire.toutpres.org/somme/";
+  }
 
   function handlePickCommune(item: CommuneOption) {
     setSelectedCommune(item);
@@ -225,50 +232,24 @@ export default function ProposerServicePage() {
 
   return (
     <div className="bg-sable text-ink font-sans">
-      <header className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
-        <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7 space-y-4">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <a
-                href="https://toutpres.org/"
-                aria-label="Accueil Tout près ! dans la Somme"
-                className={`min-h-11 min-w-11 shrink-0 rounded-full overflow-hidden flex items-center justify-center ${focusClass}`}
-              >
-                <img
-                  src="/logo-toutpres.svg"
-                  alt="Tout près ! dans la Somme"
-                  className="w-11 h-11 rounded-full object-cover"
-                />
-              </a>
-              <a
-                href="https://toutpres.org/"
-                className={`font-display text-xl sm:text-2xl font-extrabold leading-none tracking-tight text-white hover:text-amber-tint transition rounded-control py-1 ${focusClass}`}
-              >
-                Tout près ! dans la Somme
-              </a>
-            </div>
+      <AppHeader
+        active="services"
+        searchPlaceholder="Rechercher un service ou une commune..."
+        onSearch={handleHeaderSearch}
+      />
 
-            <Link
-              href="/somme/"
-              className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-surface/95 hover:bg-surface text-ink text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
-            >
-              <ArrowLeft className="w-4 h-4 text-amber" aria-hidden />
-              <span>Retour aux services</span>
-            </Link>
-          </div>
-
-          <div>
-            <h1 className="font-display text-h1 sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-              Référencer un service de proximité
-            </h1>
-            <p className="text-body text-white/90 mt-1.5 leading-relaxed">
-              Artisan, commerce local, professionnel de santé, association ou permanence :
-              faites connaître votre activité aux habitants de votre commune.
-            </p>
-          </div>
+      <section className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
+        <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7">
+          <h1 className="font-display text-h1 sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
+            Référencer un service de proximité
+          </h1>
+          <p className="text-body text-white/90 mt-1.5 leading-relaxed">
+            Artisan, commerce local, professionnel de santé, association ou permanence :
+            faites connaître votre activité aux habitants de votre commune.
+          </p>
         </div>
         <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
-      </header>
+      </section>
 
       <main className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
         {submittedSuccess ? (
