@@ -11,7 +11,6 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
-import AppHeader from "@/components/AppHeader";
 import { supabase } from "@/lib/supabase";
 
 interface CommuneOption {
@@ -105,13 +104,6 @@ export default function ProposerServicePage() {
       )
       .slice(0, 7);
   }, [commune, communesList]);
-
-  function handleHeaderSearch(q: string) {
-    const trimmed = q.trim();
-    window.location.href = trimmed
-      ? `https://territoire.toutpres.org/somme/?q=${encodeURIComponent(trimmed)}`
-      : "https://territoire.toutpres.org/somme/";
-  }
 
   function handlePickCommune(item: CommuneOption) {
     setSelectedCommune(item);
@@ -232,12 +224,6 @@ export default function ProposerServicePage() {
 
   return (
     <div className="bg-sable text-ink font-sans">
-      <AppHeader
-        active="services"
-        searchPlaceholder="Rechercher un service ou une commune..."
-        onSearch={handleHeaderSearch}
-      />
-
       <section className="bg-gradient-to-br from-primary via-somme-lagoon to-meteo text-white border-b border-primary/30 shadow-sm">
         <div className="max-w-3xl mx-auto px-4 py-5 sm:py-7">
           <h1 className="font-display text-h1 sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
@@ -251,7 +237,7 @@ export default function ProposerServicePage() {
         <div className="h-1 w-full bg-gradient-to-r from-amber via-amber-tint to-somme-lagoon" />
       </section>
 
-      <main className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
         {submittedSuccess ? (
           <div className="bg-surface p-8 rounded-card border border-line shadow-card text-center space-y-4">
             <div className="w-14 h-14 rounded-control bg-ok/15 border border-ok/30 flex items-center justify-center mx-auto">
@@ -586,7 +572,7 @@ export default function ProposerServicePage() {
             </div>
           </form>
         )}
-      </main>
+      </div>
     </div>
   );
 }
