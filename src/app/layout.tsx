@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Nunito, Inter } from "next/font/google";
 import "./globals.css";
+import AppHeader from "@/components/AppHeader";
 import BottomNav from "@/components/BottomNav";
 
 const nunito = Nunito({
@@ -31,6 +32,8 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
+        <AppHeader active="services" showBackToPortal={true} />
+
         <main className="flex-1">{children}</main>
 
         <footer className="bg-surface border-t border-line text-ink-soft py-8 px-4">
