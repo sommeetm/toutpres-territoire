@@ -1372,13 +1372,13 @@ export default function TerritoireSommePage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-1 shrink-0">
+          <div className="flex flex-col items-start sm:items-end gap-1 shrink-0 w-fit self-start sm:self-end">
             <span className="text-[12px] text-ink-soft leading-tight">
               Vous êtes un professionnel ou une association ?
             </span>
             <Link
               href="/proposer/"
-              className={`min-h-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-control bg-amber hover:brightness-95 text-white text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
+              className={`min-h-10 w-fit inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber hover:brightness-95 text-white text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
             >
               <Plus className="w-4 h-4 shrink-0" aria-hidden />
               <span>Proposer votre service</span>
@@ -1386,6 +1386,7 @@ export default function TerritoireSommePage() {
           </div>
         </div>
       </section>
+
 
       <div className="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
         {error && (
