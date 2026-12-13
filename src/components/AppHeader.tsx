@@ -50,19 +50,19 @@ interface PortalNotification {
 }
 
 const DISMISSED_STORAGE_KEY = "toutpres_dismissed_notifs_v1";
-const OPEN_INTRO_EVENT = "toutpres:open-intro";
+const PORTAL_INTRO_URL = "https://toutpres.org/?intro=1";
 
 const DEFAULT_NOTIFICATIONS: PortalNotification[] = [
   {
     id: "builtin-intro-slides",
     kind: "intro",
     severity: "info",
-    title: "Découvrir Tout près",
+    title: "Découvrir Tout près ! en slides",
     body: "Revoir la présentation des univers, balades, agenda, services et météo.",
     source_brique: "portail",
     items_count: null,
     action_label: "Voir les slides",
-    action_href: null,
+    action_href: PORTAL_INTRO_URL,
     trigger_intro: true,
     is_active: true,
     starts_at: "2025-01-01T00:00:00Z",
@@ -233,18 +233,13 @@ export default function AppHeader({
   }
 
   function handleTriggerNotification(item: PortalNotification) {
+    setBellOpen(false);
     if (item.trigger_intro || item.kind === "intro") {
-      setBellOpen(false);
-      if (window.location.pathname === "/" || window.location.pathname === "") {
-        window.dispatchEvent(new CustomEvent(OPEN_INTRO_EVENT));
-      } else {
-        window.location.href = "https://toutpres.org/";
-      }
+      window.location.href = item.action_href || PORTAL_INTRO_URL;
       return;
     }
 
     if (item.action_href) {
-      setBellOpen(false);
       window.location.href = item.action_href;
     }
   }
