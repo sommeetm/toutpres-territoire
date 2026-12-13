@@ -1,21 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Nunito, Inter } from "next/font/google";
 import "./globals.css";
 import AppHeader from "@/components/AppHeader";
 import BottomNav from "@/components/BottomNav";
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-nunito",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://territoire.toutpres.org"),
@@ -30,7 +17,27 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${nunito.variable} ${inter.variable}`}>
+    <html
+      lang="fr"
+      style={
+        {
+          "--font-nunito": "'Nunito', sans-serif",
+          "--font-inter": "'Inter', sans-serif",
+        } as React.CSSProperties
+      }
+    >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-sable pb-24 font-sans text-body text-ink antialiased">
         <AppHeader active="services" showBackToPortal={true} />
 
