@@ -1362,23 +1362,28 @@ export default function TerritoireSommePage() {
   return (
     <div className="bg-sable text-ink font-sans">
       <section className="bg-surface border-b border-line">
-        <div className="max-w-6xl mx-auto px-4 py-5 sm:py-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-h1 sm:text-4xl font-extrabold tracking-tight text-ink leading-tight">
               Les services près de chez vous
             </h1>
             <p className="text-body text-ink-soft mt-1 max-w-2xl leading-relaxed">
-              Mairies, démarches, santé… tout le quotidien à portée de main dans votre commune.
+              Mairies, santé, services, démarches… retrouvez tous les services du quotidien près de chez vous.
             </p>
           </div>
 
-          <Link
-            href="/proposer/"
-            className={`min-h-11 inline-flex items-center gap-1.5 px-4 py-2 rounded-control bg-amber hover:brightness-95 text-white text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
-          >
-            <Plus className="w-4 h-4" aria-hidden />
-            <span>Référencer un service</span>
-          </Link>
+          <div className="flex flex-col sm:items-end gap-1 shrink-0">
+            <span className="text-[12px] text-ink-soft leading-tight">
+              Vous êtes un professionnel ou une association ?
+            </span>
+            <Link
+              href="/proposer/"
+              className={`min-h-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-control bg-amber hover:brightness-95 text-white text-small font-display font-bold transition shrink-0 shadow-xs ${focusClass}`}
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden />
+              <span>Proposer votre service</span>
+            </Link>
+          </div>
         </div>
       </section>
 
