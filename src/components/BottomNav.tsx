@@ -19,7 +19,7 @@ const ITEMS: {
   {
     key: "accueil",
     label: "Accueil",
-    href: "https://toutpres.org",
+    href: "https://toutpres.org/",
     icon: Home,
     actif: "bg-primary text-white shadow-xs",
   },
@@ -33,14 +33,14 @@ const ITEMS: {
   {
     key: "balades",
     label: "Balades",
-    href: "https://balades.toutpres.org",
+    href: "https://balades.toutpres.org/somme/",
     icon: Footprints,
     actif: "bg-balades text-white shadow-xs",
   },
   {
     key: "agenda",
     label: "Agenda",
-    href: "https://sortirdanslasomme.toutpres.org",
+    href: "https://sortir.toutpres.org/somme/",
     icon: CalendarDays,
     actif: "bg-amber text-white shadow-xs",
   },
